@@ -15,6 +15,7 @@
 
 ## HFSB.
 - Change the instructions
+- The threshold must be higher than in the ButtonVsSensor project
 
 ## The Press Mode
 - Formulate hypothesis
@@ -23,7 +24,7 @@
 
 - Decrease the sensibility of the sensor
 - Eliminate one of two part of the code related to the csv
-- Try to have all the streams always in the same order 
+- Try to have all the streams always in the same order (seems that the problem only regards the markers and the key)
 - It is still present a desynchronization.
 - Link automatically the keyboard button
 

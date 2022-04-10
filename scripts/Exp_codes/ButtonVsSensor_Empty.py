@@ -371,7 +371,7 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(0)
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
-
+ 
         self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Sensor/Button'
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
