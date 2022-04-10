@@ -13,6 +13,7 @@ from sys import exit
 import socket
 import pylsl
 import numpy as np
+from GUI2 import App, name, number
 import subprocess
 
 # Choose the computer
@@ -24,10 +25,11 @@ Fix_cond_block = True  # True = condition blocked in each block; False = conditi
 Practice_mood = False  # False = Skip the practice
 Instructions = True  # False = skip the instructions
 
-if at_lab is False and EEG_pc is False:
-    from GUI1 import App, name, number
-else:
-    from GUI2 import App, name, number
+# Screen
+Full_screen = False
+WIDTH = 1400
+HEIGHT = 700
+size = WIDTH, HEIGHT
 
 # Paths programs needed
 if at_lab is True and EEG_pc is True:
@@ -35,23 +37,15 @@ if at_lab is True and EEG_pc is True:
     Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
-    # output path
-    csv_output_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\data\Data_Display2\CSV\\"
+    csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\data\Data_Display2\CSV\\"
+    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\ButtonVsSensor\CSV\\"
 elif at_lab is True and EEG_pc is False:
     LabRecorder_path = r"D:\labstreaminglayer\LabRecorder\LabRecorder.exe"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
-    # output path
     csv_output_path_MAT = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 else:
     LabRecorder_path = r"c:\Users\loren\Documents\External_Repos\LabRecorder\LabRecorder.exe"
-    # output path
     csv_output_path_MAT = r"c:\Users\loren\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
-
-# Screen
-Full_screen = False
-WIDTH = 1400
-HEIGHT = 700
-size = WIDTH, HEIGHT
 
 # Stimuli parameters
 # Colours

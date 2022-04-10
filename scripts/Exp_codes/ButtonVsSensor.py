@@ -1,4 +1,4 @@
-# External packages
+# Import packages and classes
 import time
 import os
 import pygame
@@ -13,6 +13,7 @@ from sys import exit
 import socket
 import pylsl
 import numpy as np
+from GUI2 import App, name, number
 import subprocess
 
 # Choose the computer
@@ -24,10 +25,10 @@ Fix_cond_block = True  # True = condition blocked in each block; False = conditi
 Practice_mood = False  # False = Skip the practice
 Instructions = True  # False = skip the instructions
 
-if at_lab is False and EEG_pc is False:
-    from GUI1 import App, name, number
-else:
-    from GUI2 import App, name, number
+#if at_lab is False and EEG_pc is False:
+#    from GUI1 import App, name, number
+#else:
+
 
 # Paths programs needed
 if at_lab is True and EEG_pc is True:
@@ -35,7 +36,8 @@ if at_lab is True and EEG_pc is True:
     Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
-    csv_output_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\data\Data_Display2\CSV\\"
+    csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\data\Data_Display2\CSV\\"
+    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\ButtonVsSensor\CSV\\"
 elif at_lab is True and EEG_pc is False:
     LabRecorder_path = r"D:\labstreaminglayer\LabRecorder\LabRecorder.exe"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
@@ -238,8 +240,12 @@ class Motor_reproduction_task(object):
                 # create CSV
                 name, number = str(name[0]), str(number[0])
                 # Experiment.CSV_df.to_csv(csv_output_path + name + '_' + number + '.csv', index=False)
-                Experiment.CSV_df_local.to_csv(csv_output_path + name + '_' + number + 'local.csv',
+                Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + 'local.csv',
                                                index=False)
+                # Experiment.CSV_df.to_csv(csv_output_path + name + '_' + number + '.csv', index=False)
+                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + 'local.csv',
+                                               index=False)
+
                 # Quit the screen
                 pygame.display.quit()
                 pygame.quit()
@@ -269,7 +275,9 @@ class Motor_reproduction_task(object):
                         # create CSV
                         name, number = str(name[0]), str(number[0])
                         # Experiment.CSV_df.to_csv(csv_output_path + name + '_' + number + '.csv', index=False)
-                        Experiment.CSV_df_local.to_csv(csv_output_path + name + '_' + number + 'local.csv',
+                        Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + 'local.csv',
+                                                       index=False)
+                        Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + 'local.csv',
                                                        index=False)
                         continue_flag = False
                         pygame.event.clear()
@@ -483,8 +491,8 @@ if __name__ == '__main__':
 
     # create CSV
     name, number = str(name[0]), str(number[0])
-    Experiment.CSV_df_local.to_csv(csv_output_path + name + '_' + number + 'local.csv', index=False)
-
+    Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + 'local.csv', index=False)
+    Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + 'local.csv', index=False)
     # End of the experiment
     pygame.display.quit()
     pygame.quit()
