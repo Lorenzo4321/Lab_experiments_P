@@ -71,8 +71,8 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [3]
-nr_foreperiods_block = 1  # nr trials each block
-nr_blocks = 2  # nr blocks (separated by breaks)
+nr_foreperiods_block = 4  # nr trials each block
+nr_blocks = 4  # nr blocks (separated by breaks)
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 Pre_stim_ITI = np.random.uniform(0.7, 1.3, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
