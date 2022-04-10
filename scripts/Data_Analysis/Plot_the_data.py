@@ -20,7 +20,7 @@ else:
     Xdf_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\XDF\\'
     Csv_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\'
 
-Name_data = 'w_w'
+Name_data = 'P_4'
 data, header = pyxdf.load_xdf(Xdf_path + Name_data + '.xdf')
 
 # Check the data
