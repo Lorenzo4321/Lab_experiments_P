@@ -163,7 +163,10 @@ class Motor_reproduction_task(object):
         # CSV file
         self.CSV_df_local = pd.DataFrame(
             columns=['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
-                     'stim_ons', 'Key_press_start', 'Key_press_end', 'Trial_end'])
+                     'stim1_ons','stim1_offs','stim2_ons','stim2_offs', 'Key_press_start', 'Key_press_end', 'Trial_end'])
+#        self.CSV_df_local = pd.DataFrame(
+#            columns=['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
+#                     'stim_ons', 'Key_press_start', 'Key_press_end', 'Trial_end'])
 
     def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4=''):
 
@@ -313,7 +316,7 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Fix_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['fix_end'])
 
-    def stimuli_display_Long(self, color=stim_color):
+    def stimuli_display(self, color=stim_color):
         '''
         Displays the stimuli on screen.
         :param color: tuple, color of stimuli
@@ -321,8 +324,12 @@ class Motor_reproduction_task(object):
         '''
         # Display the stimuli for period of time
         pygame.event.clear()
-        self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['stim_ons'])
+        if stim_nr == 1:
+            self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim1_ons'])
+        else:
+            self.CSV_df_local.loc[self.total_trial_num, 'stim2_ons'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim2_ons'])
 
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                            stim_circle_size)
@@ -330,8 +337,12 @@ class Motor_reproduction_task(object):
         self.wait_code(Stimulus_length)
         self.screen.fill(Screen_Col)
         pygame.display.flip()
-        self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['stim_offs'])
+        if stim_nr == 1:
+            self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim1_offs'])
+        else:
+            self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim2_offs'])
 
     def wait_code(self, wait_period):
 

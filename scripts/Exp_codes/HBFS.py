@@ -154,8 +154,12 @@ class Motor_reproduction_task(object):
         self.screen_centerx = self.screen.get_rect().centerx
         # CSV file
         self.CSV_df_local = pd.DataFrame(
-            columns=['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
-                     'stim1_ons','stim1_offs','stim2_ons','stim2_offs', 'Key_press_start', 'Key_press_end', 'Trial_end'])
+        columns = ['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
+                   'stim1_ons', 'stim1_offs', 'stim2_ons', 'stim2_offs', 'Key_press_start', 'Key_press_end',
+                   'Trial_end'])
+        #        self.CSV_df_local = pd.DataFrame(
+        #            columns=['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
+        #                     'stim_ons', 'Key_press_start', 'Key_press_end', 'Trial_end'])
 
     def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4=''):
 
