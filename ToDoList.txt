@@ -13,6 +13,9 @@
 - Create a random jitter before the stimulus
 - Substitute the continue stimulus with an empty interval (?????) 
 
+## HFSB.
+- Change the instructions
+
 ## The Press Mode
 - Formulate hypothesis
 - Fix the code (Yoel is doing it)

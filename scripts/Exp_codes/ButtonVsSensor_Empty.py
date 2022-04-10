@@ -382,9 +382,9 @@ class Motor_reproduction_task(object):
         self.Fixation_display()
         # Fix to stim delay
         self.wait_code(inter_trial_delay)
-        self.stimuli_display()
+        self.stimuli_display(1)
         self.wait_code(trial_SOA)
-        self.stimuli_display()
+        self.stimuli_display(2)
         # response window
         self.response_display()
         # after response window

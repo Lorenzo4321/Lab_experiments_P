@@ -375,9 +375,9 @@ class Motor_reproduction_task(object):
         self.wait_code(inter_trial_delay)
         self.stimuli_display(1)
         self.wait_code(trial_SOA)
-        self.stimuli_display()
+        self.stimuli_display(2)
         # response window
-        self.response_display(2)
+        self.response_display()
         # after response window
         self.wait_code(after_response_time)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
