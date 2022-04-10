@@ -353,7 +353,7 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'wind_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['wind_end'])
 
-    def run_trial(self, Foreperiod, Pr):
+    def run_trial(self, Foreperiod, PreStim, Pr):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
@@ -372,7 +372,7 @@ class Motor_reproduction_task(object):
         # Fixation display
         self.Fixation_display()
         # Fix to stim delay
-        self.wait_code(inter_trial_delay)
+        self.wait_code(PreStim)
         self.stimuli_display(1)
         self.wait_code(trial_SOA)
         self.stimuli_display(2)
@@ -481,7 +481,8 @@ if __name__ == '__main__':
     for Active_Block in range(len(foreperiods_pool)):
         for Active_trial in range(len(foreperiods_pool[0])):
             trial_SOA = foreperiods_pool[Active_Block, Active_trial]
-            Experiment.run_trial(trial_SOA, Practice)
+            Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
+            Experiment.run_trial(trial_SOA,Trial_PreStim, Practice)
         if Active_Block == len(foreperiods_pool) - 1:
             Experiment.display_text_on_screen(text_str='Thanks for the participation',
                                               text_str_2='To finish, Press SPACE key')
