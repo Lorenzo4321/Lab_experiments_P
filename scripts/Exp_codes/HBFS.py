@@ -95,7 +95,7 @@ fixation_time = 1  # amount of time the fixation point is displayed
 After_fixation_time = 1  # period of time between the fixation point and the first circle
 inter_trial_delay = 0.5  # delay between end of trial and fixation of the next trial.
 response_time = 2
-after_response_time = 0.02
+after_response_time = 1
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 
@@ -357,7 +357,6 @@ class Motor_reproduction_task(object):
         self.trigg_outlet.push_sample(['trial_start'])
         # Inter trial delay
         self.wait_code(inter_trial_delay)
-
         # Fixation display
         self.Fixation_display()
         # Fix to stim delay

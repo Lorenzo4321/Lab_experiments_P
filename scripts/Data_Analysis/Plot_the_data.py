@@ -28,7 +28,6 @@ x = data[1]['time_stamps']
 y = data[1]['time_series']
 plt.plot(x, y)
 plt.show()
-#plt.close()
 
 ##
 '''

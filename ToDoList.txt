@@ -18,35 +18,35 @@
 - Fix the code (Yoel is doing it)
 -
 
-## HFSB (Harder, faster, stronger, better).
-
-
-
-
-$$$$$$$$ USEFUL TOOLS $$$$$$$$$$$
-
-LSL
-https://github.com/manmermon/LSLRecorder
-
-
-
-
-
-
-$$$ Reproduction_Exp_Fill $$$
-
-PROBLEMS:
-1) The sensor is not coming back to the baseline (range: -0.001 to 0.005)
-
--------------------------------------------------------------------
-- Eliminate the problem "this resource is reserved"
 - Decrease the sensibility of the sensor
 - Eliminate one of two part of the code related to the csv
 - Try to have all the streams always in the same order 
 - It is still present a desynchronization.
 - Link automatically the keyboard button
 
-- Error message: Stream 2: Calculated effective sampling rate 41.1585 Hz is different from specified rate 1000.0000 Hz.
-This because the markers are using the sample rate of the pc
 
+
+--------------------------------------------------------
+
+PROBLEMS & ERRORS:
+
+1) The sensor is not coming back to the baseline (range: -0.001 to 0.005)
+
+
+2) Error message: Stream 2: Calculated effective sampling rate 41.1585 Hz (but it is not fixed) is different from specified rate 1000.0000 Hz (depends 
+what you wrote in the stream specifics).
+found likely XDF file corruption (), scanning forward to next boundary chunk.
+
+
+3) Eliminate the problem "this resource is reserved"
+
+
+-------------------------------------------------------------------
+
+
+$$$$$$$$ USEFUL TOOLS $$$$$$$$$$$
+
+LSL
+https://github.com/manmermon/LSLRecorder
 https://docs.openbci.com/Software/CompatibleThirdPartySoftware/LSL/
+
