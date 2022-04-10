@@ -1,25 +1,27 @@
 import pyxdf
 import matplotlib
-matplotlib.use("Qt5Agg")
+# matplotlib.use("Qt5Agg")
 from matplotlib import pyplot as plt
 import sys
-print(sys.getrecursionlimit())
-sys.setrecursionlimit(5000)
+
+#print(sys.getrecursionlimit())
+#sys.setrecursionlimit(5000)
 
 University = 1
 Exp_PC = True
+
 if University == 1 & Exp_PC == False:
-    Xdf_path = r'c:\Users\lorenzog\Documents\PYTHON\ButtonVsSensor\Data_Display2\XDF_FILES\\'
+    Xdf_path = r"c:\Users\lorenzog\Documents\PYTHON\ButtonVsSensor\Data_Display2\XDF_FILES\\"
     Csv_path = r'c:\Users\lorenzog\Documents\PYTHON\ButtonVsSensor\Data_Display2\CSV\\'
 elif University == 0 & Exp_PC == False:
     Xdf_path = r'c:\Users\loren\Documents\PYTHON\ButtonVsSensor\Data_Display2\XDF_FILES\\'
     Csv_path = r'c:\Users\loren\Documents\PYTHON\ButtonVsSensor\Data_Display2\CSV\\'
 else:
-    Xdf_path = r'c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2\XDF_FILES\\'
-    Csv_path = r'c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2\CSV\\'
+    Xdf_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\XDF\\'
+    Csv_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\'
 
-Name_data = 'Pilot_13'
-data, header = pyxdf.load_xdf(Xdf_path + Name_data + '_ses.xdf')
+Name_data = 'w_w'
+data, header = pyxdf.load_xdf(Xdf_path + Name_data + '.xdf')
 
 # Check the data
 x = data[1]['time_stamps']

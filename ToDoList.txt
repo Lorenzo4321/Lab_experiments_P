@@ -1,7 +1,7 @@
 
 
 
-
+- find a way to save in different locations using the config file of LSL
 
 
 ## Button vs sensor.

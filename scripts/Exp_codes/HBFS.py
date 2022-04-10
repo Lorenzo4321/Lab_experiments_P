@@ -234,9 +234,9 @@ class Motor_reproduction_task(object):
                 # create CSV
                 name, number = str(name[0]), str(number[0])
                 # Experiment.CSV_df.to_csv(csv_output_path + name + '_' + number + '.csv', index=False)
-                Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + 'local.csv',
+                Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv',
                                                index=False)
-                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + 'local.csv',
+                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + '.csv',
                                                index=False)
                 # Quit the screen
                 pygame.display.quit()
@@ -266,9 +266,9 @@ class Motor_reproduction_task(object):
                         s.sendall(b"stop\n")
                         # create CSV
                         name, number = str(name[0]), str(number[0])
-                        Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + 'local.csv',
+                        Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv',
                                                        index=False)
-                        Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + 'local.csv',
+                        Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + '.csv',
                                                        index=False)
                         continue_flag = False
                         pygame.event.clear()
@@ -485,8 +485,8 @@ if __name__ == '__main__':
 
     # create CSV
     name, number = str(name[0]), str(number[0])
-    Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + 'local.csv', index=False)
-    Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + 'local.csv', index=False)
+    Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv', index=False)
+    Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + '.csv', index=False)
     # End of the experiment
     pygame.display.quit()
     pygame.quit()
