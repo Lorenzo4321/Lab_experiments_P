@@ -1,14 +1,8 @@
 # External packages
-import time
-from os import getcwd
-import pygame
-import random
-from sys import exit, path
-import numpy as np
-import pylsl
 
 # Experiment classes
-from test.ForceExperimentsClass import Parameters
+import test.ForceExperimentsClass
+from ForceExperimentsClass import Parameters, Display
 
 # Choose the computer
 at_lab = True
@@ -41,10 +35,46 @@ response_time = 4
 after_response_time = 0.02
 
 
+
 if __name__ == '__main__':
 
-    Exp_parameters = Parameters
-'''
+    '''
+fvfv
+    '''
+    Parameters(Full_screen, size)
+
+#  Main function collecting all the other functions useful for a trial
+ #   Does_he_want_out()  # checks if ESCAPE was pressed
+#    if Pr == 0:
+#        self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(0)
+#    else:
+#        self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
+
+    Display.fixation_display()
+ #   self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Sensor/Button'
+ #   self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
+ #   self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
+ #   self.trigg_outlet.push_sample(['trial_start'])
+    # Inter trial delay
+    self.wait_code()
+    # Fixation display
+    self.Fixation_display()
+    # Fix to stim delay
+    self.wait_code()
+    self.stimuli_display()
+    self.wait_code()
+    self.stimuli_display()
+    # response window
+    self.response_display()
+    # after response window
+    self.wait_code()
+    self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
+    self.trigg_outlet.push_sample(['trial_end'])
+
+
+
+    '''
+
     Experiment = Motor_reproduction_task()
     pygame.mouse.set_visible(False)
     Experiment.trigg_outlet = trigg_outlet

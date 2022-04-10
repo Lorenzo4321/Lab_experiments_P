@@ -247,3 +247,5 @@ class Motor_reproduction_task(object):
         self.wait_code(after_response_time)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_end'])
+
+
