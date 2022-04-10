@@ -313,7 +313,7 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Fix_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['fix_end'])
 
-    def stimuli_display_Long(self, trial_SOA, color=stim_color):
+    def stimuli_display_Long(self, color=stim_color):
         '''
         Displays the stimuli on screen.
         :param color: tuple, color of stimuli
