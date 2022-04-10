@@ -3,21 +3,18 @@ import time
 from os import getcwd
 import pygame
 import random
-import pandas as pd
 from sys import exit, path
 import numpy as np
 import pylsl
 
-path.append(getcwd() + "\\test")
-
 # Experiment classes
-from ForceExperimentClass
+from test.ForceExperimentsClass import Parameters
+
 
 # Choose the computer
 at_lab = True
 EEG_pc = True
 
-User = ForceExperimentsClass()
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
