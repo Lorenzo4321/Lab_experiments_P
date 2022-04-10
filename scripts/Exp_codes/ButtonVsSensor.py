@@ -76,11 +76,12 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [3]
-# foreperiods = [1000, 2000, 3000]  # Foreperiods possibilities
-nr_foreperiods_block = 10  # nr trials each block
-nr_blocks = 7  # nr blocks (separated by breaks)
+nr_foreperiods_block = 1  # nr trials each block
+nr_blocks = 2  # nr blocks (separated by breaks)
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
+Pre_stim_ITI = np.random.uniform(0.7, 1.3, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
+Pre_stim_ITI = np.resize(Pre_stim_ITI,(nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
 if Fix_cond_block is True:
     for i in range(nr_blocks):
@@ -93,7 +94,6 @@ else:
         foreperiods_pool[i, :] = For_block
 
 # experiment variables:
-# Par_multiplier = 1000
 # Stimuli parameters
 disc_response_delay = 1.5
 fixation_time = 1  # amount of time the fixation point is displayed
@@ -101,6 +101,7 @@ After_fixation_time = 1  # period of time between the fixation point and the fir
 inter_trial_delay = 0.5  # delay between end of trial and fixation of the next trial.
 response_time = 2
 after_response_time = 0.02
+
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 

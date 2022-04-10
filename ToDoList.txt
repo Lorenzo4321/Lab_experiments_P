@@ -1,13 +1,34 @@
 
 
-%%%% TO DO in the code
 
 
-- Eliminate the first force bar at the start of the general instructions (is not useful before it).
-- Add every two trials a screen with the word (relax), because we must oblige our participants to take breaks.
-- Add the bar on every trial
 
-Closing the file.
+
+## Button vs sensor.
+
+- Change the timing so that it can recover from the previous pressure
+- Decide what to do of the firsts trials
+- Fix the order of the streams (e.g., Force, Markers, Key)
+- Create a folder for saving the data in dataAyelet
+- Create a random jitter before the stimulus
+- Substitute the continue stimulus with an empty interval (?????) 
+
+## The Press Mode
+- Formulate hypothesis
+- Fix the code (Yoel is doing it)
+-
+
+## HFSB (Harder, faster, stronger, better).
+
+
+
+
+$$$$$$$$ USEFUL TOOLS $$$$$$$$$$$
+
+LSL
+https://github.com/manmermon/LSLRecorder
+
+
 
 
 
@@ -29,7 +50,3 @@ PROBLEMS:
 This because the markers are using the sample rate of the pc
 
 https://docs.openbci.com/Software/CompatibleThirdPartySoftware/LSL/
-
-$$$ Reproduction_Exp_NoFill $$$
-- Eliminate the fill condition
-- Look at the previous code

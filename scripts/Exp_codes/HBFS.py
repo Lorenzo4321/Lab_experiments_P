@@ -71,11 +71,12 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [2]
-# foreperiods = [1000, 2000, 3000]  # Foreperiods possibilities
-nr_foreperiods_block = 10  # nr trials each block
-nr_blocks = 7  # nr blocks (separated by breaks)
+nr_foreperiods_block = 1  # nr trials each block
+nr_blocks = 2  # nr blocks (separated by breaks)
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
+Pre_stim_ITI = np.random.uniform(0.7, 1.3, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
+Pre_stim_ITI = np.resize(Pre_stim_ITI,(nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
 if Fix_cond_block is True:
     for i in range(nr_blocks):
@@ -88,7 +89,6 @@ else:
         foreperiods_pool[i, :] = For_block
 
 # experiment variables:
-# Par_multiplier = 1000
 # Stimuli parameters
 Stimulus_length = 0.1
 fixation_time = 1  # amount of time the fixation point is displayed
@@ -234,7 +234,9 @@ class Motor_reproduction_task(object):
                 # create CSV
                 name, number = str(name[0]), str(number[0])
                 # Experiment.CSV_df.to_csv(csv_output_path + name + '_' + number + '.csv', index=False)
-                Experiment.CSV_df_local.to_csv(csv_output_path + name + '_' + number + 'local.csv',
+                Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + 'local.csv',
+                                               index=False)
+                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + 'local.csv',
                                                index=False)
                 # Quit the screen
                 pygame.display.quit()
@@ -264,8 +266,9 @@ class Motor_reproduction_task(object):
                         s.sendall(b"stop\n")
                         # create CSV
                         name, number = str(name[0]), str(number[0])
-                        # Experiment.CSV_df.to_csv(csv_output_path + name + '_' + number + '.csv', index=False)
-                        Experiment.CSV_df_local.to_csv(csv_output_path + name + '_' + number + 'local.csv',
+                        Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + 'local.csv',
+                                                       index=False)
+                        Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + 'local.csv',
                                                        index=False)
                         continue_flag = False
                         pygame.event.clear()
@@ -482,8 +485,8 @@ if __name__ == '__main__':
 
     # create CSV
     name, number = str(name[0]), str(number[0])
-    Experiment.CSV_df_local.to_csv(csv_output_path + name + '_' + number + 'local.csv', index=False)
-
+    Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + 'local.csv', index=False)
+    Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + 'local.csv', index=False)
     # End of the experiment
     pygame.display.quit()
     pygame.quit()
@@ -493,3 +496,5 @@ if __name__ == '__main__':
     os.system("taskkill /f /im Keyboard.exe")
     exit()
     quit()
+
+
