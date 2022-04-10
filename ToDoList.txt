@@ -2,7 +2,7 @@
 
 
 - find a way to save in different locations using the config file of LSL
-
+- Create a random jitter before the stimulus.
 
 ## Button vs sensor.
 
@@ -10,17 +10,18 @@
 - Decide what to do of the firsts trials
 - Fix the order of the streams (e.g., Force, Markers, Key)
 - Create a folder for saving the data in dataAyelet
-- Create a random jitter before the stimulus
 - Substitute the continue stimulus with an empty interval (?????) 
 
 ## HFSB.
 - Change the instructions
 - The threshold must be higher than in the ButtonVsSensor project
 
+
 ## The Press Mode
 - Formulate hypothesis
 - Fix the code (Yoel is doing it)
 -
+
 
 - Decrease the sensibility of the sensor
 - Eliminate one of two part of the code related to the csv
