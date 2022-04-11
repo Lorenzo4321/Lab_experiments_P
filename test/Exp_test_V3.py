@@ -86,13 +86,14 @@ trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, d
 trigg_outlet = pylsl.stream_outlet(trigg_info)
 
 Marker_list = ['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
-                     'stim_ons', 'Key_press_start', 'Key_press_end', 'Trial_end']
+               'stim_ons', 'Key_press_start', 'Key_press_end', 'Trial_end']
 
 
 if __name__ == '__main__':
 
     Run_GUI = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, "")
     Run_GUI.root.mainloop()
+
     s = socket.create_connection(("localhost", 22345))
     # Distributions generator
     Dist_gen = Distributions(foreperiods, nr_foreperiods_block, nr_blocks, Fix_cond_block)

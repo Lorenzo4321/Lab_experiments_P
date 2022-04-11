@@ -5,6 +5,7 @@ import Parameters as par
 import numpy as np
 import random
 
+
 '''
 class MarkersStream:
 
@@ -55,7 +56,6 @@ class StimuliTask:
         self.screen_centerx = self.screen.get_rect().centerx
         # CSV file
         self.CSV_df_local = pd.DataFrame(columns=Marker_list)
-
 
 
     def Fixation_display(self, color=par.fixation_color, size=par.fixation_size):

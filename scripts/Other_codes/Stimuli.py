@@ -50,7 +50,7 @@ nr_foreperiods_block = 1  # nr trials each block
 nr_blocks = 1  # nr blocks (separated by breaks)
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
-Pre_stim_ITI = np.random.uniform(0.7, 1.3, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
+Pre_stim_ITI = np.random.uniform(0.6, 1.4, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
 Pre_stim_ITI = np.resize(Pre_stim_ITI,(nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
 if Fix_cond_block is True:
@@ -209,7 +209,7 @@ class StimuliTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'wind_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['wind_end'])
 
-    def run_trial(self, Foreperiod, Pr):
+    def run_trial(self, Foreperiod, trial_Pre_SOA, Pr):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
@@ -228,7 +228,7 @@ class StimuliTask(object):
         # Fixation display
         self.Fixation_display()
         # Fix to stim delay
-        self.wait_code(inter_trial_delay)
+        self.wait_code(trial_Pre_SOA)
         self.stimuli_display()
         self.wait_code(trial_SOA)
         self.stimuli_display()
@@ -238,6 +238,7 @@ class StimuliTask(object):
         self.wait_code(after_response_time)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_end'])
+
 
 
 if __name__ == '__main__':
@@ -280,11 +281,20 @@ if __name__ == '__main__':
 
     trigg_outlet.push_sample(['Exp_start'])
 
-    for Active_Block in range(len(foreperiods_pool)):
-        for Active_trial in range(len(foreperiods_pool[0])):
-            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
-            trial_Pre_SOA = foreperiods_pool[Active_Block, Active_trial]
-            Experiment.run_trial(trial_SOA, Practice)
+    for Exp_nr in range(2):
+        for Active_Block in range(len(foreperiods_pool)):
+            for Active_trial in range(len(foreperiods_pool[0])):
+                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+                trial_Pre_SOA = foreperiods_pool[Active_Block, Active_trial]
+                Experiment.run_trial(trial_SOA,trial_Pre_SOA, Practice)
+
+        if Exp_nr == 1:
+            Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2')
+            time.sleep(1)
+        else:
+            Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2')
+            time.sleep(1)
+
     trigg_outlet.push_sample(['Exp_end'])
     time.sleep(1)
 
