@@ -5,14 +5,14 @@ import Parameters as par
 import numpy as np
 import random
 
-
+'''
 class MarkersStream:
 
     def __init__(self, name_stream, streamType, channels, sample_rate, datatype, ID):
 
         self.trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
         self.trigg_outlet = pylsl.stream_outlet(self.trigg_info)
-
+'''
 
 class Distributions:
 
@@ -36,7 +36,7 @@ class Distributions:
 
 class StimuliTask:
 
-    def __init__(self, Full_screen, screen_size):
+    def __init__(self, Full_screen, screen_size, Marker_list):
         pygame.init()
         if Full_screen is False:
             self.screen = pygame.display.set_mode(screen_size, vsync=1)
@@ -48,42 +48,14 @@ class StimuliTask:
         self.trial_info = []
         self.total_trial_num = 0
         self.cur_key = ''
-        self.trigg_outlet = ''
+        # self.trigg_outlet = ''
 
         # experiments parameters
         self.screen_centery = self.screen.get_rect().centery
         self.screen_centerx = self.screen.get_rect().centerx
         # CSV file
-        self.CSV_df_local = pd.DataFrame(
-            columns=['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
-                     'stim_ons', 'Key_press_start', 'Key_press_end', 'Trial_end'])
+        self.CSV_df_local = pd.DataFrame(columns=Marker_list)
 
-
-    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4=''):
-
-        self.screen.fill(par.Screen_Col)
-        pygame.display.flip()
-        text = self.font.render(text_str, True, par.Instr_col)
-        textrect = text.get_rect()
-        textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery
-        self.screen.blit(text, textrect)
-        text = self.font.render(text_str_2, True, par.Instr_col)
-        textrect = text.get_rect()
-        textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 50
-        self.screen.blit(text, textrect)
-        text = self.font.render(text_str_3, True, par.Instr_col)
-        textrect = text.get_rect()
-        textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 150
-        self.screen.blit(text, textrect)
-        text = self.font.render(text_str_4, True, par.Instr_col)
-        textrect = text.get_rect()
-        textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 250
-        self.screen.blit(text, textrect)
-        pygame.display.flip()
 
 
     def Fixation_display(self, color=par.fixation_color, size=par.fixation_size):
@@ -98,14 +70,14 @@ class StimuliTask:
         self.screen.fill(par.Screen_Col)
         pygame.display.flip()
         self.CSV_df_local.loc[self.total_trial_num, 'Fix_start'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['fix_start'])
+    #    self.trigg_outlet.push_sample(['fix_start'])
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size)
         pygame.display.flip()
         self.wait_code(par.fixation_time)
         self.screen.fill(par.Screen_Col)
         pygame.display.flip()
         self.CSV_df_local.loc[self.total_trial_num, 'Fix_end'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['fix_end'])
+   #     self.trigg_outlet.push_sample(['fix_end'])
 
     def stimuli_display(self, color=par.stim_color):
         '''
@@ -116,7 +88,7 @@ class StimuliTask:
         # Display the stimuli for period of time
         pygame.event.clear()
         self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['stim_ons'])
+        #self.trigg_outlet.push_sample(['stim_ons'])
 
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                            par.stim_circle_size)
@@ -125,7 +97,7 @@ class StimuliTask:
         self.screen.fill(par.Screen_Col)
         pygame.display.flip()
         self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['stim_offs'])
+       # self.trigg_outlet.push_sample(['stim_offs'])
 
     def wait_code(self, wait_period):
 
@@ -143,7 +115,7 @@ class StimuliTask:
         pygame.event.clear()
         self.wait_code(par.response_time)
         self.CSV_df_local.loc[self.total_trial_num, 'wind_end'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['wind_end'])
+      #  self.trigg_outlet.push_sample(['wind_end'])
 
     def run_trial(self, which_experiment, Foreperiod):
 
@@ -154,7 +126,7 @@ class StimuliTask:
             self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Sensor/Button'
             self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
             self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['trial_start'])
+     #       self.trigg_outlet.push_sample(['trial_start'])
             # Inter trial delay
             self.wait_code(par.inter_trial_delay)
             # Fixation display
@@ -169,7 +141,7 @@ class StimuliTask:
             # after response window
             self.wait_code(par.after_response_time)
             self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['trial_end'])
+    #        self.trigg_outlet.push_sample(['trial_end'])
 
          elif which_experiment == "HBFS":
 
@@ -179,7 +151,7 @@ class StimuliTask:
              self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Sensor/Button'
              self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
              self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
-             self.trigg_outlet.push_sample(['trial_start'])
+#             self.trigg_outlet.push_sample(['trial_start'])
              # Inter trial delay
              self.wait_code(par.inter_trial_delay)
              # Fixation display
@@ -194,7 +166,24 @@ class StimuliTask:
              # after response window
              self.wait_code(par.after_response_time)
              self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
-             self.trigg_outlet.push_sample(['trial_end'])
+ #            self.trigg_outlet.push_sample(['trial_end'])
+
+
+    def run_experiment(self, which_experiment, foreperiods_pool, trial_Pre_SOA):
+
+  #      self.trigg_outlet.push_sample(['Exp_start'])
+
+        for Active_Block in range(len(foreperiods_pool)):
+            for Active_trial in range(len(foreperiods_pool[0])):
+                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+                trial_Pre_SOA = trial_Pre_SOA[Active_Block, Active_trial]
+                self.run_trial(which_experiment, trial_SOA)
+
+   #     self.trigg_outlet.push_sample(['Exp_end'])
+
+
+
+
 
 
 

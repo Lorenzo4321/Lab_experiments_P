@@ -13,8 +13,8 @@ import socket
 sys.path.append(getcwd() + '\\test\\')
 
 # Experiment classes
-from Classes_V2 import StimuliTask, Distributions, MarkersStream
-from GUI2 import App
+from Classes_V2 import StimuliTask, Distributions
+from GUI2 import App, name, number
 
 '''
 Choose the experiment 
@@ -45,7 +45,7 @@ else:
     EEG_module_path = ""
     impedence_path = ""
     Keyboard_path = r"c:\Program Files\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
-    csv_output_local = r"c:\Users\loren\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
+    csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\CSV\\"
 
 
 # Choose the modality
@@ -62,7 +62,7 @@ screen_size = WIDTH, HEIGHT
 # Choose the composition of your experiment
 foreperiods = [2]
 nr_foreperiods_block = 1  # nr trials each block
-nr_blocks = 2  # nr blocks (separated by breaks)
+nr_blocks = 1  # nr blocks (separated by breaks)
 
 # experiment variables:
 # Stimuli parameters
@@ -74,7 +74,6 @@ inter_trial_delay = 0.5  # delay between end of trial and fixation of the next t
 response_time = 4
 after_response_time = 0.02
 
-### Define markers
 # Defining markers stream info:
 name_stream = 'My_Markers'
 ID = '1367D1'
@@ -86,17 +85,8 @@ streamType = 'Markers'
 trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
 trigg_outlet = pylsl.stream_outlet(trigg_info)
 
-### Define markers
-# Defining markers stream info:
-name_stream = 'My_Markers'
-ID = '1367D1'
-channels = 1
-sample_rate = 0
-datatype = 'string'
-streamType = 'Markers'
-
-trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
-trigg_outlet = pylsl.stream_outlet(trigg_info)
+Marker_list = ['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
+                     'stim_ons', 'Key_press_start', 'Key_press_end', 'Trial_end']
 
 
 if __name__ == '__main__':
@@ -104,26 +94,21 @@ if __name__ == '__main__':
     Run_GUI = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, "")
     Run_GUI.root.mainloop()
     s = socket.create_connection(("localhost", 22345))
-
     # Distributions generator
-    Dist_gen = Distributions(foreperiods, nr_foreperiods_block, nr_blocks)
-
+    Dist_gen = Distributions(foreperiods, nr_foreperiods_block, nr_blocks, Fix_cond_block)
     # Experiment generator
-    Experiment = StimuliTask(Full_screen, screen_size)
+    Experiment = StimuliTask(Full_screen, screen_size, Marker_list)
     Experiment.trigg_outlet = trigg_outlet
-
-    trigg_outlet.push_sample(['Exp_start'])
-
-    for Active_Block in range(len(Dist_gen.foreperiods_pool)):
-        for Active_trial in range(len(Dist_gen.foreperiods_pool[0])):
-            trial_SOA = Dist_gen.foreperiods_pool[Active_Block, Active_trial]
-            trial_Pre_SOA = Dist_gen.foreperiods_pool[Active_Block, Active_trial]
-            Experiment.run_trial(which_experiment, trial_SOA)
-    trigg_outlet.push_sample(['Exp_end'])
+    Experiment.run_experiment(which_experiment, Dist_gen.foreperiods_pool, Dist_gen.Pre_stim_ITI)
     time.sleep(1)
 
+    # create CSV
+    name, number = str(name[0]), str(number[0])
+    Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + 'local.csv', index=False)
     s.sendall(b"stop\n")
     system("taskkill /f /im LabRecorder.exe")
-    system("taskkill /f /im Keyboard.exe")
+    # system("taskkill /f /im Keyboard.exe")
     exit()
     quit()
+
+
