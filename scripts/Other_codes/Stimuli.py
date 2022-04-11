@@ -65,7 +65,6 @@ else:
 
 
 # experiment variables:
-#Par_multiplier = 1000
 # Stimuli parameters
 Stimulus_length = 0.1
 disc_response_delay = 1.5
@@ -279,9 +278,14 @@ if __name__ == '__main__':
     if Instructions:
         Experiment.Exp_instruction(Practice)
 
-    trigg_outlet.push_sample(['Exp_start'])
-
     for Exp_nr in range(2):
+
+        if Exp_nr == 1:
+            trigg_outlet.push_sample(['Exp1_start'])
+        else:
+            trigg_outlet.push_sample(['Exp2_start'])
+            time.sleep(1)
+
         for Active_Block in range(len(foreperiods_pool)):
             for Active_trial in range(len(foreperiods_pool[0])):
                 trial_SOA = foreperiods_pool[Active_Block, Active_trial]
@@ -289,13 +293,14 @@ if __name__ == '__main__':
                 Experiment.run_trial(trial_SOA,trial_Pre_SOA, Practice)
 
         if Exp_nr == 1:
+            trigg_outlet.push_sample(['Exp1_end'])
             Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2')
             time.sleep(1)
         else:
+            trigg_outlet.push_sample(['Exp2_end'])
             Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2')
             time.sleep(1)
 
-    trigg_outlet.push_sample(['Exp_end'])
     time.sleep(1)
 
     # create CSV
