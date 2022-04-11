@@ -5,7 +5,10 @@ import os
 
 name = []
 number = []
+
+
 class App:
+
     def __init__(self, LabRecorder_path, Keybord_path, EEG_path, impedence_path, proccess):
         #setting title
         root = tk.Tk()
@@ -168,7 +171,6 @@ class App:
     def impedence_button_command(self):
         self.impedence_var = 1
         os.startfile(self.impedence_path)
-
 
     def Ni_button(self):
         self.Ni_var = 1

@@ -1,115 +1,65 @@
 # External packages
+from os import getcwd
+import sys
+import pygame
+
+# Add the path in which codes and modules are
+sys.path.append(getcwd() + '\\test\\')
 
 # Experiment classes
-import test.ForceExperimentsClass
-from ForceExperimentsClass import Parameters, Display
+from ForceExperimentsClass import StimuliTask
 
-# Choose the computer
-at_lab = True
-EEG_pc = True
-
-# Choose the modality
-Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
-Practice_mood = False  # False = Skip the practice
-Instructions = False  # False = skip the instructions
+# Stimuli parameters
+# Colours
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+BLUE = (0, 0, 255)
+RED = (255, 0, 0)
+YELLOW = (255, 255, 0)
+GREEN = (69, 229, 33)
+GREY = (167, 167, 167)
+DARK_GREY = (105, 105, 105)
+DARK_DARK_GREY = (101, 101, 101)
+LIGHT_BLUE = (0, 255, 255)
 
 # Screen
 Full_screen = False
 WIDTH = 1400
 HEIGHT = 700
-size = WIDTH, HEIGHT
+screen_size = WIDTH, HEIGHT
 
-## experiment variables:
-# Choose the composition of your experiment
-foreperiods = [2]
-nr_foreperiods_block = 2  # nr trials each block
-nr_blocks = 2  # nr blocks (separated by breaks)
+# colours, sizes and shapes
+Screen_col = DARK_DARK_GREY
+fixation_color = RED
+fixation_size = 4
+stimulus_col = BLACK
+stimulus_size = 4
 
-# Stimuli parameters
-Stimulus_length = 0.1
-disc_response_delay = 1.5
-fixation_time = 1  # amount of time the fixation point is displayed
+# wait time
+stimulus_length = 1
+fixation_length = 1  # amount of time the fixation point is displayed
+Pre_fixation_time = 1
 After_fixation_time = 1  # period of time between the fixation point and the first circle
 inter_trial_delay = 0.5  # delay between end of trial and fixation of the next trial.
 response_time = 4
 after_response_time = 0.02
+SOA = 1
 
 
+if __name__ == "__main__" :
 
-if __name__ == '__main__':
+    Exp = StimuliTask(Full_screen,
+                      screen_size,
+                      Screen_col,
+                      fixation_color,
+                      fixation_size,
+                      stimulus_col,
+                      stimulus_size)
 
-    '''
-fvfv
-    '''
-    Parameters(Full_screen, size)
+    Exp.fixation_display(stimulus_length, SOA)
 
-#  Main function collecting all the other functions useful for a trial
- #   Does_he_want_out()  # checks if ESCAPE was pressed
-#    if Pr == 0:
-#        self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(0)
-#    else:
-#        self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
-
-    Display.fixation_display()
- #   self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Sensor/Button'
- #   self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
- #   self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
- #   self.trigg_outlet.push_sample(['trial_start'])
-    # Inter trial delay
-    self.wait_code()
-    # Fixation display
-    self.Fixation_display()
-    # Fix to stim delay
-    self.wait_code()
-    self.stimuli_display()
-    self.wait_code()
-    self.stimuli_display()
-    # response window
-    self.response_display()
-    # after response window
-    self.wait_code()
-    self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
-    self.trigg_outlet.push_sample(['trial_end'])
-
-
-
-    '''
-
-    Experiment = Motor_reproduction_task()
-    pygame.mouse.set_visible(False)
-    Experiment.trigg_outlet = trigg_outlet
-
-    if Practice_mood is True:
-        Practice = 1
-    else:
-        Practice = 0
-
-    if Instructions:
-        Experiment.Exp_instruction(Practice)
-
-    trigg_outlet.push_sample(['Exp_start'])
-
-    for Active_Block in range(len(foreperiods_pool)):
-        for Active_trial in range(len(foreperiods_pool[0])):
-            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
-            trial_Pre_SOA = foreperiods_pool[Active_Block, Active_trial]
-            Experiment.run_trial(trial_SOA, Practice)
-        if Active_Block == len(foreperiods_pool) - 1:
-            Experiment.display_text_on_screen(text_str='Thanks for the participation',
-                                              text_str_2='To finish, Press SPACE key')
-            Experiment.wait_for_press()
-        else:
-            Experiment.display_text_on_screen(text_str='Good! Take a break',
-                                              text_str_2='to continue, Press SPACE key')
-            Experiment.wait_for_press()
-
-    trigg_outlet.push_sample(['Exp_end'])
-    time.sleep(1)
-
-    # create CSV
-    name, number = str(name[0]), str(number[0])
-    Experiment.CSV_df_local.to_csv(csv_output_path + name + '_' + number + 'local.csv', index=False)
+    pygame.quit()
     exit()
-    quit()
-    
-'''
+
+
+

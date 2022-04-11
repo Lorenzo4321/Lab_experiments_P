@@ -249,3 +249,24 @@ class Motor_reproduction_task(object):
         self.trigg_outlet.push_sample(['trial_end'])
 
 
+    def __init__(self, is_full_screen, screen_size, stimulus_col, screen_col, fixation_col, fixation_size):
+        '''
+
+        :param size:
+        '''
+        pygame.init()
+        self.font = pygame.font.SysFont("Arial", 30)
+        self.trial_info = []
+        # screen parameters
+        if is_full_screen is False:
+            self.screen = pygame.display.set_mode(screen_size, vsync=1)
+        else:
+            self.screen = pygame.display.set_mode(screen_size, pygame.FULLSCREEN)
+
+        self.stimulus_col = stimulus_col
+        self.screen_color = screen_col
+        self.fixation_col = fixation_col
+        self.fixation_size = fixation_size
+        # Find the center of the screen
+        self.screen_centery = self.screen.get_rect().centery
+        self.screen_centerx = self.screen.get_rect().centerx

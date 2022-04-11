@@ -46,8 +46,8 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [2]
-nr_foreperiods_block = 2  # nr trials each block
-nr_blocks = 2  # nr blocks (separated by breaks)
+nr_foreperiods_block = 1  # nr trials each block
+nr_blocks = 1  # nr blocks (separated by breaks)
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 Pre_stim_ITI = np.random.uniform(0.7, 1.3, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
@@ -76,7 +76,7 @@ response_time = 4
 after_response_time = 0.02
 
 
-class Motor_reproduction_task(object):
+class StimuliTask(object):
 
     def __init__(self):
         pygame.init()
@@ -126,38 +126,6 @@ class Motor_reproduction_task(object):
         self.screen.blit(text, textrect)
         pygame.display.flip()
 
-    def Exp_instruction(self, Pr):
-
-        self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
-                                    text_str_3='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='In this experiment you will see a dot appearing on the screen for a certain period of time',
-            text_str_2='The dot will appear in the center of the screen',
-            text_str_4='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='After the dot disappeared, you will have a certain amount of time to make your response',
-            text_str_2='What you must do is to REPRODUCE THE LENGTH OF THE BLACK DOT',
-            text_str_3='In other words, try to press the sensor for the same amount of time you think the black dot appeared for',
-            text_str_4='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='The beginning of each trial will be represented by a red dot sign appearing on the screen',
-            text_str_2='Remember that you must REPRODUCE ONLY THE LENGTH OF THE BLACK DOT',
-            text_str_4='To continue, press SPACE')
-
-        if Pr == 1:
-            self.wait_for_press()
-            self.display_text_on_screen(text_str='We will start with a small practice',
-                                        text_st_2='In this part you will receive feedback on your performance',
-                                        text_str_4='To continue, press SPACE')
-
-        self.wait_for_press()
-        self.display_text_on_screen(text_str='Are you ready?',
-                                    text_str_4='To continue, press SPACE')
-        self.wait_for_press()
-
     def Does_he_want_out(self):
         '''
         Checks last pygame events to see if ESCAPE button was presses.
@@ -181,42 +149,6 @@ class Motor_reproduction_task(object):
                 pygame.display.quit()
                 pygame.quit()
                 exit()
-
-    def wait_for_press(self):
-        '''
-        Wait until a key is pressed
-        '''
-        pygame.event.clear()
-        continue_flag = True
-        while continue_flag:
-            for event in pygame.event.get():
-                if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_SPACE:
-                        self.cur_key = "SPACE"
-                        continue_flag = False
-                        pygame.event.clear()
-                        break
-
-                    if event.key == pygame.K_ESCAPE:
-                        self.cur_key = "ESC"
-                        # self.Close_steps()
-
-                        # close the stream
-                        # create CSV
-                        # name, number = str(name[0]), str(number[0])
-                        # Experiment.CSV_df.to_csv(csv_output_path + name + '_' + number + '.csv', index=False)
-                        # Experiment.CSV_df_local.to_csv(csv_output_path + name + '_' + number + 'local.csv',
-                        #                               index=False)
-                        continue_flag = False
-                        pygame.event.clear()
-                        # quit the screen
-                        pygame.display.quit()
-                        pygame.quit()
-                        # os.system("taskkill /f /im LabRecorder.exe")
-                        # os.system("taskkill /f /im Keyboard.exe")
-                        quit()
-                        exit()
-        return self.cur_key
 
     def Fixation_display(self, color=fixation_color, size=fixation_size):
         '''
@@ -328,15 +260,13 @@ if __name__ == '__main__':
     trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
     trigg_outlet = pylsl.stream_outlet(trigg_info)
 
-
-
     ''' 
     @@@@@@@@@@@@@@@@@@@@@@@@
     EXPERIMENT START
     @@@@@@@@@@@@@@@@@@@@@@@@
     '''
 
-    Experiment = Motor_reproduction_task()
+    Experiment = StimuliTask()
     pygame.mouse.set_visible(False)
     Experiment.trigg_outlet = trigg_outlet
 
@@ -355,15 +285,6 @@ if __name__ == '__main__':
             trial_SOA = foreperiods_pool[Active_Block, Active_trial]
             trial_Pre_SOA = foreperiods_pool[Active_Block, Active_trial]
             Experiment.run_trial(trial_SOA, Practice)
-        if Active_Block == len(foreperiods_pool) - 1:
-            Experiment.display_text_on_screen(text_str='Thanks for the participation',
-                                              text_str_2='To finish, Press SPACE key')
-            Experiment.wait_for_press()
-        else:
-            Experiment.display_text_on_screen(text_str='Good! Take a break',
-                                              text_str_2='to continue, Press SPACE key')
-            Experiment.wait_for_press()
-
     trigg_outlet.push_sample(['Exp_end'])
     time.sleep(1)
 

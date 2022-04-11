@@ -1,8 +1,18 @@
 
 
+PROJECT STRUCTURE:
+
+- Parameters.py (imported in the working script)
+- Ni_data.py (imported in the working script)
+- Class.py The class of the experiment (we can create a class for each experiment)
+- Main.py -> The main file. F
+
+
+
 
 - find a way to save in different locations using the config file of LSL
 - Create a random jitter before the stimulus.
+
 
 ## Button vs sensor.
 
@@ -33,7 +43,7 @@
 
 --------------------------------------------------------
 
-PROBLEMS & ERRORS:
+ERRORS & WARNINGS:
 
 1) The sensor is not coming back to the baseline (range: -0.001 to 0.005)
 
@@ -45,6 +55,10 @@ found likely XDF file corruption (), scanning forward to next boundary chunk.
 
 3) Eliminate the problem "this resource is reserved"
 
+
+4) stream_outlet_impl.cpp:88    WARN| Couldn't create multicast responder for 224.0.0.1 (set_option: A socket operation was attempted to an unreachable host)
+"you can just ignore it" (LSL user)
+ 
 
 -------------------------------------------------------------------
 
