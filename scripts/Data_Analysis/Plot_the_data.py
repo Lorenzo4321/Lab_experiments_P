@@ -20,12 +20,12 @@ else:
     Xdf_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\XDF\\'
     Csv_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\'
 
-Name_data = 'Lorenzo_1'
+Name_data = 'Lorenzo_2'
 data, header = pyxdf.load_xdf(Xdf_path + Name_data + '.xdf')
 
 # Check the data
-x = data[0]['time_stamps']
-y = data[0]['time_series']
+x = data[1]['time_stamps']
+y = data[1]['time_series']
 plt.plot(x, y)
 plt.show()
 
