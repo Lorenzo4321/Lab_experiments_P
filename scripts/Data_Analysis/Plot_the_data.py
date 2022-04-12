@@ -20,7 +20,7 @@ else:
     Xdf_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\XDF\\'
     Csv_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\'
 
-Name_data = 'P_4'
+Name_data = 'P_13'
 data, header = pyxdf.load_xdf(Xdf_path + Name_data + '.xdf')
 
 # Check the data
@@ -29,6 +29,10 @@ y = data[1]['time_series']
 plt.plot(x, y)
 plt.show()
 
+#x = data[0]['time_stamps']
+#y = data[0]['time_series']
+#plt.plot(x, y)
+#plt.show()
 ##
 '''
 for stream in data:

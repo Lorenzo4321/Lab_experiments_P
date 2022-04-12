@@ -71,8 +71,8 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [3]
-nr_foreperiods_block = 4  # nr trials each block
-nr_blocks = 1  # nr blocks (separated by breaks)
+nr_foreperiods_block = 5  # nr trials each block
+nr_blocks = 2  # nr blocks (separated by breaks)
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 Pre_stim_ITI = np.random.uniform(0.7, 1.3, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
@@ -165,21 +165,25 @@ class Motor_reproduction_task(object):
 
         self.screen.fill(Screen_Col)
         pygame.display.flip()
+
         text = self.font.render(text_str, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery
         self.screen.blit(text, textrect)
+
         text = self.font.render(text_str_2, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery + 50
         self.screen.blit(text, textrect)
+
         text = self.font.render(text_str_3, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 150
+        textrect.centery = self.screen.get_rect().centery + 100
         self.screen.blit(text, textrect)
+
         text = self.font.render(text_str_4, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
@@ -187,24 +191,65 @@ class Motor_reproduction_task(object):
         self.screen.blit(text, textrect)
         pygame.display.flip()
 
-    def Exp_instruction(self, Pr):
+    def Exp1_instruction(self, Pr):
 
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
                                     text_str_3='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='In this experiment you will see a dot appearing on the screen for a certain period of time',
-            text_str_2='The dot will appear in the center of the screen',
+            text_str='In this experiment you will see two dot appearing on the screen, separated by a certain amount of time',
+            text_str_2='The two dots will always appear in the center of the screen',
             text_str_4='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='After the dot disappeared, you will have a certain amount of time to make your response',
-            text_str_2='What you must do is to REPRODUCE THE LENGTH OF THE BLACK DOT',
-            text_str_3='In other words, try to press the sensor for the same amount of time you think the black dot appeared for',
+            text_str='After the second dot has disappeared, you will have a certain amount of time to make your response',
+            text_str_2='What you must do is to REPRODUCE THE TIME PERIOD BETWEEN THE TWO BLACK DOTS',
+            text_str_4='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='HOW TO DO THAT: press the sensor for the same amount of time you think the interval between the two dots was',
+            text_str_2='You must start to press ONLY AFTER the second dot has disappeared',
             text_str_4='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='The beginning of each trial will be represented by a red dot sign appearing on the screen',
+            text_str_2='Remember that you must REPRODUCE ONLY THE LENGTH BETWEEN THE TWO BLACK DOTS',
+            text_str_4='To continue, press SPACE')
+
+        if Pr == 1:
+            self.wait_for_press()
+            self.display_text_on_screen(text_str='We will start with a small practice',
+                                        text_st_2='In this part you will receive feedback on your performance',
+                                        text_str_4='To continue, press SPACE')
+
+        self.wait_for_press()
+        self.display_text_on_screen(text_str='Are you ready?',
+                                    text_str_4='To continue, press SPACE')
+        self.wait_for_press()
+
+    def Exp2_instruction(self, Pr):
+
+        self.display_text_on_screen(text_str='And now we will start with experiment 2!',
+                                    text_str_3='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='In this second part you will see again two dots appearing on the screen for a certain period of time',
+            text_str_2='The two dots will always appear in the center of the screen',
+            text_str_4='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='After the second dot has disappeared, you will have a certain amount of time to make your response',
+            text_str_2='What you must do is to REPRODUCE THE TIME PERIOD BETWEEN THE TWO BLACK DOTS',
+            text_str_4='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='HOW TO DO THAT: after the second dot has disappeared, wait for the same amount of time you think the interval between the two dots was',
+            text_str_2='IMPORTANT: in this case the pressure on the sensor must not a continuos pressing, as before',
+            text_str_3='You only need to press the sensor as you were pressing a key',
+            text_str_4='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='As before, The beginning of each trial will be represented by a red dot sign appearing on the screen',
             text_str_2='Remember that you must REPRODUCE ONLY THE LENGTH OF THE BLACK DOT',
             text_str_4='To continue, press SPACE')
 
@@ -473,26 +518,46 @@ if __name__ == '__main__':
     else:
         Practice = 0
 
-    if Instructions:
-        Experiment.Exp_instruction(Practice)
+    for Exp_nr in range(2):
 
-    trigg_outlet.push_sample(['Exp_start'])
+        if Instructions is True:
+            if Exp_nr == 0:
+                Experiment.Exp1_instruction(Practice)
+            else:
+                Experiment.Exp2_instruction(Practice)
 
-    for Active_Block in range(len(foreperiods_pool)):
-        for Active_trial in range(len(foreperiods_pool[0])):
-            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
-            Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
-            Experiment.run_trial(trial_SOA,Trial_PreStim, Practice)
-        if Active_Block == len(foreperiods_pool) - 1:
-            Experiment.display_text_on_screen(text_str='Thanks for the participation',
-                                              text_str_2='To finish, Press SPACE key')
-            Experiment.wait_for_press()
+        if Exp_nr == 0:
+            trigg_outlet.push_sample(['Exp1_start'])
         else:
-            Experiment.display_text_on_screen(text_str='Good! Take a break',
-                                              text_str_2='to continue, Press SPACE key')
-            Experiment.wait_for_press()
+            trigg_outlet.push_sample(['Exp2_start'])
 
-    trigg_outlet.push_sample(['Exp_end'])
+        for Active_Block in range(len(foreperiods_pool)):
+            for Active_trial in range(len(foreperiods_pool[0])):
+                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+                Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
+                Experiment.run_trial(trial_SOA,Trial_PreStim, Practice)
+            if Active_Block == len(foreperiods_pool) - 1:
+                if Exp_nr == 0:
+                    trigg_outlet.push_sample(['Exp1_end'])
+                    Experiment.display_text_on_screen(text_str='Good! You finished the experiment 1',
+                                                      text_str_2='to continue, Press SPACE key')
+                    Experiment.wait_for_press()
+                else:
+                    trigg_outlet.push_sample(['Exp2_end'])
+                    Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2',
+                                                      text_str_2='to continue, Press SPACE key')
+                    Experiment.wait_for_press()
+
+            else:
+                Experiment.display_text_on_screen(text_str='Good! Take a break',
+                                                  text_str_2='to continue, Press SPACE key')
+                Experiment.wait_for_press()
+
+    Experiment.display_text_on_screen(text_str='Thanks for the participation',
+                                      text_str_2='To finish, Press SPACE key')
+    Experiment.wait_for_press()
+
+
     time.sleep(5)
 
     # create CSV
