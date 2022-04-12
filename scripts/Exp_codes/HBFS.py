@@ -71,8 +71,8 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [3]
-nr_foreperiods_block = 5  # nr trials each block
-nr_blocks = 2  # nr blocks (separated by breaks)
+nr_foreperiods_block = 8  # nr trials each block
+nr_blocks = 3  # nr blocks (separated by breaks)
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 Pre_stim_ITI = np.random.uniform(0.7, 1.3, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
@@ -398,7 +398,7 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'wind_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['wind_end'])
 
-    def run_trial(self, Foreperiod, PreStim, Pr):
+    def run_trial(self, Foreperiod, PreStim, Pr, Exp):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
@@ -408,7 +408,11 @@ class Motor_reproduction_task(object):
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
 
-        self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Sensor/Button'
+        if Exp == 0:
+            self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Full rep'
+        else:
+            self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Empty rep'
+
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
@@ -535,7 +539,7 @@ if __name__ == '__main__':
             for Active_trial in range(len(foreperiods_pool[0])):
                 trial_SOA = foreperiods_pool[Active_Block, Active_trial]
                 Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
-                Experiment.run_trial(trial_SOA,Trial_PreStim, Practice)
+                Experiment.run_trial(trial_SOA,Trial_PreStim, Practice, Exp_nr)
             if Active_Block == len(foreperiods_pool) - 1:
                 if Exp_nr == 0:
                     trigg_outlet.push_sample(['Exp1_end'])
