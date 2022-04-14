@@ -72,7 +72,7 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Choose the composition of your experiment
 foreperiods = [3]
 nr_foreperiods_block = 10  # nr trials each block
-nr_blocks = 7  # nr blocks (separated by breaks)
+nr_blocks = 4  # nr blocks (separated by breaks)
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 Pre_stim_ITI = np.random.uniform(0.5, 1.5, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
@@ -83,7 +83,7 @@ if Fix_cond_block is True:
         random.shuffle(foreperiods)
         foreperiods_pool[i, :] = np.repeat(foreperiods, nr_foreperiods_block)
 else:
-    for i in range(nr_blocks):
+    for i in  range(nr_blocks):
         For_block = np.repeat(foreperiods, nr_foreperiods_block)
         random.shuffle(For_block)
         foreperiods_pool[i, :] = For_block
