@@ -8,10 +8,10 @@ PROJECT STRUCTURE:
 - Main.py -> The main file. F
 
 
-
-
 - find a way to save in different locations using the config file of LSL
-- Create a random jitter before the stimulus.
+
+- For the force: should be better to calculate the MVC (Maximum Voluntary Contraction) before each participant.
+
 
 
 ## Button vs sensor.
@@ -60,8 +60,8 @@ found likely XDF file corruption (), scanning forward to next boundary chunk.
 "you can just ignore it" (LSL user)
  
 
--------------------------------------------------------------------
 
+-------------------------------------------------------------------
 
 $$$$$$$$ USEFUL TOOLS $$$$$$$$$$$
 
