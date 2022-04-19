@@ -9,6 +9,8 @@ import sys
 
 University = 1
 Exp_PC = True
+Exp = 'Up&Down'
+Name_data = 'Prova_1'
 
 if University == 1 & Exp_PC == False:
     Xdf_path = r"c:\Users\lorenzog\Documents\PYTHON\ButtonVsSensor\Data_Display2\XDF_FILES\\"
@@ -17,15 +19,14 @@ elif University == 0 & Exp_PC == False:
     Xdf_path = r'c:\Users\loren\Documents\PYTHON\ButtonVsSensor\Data_Display2\XDF_FILES\\'
     Csv_path = r'c:\Users\loren\Documents\PYTHON\ButtonVsSensor\Data_Display2\CSV\\'
 else:
-    Xdf_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\XDF\\'
-    Csv_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\'
+    Xdf_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\\'+ Exp +'\XDF\\'
+    Csv_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\\'+ Exp +'\CSV\\'
 
-Name_data = 'Lorenzo_2'
 data, header = pyxdf.load_xdf(Xdf_path + Name_data + '.xdf')
 
 # Check the data
-x = data[1]['time_stamps']
-y = data[1]['time_series']
+x = data[0]['time_stamps']
+y = data[0]['time_series']
 plt.plot(x, y)
 plt.show()
 
