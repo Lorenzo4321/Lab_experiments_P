@@ -10,7 +10,7 @@ import sys
 University = 1
 Exp_PC = True
 Exp = 'Up&Down'
-Name_data = 'Prova_1'
+Name_data = 'LorenzoUD_1'
 
 if University == 1 & Exp_PC == False:
     Xdf_path = r"c:\Users\lorenzog\Documents\PYTHON\ButtonVsSensor\Data_Display2\XDF_FILES\\"
@@ -25,8 +25,8 @@ else:
 data, header = pyxdf.load_xdf(Xdf_path + Name_data + '.xdf')
 
 # Check the data
-x = data[0]['time_stamps']
-y = data[0]['time_series']
+x = data[1]['time_stamps']
+y = data[1]['time_series']
 plt.plot(x, y)
 plt.show()
 
