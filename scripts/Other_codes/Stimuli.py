@@ -7,9 +7,14 @@ import pandas as pd
 from sys import exit
 import numpy as np
 import pylsl
+import socket
 # Choose the computer
 at_lab = True
 EEG_pc = True
+
+
+LabRecorder_path = r"C:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec\ButtonVsSensor" \
+                   r"\LabRecorder.lnk"
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
@@ -18,8 +23,8 @@ Instructions = False  # False = skip the instructions
 
 # Screen
 Full_screen = False
-WIDTH = 1400
-HEIGHT = 700
+WIDTH = 100
+HEIGHT = 100
 size = WIDTH, HEIGHT
 
 # Stimuli parameters
@@ -239,7 +244,6 @@ class StimuliTask(object):
         self.trigg_outlet.push_sample(['trial_end'])
 
 
-
 if __name__ == '__main__':
 
     ''' 
@@ -259,6 +263,15 @@ if __name__ == '__main__':
 
     trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
     trigg_outlet = pylsl.stream_outlet(trigg_info)
+
+    os.startfile(LabRecorder_path)
+    s = socket.create_connection(("localhost", 22345))
+    s.sendall(b"select all\n")
+    s.sendall(b"filename {root:c:\\Users\\loren\\Documents\\PYTHON\\Force_experiments_P\\data\\Local\\ButtonVsSensor\\XDF\\\}"
+              b" {template:%p.xdf} "
+              b"{participant:Subj_name}\n")
+    s.sendall(b"start\n")
+    time.sleep(20)
 
     ''' 
     @@@@@@@@@@@@@@@@@@@@@@@@
@@ -292,17 +305,17 @@ if __name__ == '__main__':
                 trial_Pre_SOA = foreperiods_pool[Active_Block, Active_trial]
                 Experiment.run_trial(trial_SOA,trial_Pre_SOA, Practice)
 
-        if Exp_nr == 1:
-            trigg_outlet.push_sample(['Exp1_end'])
-            Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2')
-            time.sleep(1)
-        else:
-            trigg_outlet.push_sample(['Exp2_end'])
-            Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2')
-            time.sleep(1)
+    # if Exp_nr == 1:
+    #        trigg_outlet.push_sample(['Exp1_end'])
+    #        Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2')
+    #        time.sleep(1)
+    #    else:
+    #        trigg_outlet.push_sample(['Exp2_end'])
+    #        Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2')
+    #        time.sleep(1)
 
     time.sleep(1)
-
+    s.sendall(b"stop\n")
     # create CSV
     # name, number = str(name[0]), str(number[0])
     # Experiment.CSV_df_local.to_csv(csv_output_path + name + '_' + number + 'local.csv', index=False)

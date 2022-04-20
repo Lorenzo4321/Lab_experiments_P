@@ -11,7 +11,7 @@ class App:
     def __init__(self, LabRecorder_path, proccess):
         #setting title
         root = tk.Tk()
-        root.title("The Press Mode")
+        root.title("Force experiment")
         self.root = root
         #setting window size
         width=270
