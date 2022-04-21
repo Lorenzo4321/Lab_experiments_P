@@ -4,20 +4,17 @@ import matplotlib
 from matplotlib import pyplot as plt
 import sys
 
-#print(sys.getrecursionlimit())
-#sys.setrecursionlimit(5000)
+University = 0
+Exp_PC = False
+Exp = 'HBFS'
+Name_data = 'Eliad_1'
 
-University = 1
-Exp_PC = True
-Exp = 'Up&Down'
-Name_data = 'LorenzoUD_1'
-
-if University == 1 & Exp_PC == False:
-    Xdf_path = r"c:\Users\lorenzog\Documents\PYTHON\ButtonVsSensor\Data_Display2\XDF_FILES\\"
-    Csv_path = r'c:\Users\lorenzog\Documents\PYTHON\ButtonVsSensor\Data_Display2\CSV\\'
-elif University == 0 & Exp_PC == False:
-    Xdf_path = r'c:\Users\loren\Documents\PYTHON\ButtonVsSensor\Data_Display2\XDF_FILES\\'
-    Csv_path = r'c:\Users\loren\Documents\PYTHON\ButtonVsSensor\Data_Display2\CSV\\'
+if University == 1 & Exp_PC is False:
+    Xdf_path = r"c:\Users\lorenzog\Documents\PYTHON\Force_Experiments_P\data\Data_Display2\XDF_FILES\\"
+    Csv_path = r'c:\Users\lorenzog\Documents\PYTHON\Force_Experiments_P\data\Data_Display2\CSV\\'
+elif University == 0 & Exp_PC is False:
+    Xdf_path = r'c:\Users\loren\Documents\PYTHON\Force_Experiments_P\data\Data_Display2\\'+ Exp +'\XDF\\'
+    Csv_path = r'c:\Users\loren\Documents\PYTHON\Force_Experiments_P\data\Data_Display2\\'+ Exp +'\CSV\\'
 else:
     Xdf_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\\'+ Exp +'\XDF\\'
     Csv_path = r'r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\\'+ Exp +'\CSV\\'
