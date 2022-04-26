@@ -73,8 +73,8 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [3]
-nr_foreperiods_block = 10  # nr trials each block
-nr_blocks = 5  # nr blocks (separated by breaks)
+nr_foreperiods_block = 1  # nr trials each block
+nr_blocks = 1  # nr blocks (separated by breaks)
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 Pre_stim_ITI = np.random.uniform(0.5, 1.5, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
@@ -193,11 +193,19 @@ class Motor_reproduction_task(object):
         self.screen.blit(text, textrect)
         pygame.display.flip()
 
-    def Exp1_instruction(self, Pr):
-
+    def Exp1_intro(self):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
                                     text_str_3='To continue, press SPACE')
         self.wait_for_press()
+
+    def Exp2_intro(self):
+
+        self.display_text_on_screen(text_str='And now we will start with experiment 2!',
+                                    text_str_3='To continue, press SPACE')
+        self.wait_for_press()
+
+    def ExpFull_instruction(self, Pr):
+
         self.display_text_on_screen(
             text_str='In this experiment you will see two dot appearing on the screen, separated by a certain amount of time',
             text_str_2='The two dots will always appear in the center of the screen',
@@ -217,23 +225,16 @@ class Motor_reproduction_task(object):
             text_str='The beginning of each trial will be represented by a red dot sign appearing on the screen',
             text_str_2='Remember that you must REPRODUCE ONLY THE LENGTH BETWEEN THE TWO BLACK DOTS',
             text_str_4='To continue, press SPACE')
+        self.wait_for_press()
 
         if Pr == 1:
-            self.wait_for_press()
             self.display_text_on_screen(text_str='We will start with a small practice',
                                         text_st_2='In this part you will receive feedback on your performance',
                                         text_str_4='To continue, press SPACE')
+            self.wait_for_press()
 
-        self.wait_for_press()
-        self.display_text_on_screen(text_str='Are you ready?',
-                                    text_str_4='To continue, press SPACE')
-        self.wait_for_press()
+    def ExpEmpty_instruction(self, Pr):
 
-    def Exp2_instruction(self, Pr):
-
-        self.display_text_on_screen(text_str='And now we will start with experiment 2!',
-                                    text_str_3='To continue, press SPACE')
-        self.wait_for_press()
         self.display_text_on_screen(
             text_str='In this second part you will see again two dots appearing on the screen for a certain period of time',
             text_str_2='The two dots will always appear in the center of the screen',
@@ -254,14 +255,16 @@ class Motor_reproduction_task(object):
             text_str='As before, The beginning of each trial will be represented by a red dot sign appearing on the screen',
             text_str_2='Remember that you must REPRODUCE ONLY THE LENGTH OF THE BLACK DOT',
             text_str_4='To continue, press SPACE')
+        self.wait_for_press()
 
         if Pr == 1:
-            self.wait_for_press()
             self.display_text_on_screen(text_str='We will start with a small practice',
                                         text_st_2='In this part you will receive feedback on your performance',
                                         text_str_4='To continue, press SPACE')
+            self.wait_for_press()
 
-        self.wait_for_press()
+    def Exp_start(self):
+
         self.display_text_on_screen(text_str='Are you ready?',
                                     text_str_4='To continue, press SPACE')
         self.wait_for_press()
@@ -529,21 +532,27 @@ if __name__ == '__main__':
         Practice = 1
     else:
         Practice = 0
+    Experiment.Exp1_intro()
+    Experiment.Exp2_intro()
 
     for Exp_nr in range(2):
 
         if Instructions is True:
 
-           if Order_exp == 1:
-                if Exp_nr == 0:
-                    Experiment.Exp1_instruction(Practice)
-                else:
-                    Experiment.Exp2_instruction(Practice)
+           if Exp_nr == 0:
+              Experiment.Exp1_intro()
+              trigg_outlet.push_sample(['Exp1_instr'])
+              if Order_exp == 1:
+                    Experiment.ExpFull_instruction(Practice)
+              else:
+                    Experiment.ExpEmpty_instruction(Practice)
            else:
-               if Exp_nr == 0:
-                   Experiment.Exp2_instruction(Practice)
+               Experiment.Exp2_intro()
+               trigg_outlet.push_sample(['Exp2_instr'])
+               if Order_exp == 1:
+                   Experiment.ExpEmpty_instruction(Practice)
                else:
-                   Experiment.Exp1_instruction(Practice)
+                   Experiment.ExpFull_instruction(Practice)
 
         if Exp_nr == 0:
             trigg_outlet.push_sample(['Exp1_start'])
@@ -556,6 +565,7 @@ if __name__ == '__main__':
                 Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
                 Experiment.run_trial(trial_SOA,Trial_PreStim, Practice, Exp_nr)
             if Active_Block == len(foreperiods_pool) - 1:
+
                 if Exp_nr == 0:
                     trigg_outlet.push_sample(['Exp1_end'])
                     Experiment.display_text_on_screen(text_str='Good! You finished the experiment 1',
