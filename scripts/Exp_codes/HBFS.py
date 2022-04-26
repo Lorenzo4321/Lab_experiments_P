@@ -163,7 +163,7 @@ class Motor_reproduction_task(object):
         #            columns=['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
         #                     'stim_ons', 'Key_press_start', 'Key_press_end', 'Trial_end'])
 
-    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4=''):
+    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
 
         self.screen.fill(Screen_Col)
         pygame.display.flip()
@@ -177,20 +177,27 @@ class Motor_reproduction_task(object):
         text = self.font.render(text_str_2, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 50
+        textrect.centery = self.screen.get_rect().centery + 40
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_3, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 100
+        textrect.centery = self.screen.get_rect().centery + 80
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_4, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 250
+        textrect.centery = self.screen.get_rect().centery + 120
         self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_5, True, WHITE)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 200
+        self.screen.blit(text, textrect)
+
         pygame.display.flip()
 
     def Exp1_intro(self):
@@ -209,28 +216,28 @@ class Motor_reproduction_task(object):
         self.display_text_on_screen(
             text_str='In this experiment you will see two dot appearing on the screen, separated by a certain amount of time',
             text_str_2='The two dots will always appear in the center of the screen',
-            text_str_4='To continue, press SPACE')
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='After the second dot has disappeared, you will have a certain amount of time to make your response',
             text_str_2='What you must do is to REPRODUCE THE TIME PERIOD BETWEEN THE TWO BLACK DOTS',
-            text_str_4='To continue, press SPACE')
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='HOW TO DO THAT: press the sensor for the same amount of time you think the interval between the two dots was',
             text_str_2='You must start to press ONLY AFTER the second dot has disappeared',
-            text_str_4='To continue, press SPACE')
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='The beginning of each trial will be represented by a red dot sign appearing on the screen',
             text_str_2='Remember that you must REPRODUCE ONLY THE LENGTH BETWEEN THE TWO BLACK DOTS',
-            text_str_4='To continue, press SPACE')
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
         if Pr == 1:
             self.display_text_on_screen(text_str='We will start with a small practice',
                                         text_st_2='In this part you will receive feedback on your performance',
-                                        text_str_4='To continue, press SPACE')
+                                        text_str_5='To continue, press SPACE')
             self.wait_for_press()
 
     def ExpEmpty_instruction(self, Pr):
@@ -238,35 +245,36 @@ class Motor_reproduction_task(object):
         self.display_text_on_screen(
             text_str='In this second part you will see again two dots appearing on the screen for a certain period of time',
             text_str_2='The two dots will always appear in the center of the screen',
-            text_str_4='To continue, press SPACE')
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='After the second dot has disappeared, you will have a certain amount of time to make your response',
             text_str_2='What you must do is to REPRODUCE THE TIME PERIOD BETWEEN THE TWO BLACK DOTS',
-            text_str_4='To continue, press SPACE')
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='HOW TO DO THAT: after the second dot has disappeared, wait for the same amount of time you think the interval between the two dots was',
-            text_str_2='IMPORTANT: in this case the pressure on the sensor must not a continuos pressing, as before',
-            text_str_3='You only need to press the sensor as you were pressing a key',
-            text_str_4='To continue, press SPACE')
+            text_str='HOW TO DO THAT: after the second dot has disappeared, wait for the same amount of time ',
+            text_str_2='you think the interval between the two dots was',
+            text_str_3='IMPORTANT: in this case the pressure on the sensor must not a continuos pressing, as before',
+            text_str_4='You only need to press the sensor as you were pressing a key',
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='As before, The beginning of each trial will be represented by a red dot sign appearing on the screen',
             text_str_2='Remember that you must REPRODUCE ONLY THE LENGTH OF THE BLACK DOT',
-            text_str_4='To continue, press SPACE')
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
         if Pr == 1:
             self.display_text_on_screen(text_str='We will start with a small practice',
                                         text_st_2='In this part you will receive feedback on your performance',
-                                        text_str_4='To continue, press SPACE')
+                                        text_str_5='To continue, press SPACE')
             self.wait_for_press()
 
     def Exp_start(self):
 
         self.display_text_on_screen(text_str='Are you ready?',
-                                    text_str_4='To continue, press SPACE')
+                                    text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
     def Does_he_want_out(self):
@@ -532,8 +540,6 @@ if __name__ == '__main__':
         Practice = 1
     else:
         Practice = 0
-    Experiment.Exp1_intro()
-    Experiment.Exp2_intro()
 
     for Exp_nr in range(2):
 
@@ -553,6 +559,8 @@ if __name__ == '__main__':
                    Experiment.ExpEmpty_instruction(Practice)
                else:
                    Experiment.ExpFull_instruction(Practice)
+
+        Experiment.Exp_start()
 
         if Exp_nr == 0:
             trigg_outlet.push_sample(['Exp1_start'])
