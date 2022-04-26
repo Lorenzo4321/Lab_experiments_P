@@ -24,6 +24,8 @@ EEG_pc = True
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
 Practice_mood = False  # False = Skip the practice
 Instructions = True  # False = skip the instructions
+Order_exp = 1 # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
+
 
 # Screen
 Full_screen = True
@@ -408,10 +410,16 @@ class Motor_reproduction_task(object):
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
 
-        if Exp == 0:
-            self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Full rep'
+        if Order_exp == 1:
+            if Exp == 0:
+                self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Full rep'
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Empty rep'
         else:
-            self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Empty rep'
+            if Exp == 0:
+                self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Empty rep'
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Full rep'
 
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
@@ -525,10 +533,17 @@ if __name__ == '__main__':
     for Exp_nr in range(2):
 
         if Instructions is True:
-            if Exp_nr == 0:
-                Experiment.Exp1_instruction(Practice)
-            else:
-                Experiment.Exp2_instruction(Practice)
+
+           if Order_exp == 1:
+                if Exp_nr == 0:
+                    Experiment.Exp1_instruction(Practice)
+                else:
+                    Experiment.Exp2_instruction(Practice)
+           else:
+               if Exp_nr == 0:
+                   Experiment.Exp2_instruction(Practice)
+               else:
+                   Experiment.Exp1_instruction(Practice)
 
         if Exp_nr == 0:
             trigg_outlet.push_sample(['Exp1_start'])
