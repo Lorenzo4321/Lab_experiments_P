@@ -24,7 +24,7 @@ EEG_pc = True
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
 Practice_mood = False  # False = Skip the practice
 Instructions = True  # False = skip the instructions
-Order_exp = 1 # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
+Order_exp = 2 # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
 
 # Screen
@@ -73,7 +73,7 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [3]
-nr_foreperiods_block = 1  # nr trials each block
+nr_foreperiods_block = 5  # nr trials each block
 nr_blocks = 1  # nr blocks (separated by breaks)
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
@@ -214,7 +214,7 @@ class Motor_reproduction_task(object):
     def ExpFull_instruction(self, Pr):
 
         self.display_text_on_screen(
-            text_str='In this experiment you will see two dot appearing on the screen, separated by a certain amount of time',
+            text_str='In this part you will see two dot appearing on the screen, separated by a certain amount of time',
             text_str_2='The two dots will always appear in the center of the screen',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
@@ -243,7 +243,7 @@ class Motor_reproduction_task(object):
     def ExpEmpty_instruction(self, Pr):
 
         self.display_text_on_screen(
-            text_str='In this second part you will see again two dots appearing on the screen for a certain period of time',
+            text_str='In this part you will see two dot appearing on the screen, separated by a certain amount of time',
             text_str_2='The two dots will always appear in the center of the screen',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
@@ -260,7 +260,7 @@ class Motor_reproduction_task(object):
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='As before, The beginning of each trial will be represented by a red dot sign appearing on the screen',
+            text_str='The beginning of each trial will be represented by a red dot sign appearing on the screen',
             text_str_2='Remember that you must REPRODUCE ONLY THE LENGTH OF THE BLACK DOT',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
