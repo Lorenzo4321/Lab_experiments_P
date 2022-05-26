@@ -9,11 +9,16 @@ import numpy as np
 import pylsl
 import socket
 # Choose the computer
-at_lab = True
-EEG_pc = True
+at_lab = False
+EEG_pc = False
 
-
-LabRecorder_path = r"C:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec\ButtonVsSensor" \
+# Paths of other programs needed
+if at_lab == True and EEG_pc == True:
+    LabRecorder_path = "D:\Lorenzo and Yoel\Recording Apps\LabRecorder\LabRecorder.exe"
+elif at_lab == True and EEG_pc == False:
+    LabRecorder_path = "D:\LabRecorder\LabRecorder.exe"
+else:
+    LabRecorder_path = r"C:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec\ButtonVsSensor" \
                    r"\LabRecorder.lnk"
 
 # Choose the modality
@@ -48,11 +53,23 @@ stim_triangle_size = stim_circle_size * 2
 fixation_size = 3
 fixation_color = RED  # color of fixation point.
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
-
 # Choose the composition of your experiment
 foreperiods = [2]
 nr_foreperiods_block = 1  # nr trials each block
 nr_blocks = 1  # nr blocks (separated by breaks)
+# Calibration
+calibrations = [2,4]
+nr_of_calibration_per_trial_num = 2
+
+# Calibration bar parameters
+force_calibration_bar_width = 500  # Do not change.
+force_calibration_green_time = 10  # time (NOT in sec) you have to stay on the green area
+force_calibration_green_width = 0.5  # Green area range in Voltage (2 for example means +-2V arround the center, so 4 voltage range)
+force_calibration_green_center = 2  # In voltage (5 is 5V and its the center of the bar)
+force_calibration_reset_time = 5  # time (NOT in sec) beeing outside the green area, afterwhich the count restarts
+force_calibration_trial_number = 1  # amount of trials afterwhich a calibration is done
+force_calibration_delay = 200  # How much delay between the trial end and the force calibration appears.
+
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 Pre_stim_ITI = np.random.uniform(0.6, 1.4, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))

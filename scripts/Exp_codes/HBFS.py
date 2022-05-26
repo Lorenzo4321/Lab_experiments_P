@@ -44,10 +44,10 @@ if at_lab is True and EEG_pc is True:
 elif at_lab is True and EEG_pc is False:
     LabRecorder_path = r"D:\labstreaminglayer\LabRecorder\LabRecorder.exe"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
-    csv_output_path_MAT = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
+    csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 else:
     LabRecorder_path = r"c:\Users\loren\Documents\External_Repos\LabRecorder\LabRecorder.exe"
-    csv_output_path_MAT = r"c:\Users\loren\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
+    csv_output_local = r"c:\Users\loren\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 
 # Stimuli parameters
 # Colours
