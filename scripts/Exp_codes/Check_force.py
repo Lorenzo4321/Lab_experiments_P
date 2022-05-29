@@ -75,8 +75,8 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [10]
-nr_foreperiods_block = 10  # nr trials each block
-nr_blocks = 3  # nr blocks (separated by breaks)
+nr_foreperiods_block = 1  # nr trials each block
+nr_blocks = 1  # nr blocks (separated by breaks)
 
 # Choose the jitter between the fization and the stimulus start
 jit_low = 1.3
@@ -118,14 +118,14 @@ if not Only_visual:
         name_stream = 'Force'
         ID = '01A04310' #01A04310
         channels = 1
-        sample_rate = 0  #irregular rate. The effective sampling rate of the Ni card is 45 Hz
+        sample_rate = 100  #irregular rate. The effective sampling rate of the Ni card is 45 Hz
         datatype = 'float32'  #double64
         streamType = 'EEG'
 
         info_force = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
-        force_outlet = pylsl.stream_outlet(info_force)
-        force_inlet = pylsl.stream_inlet(info_force) # , max_buflen = 360, max_chunklen = 0, boolrecover = true
-
+        # force_outlet = pylsl.stream_outlet(info_force)
+        # force_inlet = pylsl.stream_inlet(info_force) # , max_buflen = 360, max_chunklen = 0, boolrecover = true
+        force_inlet = pylsl.StreamInlet(info_force)
 
         with nidaqmx.Task() as task:
             task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
@@ -137,7 +137,6 @@ if not Only_visual:
                 timestamps = pylsl.local_clock()
                 # force_outlet.push_chunk(sample, timestamps)
                 force_outlet.push_sample(sample, timestamps)
-                # wait for a bit until we send the next sample (WHYYY????)
 
 class Motor_reproduction_task(object):
 
