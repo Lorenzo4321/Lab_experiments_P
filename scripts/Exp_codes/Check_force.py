@@ -20,12 +20,14 @@ import subprocess
 at_lab = True
 EEG_pc = True
 
+# Choose if using force or not
+Only_visual = True
+
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
 Practice_mood = False  # False = Skip the practice
-Instructions = True  # False = skip the instructions
+Instructions = False  # False = skip the instructions
 Order_exp = 2 # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
-
 
 # Screen
 Full_screen = True
@@ -73,8 +75,8 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [10]
-nr_foreperiods_block = 10  # nr trials each block
-nr_blocks = 5  # nr blocks (separated by breaks)
+nr_foreperiods_block = 1  # nr trials each block
+nr_blocks = 1  # nr blocks (separated by breaks)
 
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 Pre_stim_ITI = np.random.uniform(0.5, 1.5, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
@@ -101,39 +103,38 @@ after_response_time = 1
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 
+if not Only_visual:
+    def Ni_data_collection(between_proccess_force_list):
+        '''
+        Acquisition of the NI card signal
+        :param between_proccess_force_list:
+        :return:
+        '''
 
-def Ni_data_collection(between_proccess_force_list):
-    '''
-    Acquisition of the NI card signal
-    :param between_proccess_force_list:
-    :return:
-    '''
+        # Defining stream info:
+        name_stream = 'Force'
+        ID = '01A04310' #01A04310
+        channels = 1
+        sample_rate = 0  #irregular rate. The effective sampling rate of the Ni card is 45 Hz
+        datatype = 'float32'  #double64
+        streamType = 'EEG'
 
-    # Defining stream info:
-    name_stream = 'Force'
-    ID = '01A04310' #01A04310
-    channels = 1
-    sample_rate = 0  #irregular rate. The effective sampling rate of the Ni card is 45 Hz
-    datatype = 'float32'  #double64
-    streamType = 'EEG'
-
-    info_force = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
-    force_outlet = pylsl.stream_outlet(info_force)
-    force_inlet = pylsl.stream_inlet(info_force) # , max_buflen = 360, max_chunklen = 0, boolrecover = true
+        info_force = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
+        force_outlet = pylsl.stream_outlet(info_force)
+        force_inlet = pylsl.stream_inlet(info_force) # , max_buflen = 360, max_chunklen = 0, boolrecover = true
 
 
-    with nidaqmx.Task() as task:
-        task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
+        with nidaqmx.Task() as task:
+            task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
 
-        while True:
-            between_proccess_force_list.append(task.read())
-            chunk, timestamps = force_inlet.pull_chunk()
-            sample = pylsl.vectorf([task.read()])
-            timestamps = pylsl.local_clock()
-            # force_outlet.push_chunk(sample, timestamps)
-            force_outlet.push_sample(sample, timestamps)
-            # wait for a bit until we send the next sample (WHYYY????)
-            # time.sleep(0.01)
+            while True:
+                between_proccess_force_list.append(task.read())
+                chunk, timestamps = force_inlet.pull_chunk()
+                sample = pylsl.vectorf([task.read()])
+                timestamps = pylsl.local_clock()
+                # force_outlet.push_chunk(sample, timestamps)
+                force_outlet.push_sample(sample, timestamps)
+                # wait for a bit until we send the next sample (WHYYY????)
 
 class Motor_reproduction_task(object):
 
@@ -208,12 +209,13 @@ class Motor_reproduction_task(object):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
                                     text_str_3='To continue, press SPACE')
         self.wait_for_press()
-
+    '''
     def Exp2_intro(self):
 
         self.display_text_on_screen(text_str='And now we will start with experiment 2!',
                                     text_str_3='To continue, press SPACE')
         self.wait_for_press()
+'''
 
     def ExpFull_instruction(self, Pr):
 
@@ -243,7 +245,7 @@ class Motor_reproduction_task(object):
                                         text_st_2='In this part you will receive feedback on your performance',
                                         text_str_5='To continue, press SPACE')
             self.wait_for_press()
-    '''
+
     def ExpEmpty_instruction(self, Pr):
 
         self.display_text_on_screen(
@@ -274,7 +276,7 @@ class Motor_reproduction_task(object):
                                         text_st_2='In this part you will receive feedback on your performance',
                                         text_str_5='To continue, press SPACE')
             self.wait_for_press()
-'''
+
     def Exp_start(self):
 
         self.display_text_on_screen(text_str='Are you ready?',
@@ -473,60 +475,62 @@ if __name__ == '__main__':
 
     trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
     trigg_outlet = pylsl.stream_outlet(trigg_info)
+    if not Only_visual:
+        mgr = multiprocessing.Manager()
+        between_process_force_list = mgr.list()
+        Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
 
-    mgr = multiprocessing.Manager()
-    between_process_force_list = mgr.list()
-    Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
+        if EEG_pc is True:
+            app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
+        else:
+            app = App(LabRecorder_path, Keyboard_path, "", "", "")
 
-    if EEG_pc is True:
-        app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
-    else:
-        app = App(LabRecorder_path, Keyboard_path, "", "", "")
+        app.root.mainloop()
 
-    app.root.mainloop()
+        if app.Quit_var == 0:
 
-    if app.Quit_var == 0:
+            # message if EEG is not activated
+            if app.EEG_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='No EEG Signal. \nWould you like to proceed?', )
+                if result is False:
+                    quit()
 
-        # message if EEG is not activated
-        if app.EEG_var == 0:
-            root2 = tk.Tk()
-            root2.withdraw()
-            result = tk.messagebox.askokcancel(title=None,
-                                               message='No EEG Signal. \nWould you like to proceed?', )
-            if result is False:
-                quit()
+            if app.Ni_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='No Ni Card Signal. \nWould you like to proceed?', )
+                if result is False:
+                    quit()
 
-        if app.Ni_var == 0:
-            root2 = tk.Tk()
-            root2.withdraw()
-            result = tk.messagebox.askokcancel(title=None,
-                                               message='No Ni Card Signal. \nWould you like to proceed?', )
-            if result is False:
-                quit()
+            # message if LabRecorder not activated
+            if app.LabRecorder_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='LabRecorder not active. \n Do you wish to proceed?', )
+                if result is False:
+                    quit()
 
-        # message if LabRecorder not activated
-        if app.LabRecorder_var == 0:
-            root2 = tk.Tk()
-            root2.withdraw()
-            result = tk.messagebox.askokcancel(title=None,
-                                               message='LabRecorder not active. \n Do you wish to proceed?', )
-            if result is False:
-                quit()
+            # message if Keyboard is not activated
+            if app.Keyboard_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='Keyboard.exe is not active. \n Do you wish to proceed?', )
+                if result is False:
+                    quit()
 
-        # message if Keyboard is not activated
-        if app.Keyboard_var == 0:
-            root2 = tk.Tk()
-            root2.withdraw()
-            result = tk.messagebox.askokcancel(title=None,
-                                               message='Keyboard.exe is not active. \n Do you wish to proceed?', )
-            if result is False:
-                quit()
-
-    else:
-        quit()
+        else:
+            quit()
 
     # use the socket function to interact with the lsl
-    s = socket.create_connection(("localhost", 22345))
+    # s = socket.create_connection(("localhost", 22345))
+
+
     # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
     # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
 
@@ -552,54 +556,53 @@ if __name__ == '__main__':
            if Exp_nr == 0:
               Experiment.Exp1_intro()
               trigg_outlet.push_sample(['Exp1_instr'])
-              if Order_exp == 1:
-                    Experiment.ExpFull_instruction(Practice)
-              else:
-                    Experiment.ExpEmpty_instruction(Practice)
+              #if Order_exp == 1:
+              Experiment.ExpFull_instruction(Practice)
+              #else:
+              #      Experiment.ExpEmpty_instruction(Practice)
            else:
-               Experiment.Exp2_intro()
-               trigg_outlet.push_sample(['Exp2_instr'])
-               if Order_exp == 1:
-                   Experiment.ExpEmpty_instruction(Practice)
-               else:
-                   Experiment.ExpFull_instruction(Practice)
+              Experiment.Exp2_intro()
+              trigg_outlet.push_sample(['Exp2_instr'])
+              #if Order_exp == 1:
+                #    Experiment.ExpEmpty_instruction(Practice)
+              #else:
+              Experiment.ExpFull_instruction(Practice)
 
-        Experiment.Exp_start()
+    Experiment.Exp_start()
+    trigg_outlet.push_sample(['Exp1_start'])
+    #if Exp_nr == 0:
+    #    trigg_outlet.push_sample(['Exp1_start'])
+    #else:
+    #    trigg_outlet.push_sample(['Exp2_start'])
 
-        if Exp_nr == 0:
-            trigg_outlet.push_sample(['Exp1_start'])
+    for Active_Block in range(len(foreperiods_pool)):
+        for Active_trial in range(len(foreperiods_pool[0])):
+            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+            Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
+            Experiment.run_trial(trial_SOA,Trial_PreStim, Practice, Exp_nr)
+        if Active_Block == len(foreperiods_pool) - 1:
+
+        #if Exp_nr == 0:
+            trigg_outlet.push_sample(['Exp_end'])
+            Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
+                                              text_str_2='to continue, Press SPACE key')
+            Experiment.wait_for_press()
+            #else:
+            #    trigg_outlet.push_sample(['Exp2_end'])
+            #    Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2',
+            #                                      text_str_2='to continue, Press SPACE key')
+            #    Experiment.wait_for_press()
         else:
-            trigg_outlet.push_sample(['Exp2_start'])
-
-        for Active_Block in range(len(foreperiods_pool)):
-            for Active_trial in range(len(foreperiods_pool[0])):
-                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
-                Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
-                Experiment.run_trial(trial_SOA,Trial_PreStim, Practice, Exp_nr)
-            if Active_Block == len(foreperiods_pool) - 1:
-
-                if Exp_nr == 0:
-                    trigg_outlet.push_sample(['Exp1_end'])
-                    Experiment.display_text_on_screen(text_str='Good! You finished the experiment 1',
-                                                      text_str_2='to continue, Press SPACE key')
-                    Experiment.wait_for_press()
-                else:
-                    trigg_outlet.push_sample(['Exp2_end'])
-                    Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2',
-                                                      text_str_2='to continue, Press SPACE key')
-                    Experiment.wait_for_press()
-
-            else:
-                Experiment.display_text_on_screen(text_str='Good! Take a break',
-                                                  text_str_2='to continue, Press SPACE key')
-                Experiment.wait_for_press()
+            Experiment.display_text_on_screen(text_str='Good! Take a break',
+                                              text_str_2='to continue, Press SPACE key')
+            Experiment.wait_for_press()
 
     Experiment.display_text_on_screen(text_str='Thanks for the participation',
                                       text_str_2='To finish, Press SPACE key')
     Experiment.wait_for_press()
 
 
-    time.sleep(5)
+    time.sleep(3)
 
     # create CSV
     name, number = str(name[0]), str(number[0])
@@ -609,12 +612,12 @@ if __name__ == '__main__':
     pygame.display.quit()
     pygame.quit()
     # close the stream
-    s.sendall(b"stop\n")
-    os.system("taskkill /f /im LabRecorder.exe")
-    if app.Keyboard_var != 0:
-      os.system("taskkill /f /im Keyboard.exe")
-    else:
-        
+    if not Only_visual:
+        s.sendall(b"stop\n")
+        os.system("taskkill /f /im LabRecorder.exe")
+        if app.Keyboard_var != 0:
+          os.system("taskkill /f /im Keyboard.exe")
+
     exit()
     quit()
 
