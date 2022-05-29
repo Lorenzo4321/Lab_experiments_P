@@ -111,23 +111,27 @@ def Ni_data_collection(between_proccess_force_list):
 
     # Defining stream info:
     name_stream = 'Force'
-    ID = '01A04310'
+    ID = '01A04310' #01A04310
     channels = 1
-    sample_rate = 100
-    datatype = 'double64'
+    sample_rate = 0  #irregular rate. The effective sampling rate of the Ni card is 45 Hz
+    datatype = 'float32'  #double64
     streamType = 'EEG'
 
     info_force = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
     force_outlet = pylsl.stream_outlet(info_force)
+    force_inlet = pylsl.stream_inlet(info_force) # , max_buflen = 360, max_chunklen = 0, boolrecover = true
+
 
     with nidaqmx.Task() as task:
         task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
 
         while True:
             between_proccess_force_list.append(task.read())
+            chunk, timestamps = force_inlet.pull_chunk()
             sample = pylsl.vectorf([task.read()])
             timestamps = pylsl.local_clock()
-            force_outlet.push_chunk(sample, timestamps)
+            # force_outlet.push_chunk(sample, timestamps)
+            force_outlet.push_sample(sample, timestamps)
             # wait for a bit until we send the next sample (WHYYY????)
             # time.sleep(0.01)
 

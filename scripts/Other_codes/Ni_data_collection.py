@@ -31,10 +31,12 @@ with nidaqmx.Task() as task:
     print("now sending data...")
     while time.time() < t_end:
         sample = pylsl.vectorf([task.read()])
-        # chunk, timestamps = force_outlet.push_chunk(sample)   # inlet.pull_chunk()
+            # chunk, timestamps = force_outlet.push_chunk(sample)   # inlet.pull_chunk()
         # print(pd.Timestamp.now())
         print(sample)
         # task.close()
+
+
 
 
 
