@@ -29,11 +29,6 @@ y = data[0]['time_series']
 plt.plot(x, y)
 plt.show()
 
-#x = data[0]['time_stamps']
-#y = data[0]['time_series']
-#plt.plot(x, y)
-#plt.show()
-##
 '''
 for stream in data:
     y = stream['time_series']
