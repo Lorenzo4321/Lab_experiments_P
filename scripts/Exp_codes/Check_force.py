@@ -21,7 +21,7 @@ at_lab = True
 EEG_pc = True
 
 # Choose if using force or not
-Only_visual = True
+Only_visual = False
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
@@ -78,8 +78,11 @@ foreperiods = [10]
 nr_foreperiods_block = 1  # nr trials each block
 nr_blocks = 1  # nr blocks (separated by breaks)
 
+# Choose the jitter between the fization and the stimulus start
+jit_low = 1.3
+jit_high = 1.4
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
-Pre_stim_ITI = np.random.uniform(0.5, 1.5, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
+Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
 Pre_stim_ITI = np.resize(Pre_stim_ITI,(nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
 #if Fix_cond_block is True:
@@ -528,7 +531,7 @@ if __name__ == '__main__':
             quit()
 
     # use the socket function to interact with the lsl
-    # s = socket.create_connection(("localhost", 22345))
+    s = socket.create_connection(("localhost", 22345))
 
 
     # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
@@ -549,7 +552,7 @@ if __name__ == '__main__':
     else:
         Practice = 0
 
-    for Exp_nr in range(2):
+    for Exp_nr in range(1):
 
         if Instructions is True:
 
