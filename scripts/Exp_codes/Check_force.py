@@ -37,18 +37,18 @@ size = WIDTH, HEIGHT
 
 # Paths programs needed
 if at_lab is True and EEG_pc is True:
-    LabRecorder_path = r"c:\Users\Disply2\labstreaminglayer\LabRecorder\LabRecorder.exe"
+    LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Disp2_Tests.lnk"
     Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
-    csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
+    csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2\Tests\CSV\\"
     csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
 elif at_lab is True and EEG_pc is False:
-    LabRecorder_path = r"D:\labstreaminglayer\LabRecorder\LabRecorder.exe"
+    LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 else:
-    LabRecorder_path = r"c:\Users\loren\Documents\External_Repos\LabRecorder\LabRecorder.exe"
+    LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     csv_output_local = r"c:\Users\loren\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 
 # Stimuli parameters
@@ -75,8 +75,8 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [10]
-nr_foreperiods_block = 1  # nr trials each block
-nr_blocks = 1  # nr blocks (separated by breaks)
+nr_foreperiods_block = 10  # nr trials each block
+nr_blocks = 3  # nr blocks (separated by breaks)
 
 # Choose the jitter between the fization and the stimulus start
 jit_low = 1.3
@@ -610,7 +610,7 @@ if __name__ == '__main__':
     # create CSV
     name, number = str(name[0]), str(number[0])
     Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv', index=False)
-    Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + '.csv', index=False)
+    # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + '.csv', index=False)
     # End of the experiment
     pygame.display.quit()
     pygame.quit()
