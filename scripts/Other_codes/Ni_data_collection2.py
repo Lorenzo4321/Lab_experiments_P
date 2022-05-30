@@ -1,3 +1,10 @@
+'''
+From:
+https://stackoverflow.com/questions/60947373/continuous-analog-read-from-national-instruments-daq-with-nidaqmx-python-package
+'''
+
+
+
 """
 Analog data acquisition for QuSpin's OPMs via National Instruments' cDAQ unit
 The following assumes:

@@ -23,26 +23,24 @@ force_outlet = pylsl.stream_outlet(info_force)
 
 t_end = time.time() + 1
 sample_count = 0
-
-#with nidaqmx.Task() as task:
-#    task.ai_channels.add_ai_voltage_chan("Dev1/ai0")
-#    task.read(number_of_samples_per_channel=2)
-
+data = []
 # terminal_config=TerminalConfiguration.RSE
 with nidaqmx.Task() as task:
     task.ai_channels.add_ai_voltage_chan("Dev1/ai0")
-    task.read(number_of_samples_per_channel=1)
+    #task.read(number_of_samples_per_channel=1)
     # print("looking for an EEG stream...")
 
     print("now sending data...")
     while time.time() < t_end:
-        sample = pylsl.vectorf([task.read()])
+        sample = pylsl.vectorf([task.read(number_of_samples_per_channel=3)])
+        data.append(sample)
         # sample, timestamp = force_inlet.pull_sample()
         sample_count += 1
         # chunk, timestamps = force_outlet.push_chunk(sample)   # inlet.pull_chunk()
         # print(pd.Timestamp.now())
-        print(sample)
+        # print(sample)
         # task.close()
 
-print(sample_count)
+print(data)
+print(len(data))
 

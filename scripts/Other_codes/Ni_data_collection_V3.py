@@ -14,19 +14,18 @@ import numpy as np
 
 #user input Acquisition
 Ch00_name = 'A00'
-Sens_Ch00 = 100#sensibilidade em mV/g
-Ch01_name = 'A01'
-Sens_Ch01 = 100#sensibilidade em mV/g
-num_channels = 2
-fs_acq = 1651 #sample frequency
+Sens_Ch00 = 100 #sensibilidade em mV/g
+#Ch01_name = 'A01'
+#Sens_Ch01 = 100#sensibilidade em mV/g
+num_channels = 1
+fs_acq = 1000 #sample frequency
 t_med = 2 #time to acquire data
 
 
 with nidaqmx.Task() as task:
-    task.ai_channels.add_ai_accel_chan(physical_channel="cDAQ9191-1B7B393Mod1/ai0", name_to_assign_to_channel=Ch00_name,
-                                       sensitivity=Sens_Ch00, min_val=-5, max_val=5, current_excit_val=0.002)
-    task.ai_channels.add_ai_accel_chan(physical_channel="cDAQ9191-1B7B393Mod1/ai1", name_to_assign_to_channel=Ch01_name,
-                                       sensitivity=Sens_Ch01, min_val=-5, max_val=5, current_excit_val=0.002)
+    task.ai_channels.add_ai_voltage_chan(physical_channel="Dev1/ai0")
+    #task.ai_channels.add_ai_accel_chan(physical_channel="cDAQ9191-1B7B393Mod1/ai1", name_to_assign_to_channel=Ch01_name,
+    #                                   sensitivity=Sens_Ch01, min_val=-5, max_val=5, current_excit_val=0.002)
 
     task.timing.cfg_samp_clk_timing(rate=fs_acq, sample_mode=constants.AcquisitionType.CONTINUOUS,
                                     samps_per_chan=(t_med * fs_acq),) # you may not need samps_per_chan
@@ -39,6 +38,8 @@ with nidaqmx.Task() as task:
     writer = stream_writers.AnalogMultiChannelWriter(task.out_stream)
 
     def reading_task_callback(task_idx, event_type, num_samples, callback_data=None):
+        global data
+        global buffer
         """After data has been read into the NI buffer this callback is called to read in the data from the buffer.
 
         This callback is for working with the task callback register_every_n_samples_acquired_into_buffer_event.
@@ -59,3 +60,4 @@ with nidaqmx.Task() as task:
         # Do something with the data
 
     task.register_every_n_samples_acquired_into_buffer_event(samples_per_buffer, reading_task_callback)
+
