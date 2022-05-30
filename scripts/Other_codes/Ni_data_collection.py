@@ -21,7 +21,7 @@ info_force = pylsl.stream_info(name, streamType, channels,  sample_rate, datatyp
 force_outlet = pylsl.stream_outlet(info_force)
 #force_inlet = pylsl.StreamInlet(info_force)
 
-t_end = time.time() + 1
+t_end = time.time() + 5
 sample_count = 0
 data = []
 # terminal_config=TerminalConfiguration.RSE
@@ -38,7 +38,7 @@ with nidaqmx.Task() as task:
         sample_count += 1
         # chunk, timestamps = force_outlet.push_chunk(sample)   # inlet.pull_chunk()
         # print(pd.Timestamp.now())
-        # print(sample)
+        print(sample)
         # task.close()
 
 print(data)

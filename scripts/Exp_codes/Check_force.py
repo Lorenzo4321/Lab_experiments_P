@@ -107,10 +107,10 @@ after_response_time = 1
 Exp_start_time = pylsl.local_clock()
 
 if not Only_visual:
-    def Ni_data_collection(between_proccess_force_list):
+    def Ni_data_collection(between_process_force_list):
         '''
         Acquisition of the NI card signal
-        :param between_proccess_force_list:
+        :param between_process_force_list:
         :return:
         '''
 
@@ -118,25 +118,26 @@ if not Only_visual:
         name_stream = 'Force'
         ID = '01A04310' #01A04310
         channels = 1
-        sample_rate = 100  #irregular rate. The effective sampling rate of the Ni card is 45 Hz
+        sample_rate = 100
         datatype = 'float32'  #double64
         streamType = 'EEG'
 
         info_force = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
-        # force_outlet = pylsl.stream_outlet(info_force)
+        force_outlet = pylsl.stream_outlet(info_force)
         # force_inlet = pylsl.stream_inlet(info_force) # , max_buflen = 360, max_chunklen = 0, boolrecover = true
         force_inlet = pylsl.StreamInlet(info_force)
 
         with nidaqmx.Task() as task:
-            task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
-
+            task.ai_channels.add_ai_voltage_chan("Dev1/ai0")
+            # , terminal_config = TerminalConfiguration.RSE
             while True:
-                between_proccess_force_list.append(task.read())
-                chunk, timestamps = force_inlet.pull_chunk()
+                sample = pylsl.vectorf([task.read(number_of_samples_per_channel=3)])
+                between_process_force_list.append(sample)
+                # chunk, timestamps = force_inlet.pull_chunk()
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
-                # force_outlet.push_chunk(sample, timestamps)
-                force_outlet.push_sample(sample, timestamps)
+                force_outlet.push_chunk(sample, timestamps)
+                # force_outlet.push_sample(sample, timestamps)
 
 class Motor_reproduction_task(object):
 
@@ -166,9 +167,6 @@ class Motor_reproduction_task(object):
         columns = ['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
                    'stim1_ons', 'stim1_offs', 'stim2_ons', 'stim2_offs', 'Key_press_start', 'Key_press_end',
                    'Trial_end'])
-        #        self.CSV_df_local = pd.DataFrame(
-        #            columns=['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
-        #                     'stim_ons', 'Key_press_start', 'Key_press_end', 'Trial_end'])
 
     def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
 

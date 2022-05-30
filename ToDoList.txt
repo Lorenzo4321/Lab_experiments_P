@@ -1,5 +1,14 @@
 
 
+- The force is visualized in lab recorder only with a stream_outlet
+
+
+
+
+
+
+
+
 PROJECT STRUCTURE:
 
 - Parameters.py (imported in the working script)
@@ -11,7 +20,6 @@ PROJECT STRUCTURE:
 - find a way to save in different locations using the config file of LSL
 
 - For the force: should be better to calculate the MVC (Maximum Voluntary Contraction) before each participant.
-
 
 
 ## Button vs sensor.
