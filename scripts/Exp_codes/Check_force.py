@@ -76,8 +76,8 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # Choose the composition of your experiment
 foreperiods = [10]
-nr_foreperiods_block = 1  # nr trials each block
-nr_blocks = 1  # nr blocks (separated by breaks)
+nr_foreperiods_block = 10  # nr trials each block
+nr_blocks = 5  # nr blocks (separated by breaks)
 
 # Choose the jitter between the fization and the stimulus start
 jit_low = 1.3
@@ -119,7 +119,7 @@ if not Only_visual:
         name_stream = 'Force'
         ID = '01A04310' #01A04310
         channels = 1
-        sample_rate = 100
+        sample_rate = 200
         datatype = 'double64'  #double64
         streamType = 'EEG'
 
