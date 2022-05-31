@@ -8,7 +8,8 @@ import tkinter as tk
 from tkinter import messagebox
 import multiprocessing
 import nidaqmx
-from nidaqmx.constants import TerminalConfiguration
+from nidaqmx import constants
+from nidaqmx.constants import TerminalConfiguration, AcquisitionType
 from sys import exit
 import socket
 import pylsl
@@ -118,8 +119,8 @@ if not Only_visual:
         name_stream = 'Force'
         ID = '01A04310' #01A04310
         channels = 1
-        sample_rate = 0
-        datatype = 'float32'  #double64
+        sample_rate = 100
+        datatype = 'double64'  #double64
         streamType = 'EEG'
 
         info_force = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
@@ -129,12 +130,12 @@ if not Only_visual:
 
         with nidaqmx.Task() as task:
             task.ai_channels.add_ai_voltage_chan("Dev1/ai0")
+            task.timing.cfg_samp_clk_timing(rate=sample_rate, sample_mode=constants.AcquisitionType.CONTINUOUS)
             # , terminal_config = TerminalConfiguration.RSE
             while True:
-                sample = pylsl.vectorf([task.read(number_of_samples_per_channel=4)])
+                sample = pylsl.vectorf([task.read()])
                 between_process_force_list.append(sample)
                 # chunk, timestamps = force_inlet.pull_chunk()
-                sample = pylsl.vectorf([task.read(number_of_samples_per_channel=4)])
                 timestamps = pylsl.local_clock()
                 force_outlet.push_chunk(sample, timestamps)
                 # force_outlet.push_sample(sample, timestamps)
