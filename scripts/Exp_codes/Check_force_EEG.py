@@ -24,7 +24,7 @@ import ctypes
 import random
 import time
 import numpy as np
-import psychopy
+# import psychopy
 
 # Choose the computer
 at_lab = True
@@ -163,6 +163,10 @@ if not Only_visual:
         random.shuffle(calibrations_pool)
         return calibrations_pool
 
+    ###########################################
+    # open parallel communication (EEG system) #
+    ###########################################
+
     try:
         import os  # for path manipulating functions
         from ctypes import windll  # for the parallel drivers
@@ -178,7 +182,18 @@ if not Only_visual:
         print(e)
         raise Exception('failed to import parallel port driver', e)
 
-
+    # Define the static triggers
+    '''
+    var.EXPERIMENT_START = 254
+    var.EXPERIMENT_END = 255
+    var.TRIAL_ONSET = 20
+    var.FIRST_STIMULUS = 30
+    var.FIRST_STIMULUS = 31
+    var.BREAK_ONSET = 30
+    var.BREAK_OFFSET = 31
+    var.INCORRECT_FEEDBACK = 50
+    var.CORRECT_FEEDBACK = 51
+    '''
     def sendTrigger(code):
         try:
             io.DlPortWritePortUchar(port, code)  # activate pins
@@ -191,9 +206,6 @@ if not Only_visual:
 
     sendTrigger(0)  # to reset the port to 0 (9 can be sent as verification or changed to 0)
 
-
-
-if not Only_visual:
 
     def decide_and_send_trig(stimulus_type, duration):
         #
@@ -230,7 +242,7 @@ if not Only_visual:
 
     #print("sending experiment start trigger")
 
-    sendTrigger(var.EXPERIMENT_START)
+    # sendTrigger(var.EXPERIMENT_START)
 
 
 class Motor_reproduction_task(object):
