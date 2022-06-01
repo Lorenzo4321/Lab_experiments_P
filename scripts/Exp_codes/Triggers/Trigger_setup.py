@@ -1,0 +1,31 @@
+# Define the static triggers
+var.EXPERIMENT_START = 254
+var.EXPERIMENT_END = 255
+
+var.TRIAL_ONSET = 20
+
+# var.TRAINING_OFFSET = 21
+
+var.FIRST_STIMULUS = 30
+var.FIRST_STIMULUS = 31
+
+var.BREAK_ONSET = 30
+var.BREAK_OFFSET = 31
+
+# var.SHORT_RESPONSE = 40
+# var.LONG_RESPONSE = 41
+
+var.INCORRECT_FEEDBACK = 50
+var.CORRECT_FEEDBACK = 51
+
+#var.POSITIVE_STIM = 101
+#var.NEUTRAL_STIM = 100
+#var.NEGATIVE_STIM = 99
+
+#var.DUR_1 = 111
+#var.DUR_2 = 112
+#var.DUR_3 = 113
+#var.DUR_4 = 114
+#var.DUR_5 = 115
+#var.DUR_6 = 116
+#var.DUR_7 = 117

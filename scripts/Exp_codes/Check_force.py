@@ -74,10 +74,19 @@ fixation_size = 3
 fixation_color = RED  # color of fixation point.
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
+# force calibration
+force_calibration_bar_width = 500  # Do not change.
+force_calibration_green_time = 10  # time (NOT in sec) you have to stay on the green area
+force_calibration_green_width = 0.5  # Green area range in Voltage (2 for example means +-2V arround the center, so 4 voltage range)
+force_calibration_green_center = 2  # In voltage (5 is 5V and its the center of the bar)
+force_calibration_reset_time = 5  # time (NOT in sec) beeing outside the green area, afterwhich the count restarts
+force_calibration_trial_number = 1  # amount of trials afterwhich a calibration is done
+force_calibration_delay = 200  # How much delay between the trial end and the force calibration appears.
+
 # Choose the composition of your experiment
-foreperiods = [10]
-nr_foreperiods_block = 10  # nr trials each block
-nr_blocks = 5  # nr blocks (separated by breaks)
+foreperiods = [4]
+nr_foreperiods_block = 1  # nr trials each block
+nr_blocks = 1  # nr blocks (separated by breaks)
 
 # Choose the jitter between the fization and the stimulus start
 jit_low = 1.3
@@ -119,7 +128,7 @@ if not Only_visual:
         name_stream = 'Force'
         ID = '01A04310' #01A04310
         channels = 1
-        sample_rate = 200
+        sample_rate = 500
         datatype = 'double64'  #double64
         streamType = 'EEG'
 
@@ -139,6 +148,12 @@ if not Only_visual:
                 timestamps = pylsl.local_clock()
                 force_outlet.push_chunk(sample, timestamps)
                 # force_outlet.push_sample(sample, timestamps)
+
+    def create_calibration_pool():
+        calibrations_pool = calibrations * nr_of_calibration_per_trial_num
+        random.shuffle(calibrations_pool)
+        return calibrations_pool
+
 
 class Motor_reproduction_task(object):
 
@@ -476,6 +491,7 @@ if __name__ == '__main__':
 
     trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
     trigg_outlet = pylsl.stream_outlet(trigg_info)
+
     if not Only_visual:
         mgr = multiprocessing.Manager()
         between_process_force_list = mgr.list()
@@ -601,7 +617,6 @@ if __name__ == '__main__':
     Experiment.display_text_on_screen(text_str='Thanks for the participation',
                                       text_str_2='To finish, Press SPACE key')
     Experiment.wait_for_press()
-
 
     time.sleep(3)
 

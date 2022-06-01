@@ -113,7 +113,7 @@ def Ni_data_collection(between_proccess_force_list):
     name_stream = 'Force'
     ID = '01A04310' #01A04310
     channels = 1
-    sample_rate = 0  #irregular rate. The effective sampling rate of the Ni card is 45 Hz
+    sample_rate = 500  #irregular rate. The effective sampling rate of the Ni card is 45 Hz
     datatype = 'float32'  #double64
     streamType = 'EEG'
 
