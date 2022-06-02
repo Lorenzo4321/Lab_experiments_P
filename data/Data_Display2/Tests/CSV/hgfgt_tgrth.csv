@@ -1,0 +1,5 @@
+trial_start,practice,condition,ISI4,fix_end,1_start_time,1_end_time,2_start_time,2_end_time,foreperiod,trial_end,calibration,next calibration
+30.264,1,practice_HBFS,-148.5,31.769,32.268,32.421,34.07,34.223,1500,34.223,,
+48.194,0,single,1.5,49.7,50.2,50.353,52.004,52.158,1500,52.158,1.0,2.0
+58.368,0,single,1.5,59.879,60.379,60.538,62.188,62.34,1500,62.341,,
+,,,,,,,,,,67.544,,

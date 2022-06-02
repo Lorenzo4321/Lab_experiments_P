@@ -7,7 +7,7 @@ import sys
 University = 0
 Exp_PC = False
 Exp = 'Tests'
-Name_data = 'Steady_Force_200S'
+Name_data = 'YG_REAL_01'
 
 if University == 1 & Exp_PC is False:
     Xdf_path = r"c:\Users\lorenzog\Documents\PYTHON\Force_Experiments_P\data\Data_Display2\XDF_FILES\\"
@@ -24,8 +24,8 @@ else:
 data, header = pyxdf.load_xdf(Xdf_path + Name_data + '.xdf')
 
 # Check the data
-x = data[1]['time_stamps']
-y = data[1]['time_series']
+x = data[0]['time_stamps']
+y = data[0]['time_series']
 plt.plot(x, y)
 plt.show()
 

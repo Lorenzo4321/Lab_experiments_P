@@ -13,15 +13,22 @@ import nidaqmx
 from nidaqmx.constants import TerminalConfiguration
 from GUI2 import App, name, number
 
-at_lab = False  # When False, uses fake data for the force calibration
-EEG_pc = False # When False, I'm using the normal pc
+at_lab = True  # When False, uses fake data for the force calibration
+EEG_pc = True # When False, I'm using the normal pc
 
 # Paths of other programs needed
 if at_lab == True and EEG_pc == True:
-    LabRecorder_path = "D:\Lorenzo and Yoel\Recording Apps\LabRecorder\LabRecorder.exe"
-    EEG_module_path = "D:\Lorenzo and Yoel\Recording Apps\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
-    impedence_path = "D:\Lorenzo and Yoel\Recording Apps\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
-    csv_output_path = r"D:\Lorenzo and Yoel\ThePress_Mode\Data\CSV\\"
+    LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Disp2_Tests.lnk"
+    Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
+    EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
+    impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
+    # csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2\Tests\CSV\\"
+    # csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
+    csv_output_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2\Tests\CSV\\"
+#    LabRecorder_path = "D:\Lorenzo and Yoel\Recording Apps\LabRecorder\LabRecorder.exe"
+#    EEG_module_path = "D:\Lorenzo and Yoel\Recording Apps\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
+#    impedence_path = "D:\Lorenzo and Yoel\Recording Apps\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
+#    csv_output_path = r"D:\Lorenzo and Yoel\ThePress_Mode\Data\CSV\\"
 elif at_lab == True and EEG_pc == False:
     LabRecorder_path = "D:\LabRecorder\LabRecorder.exe"
     # EEG_module_path = "D:\Lorenzo and Yoel\Recording Apps\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
@@ -52,16 +59,16 @@ LIGHT_BLUE = (0, 255, 255)
 
 # experiment variables (trial and timing)
 Num_Of_Trials_Each_Period = 1  # Number of trials each foreperiod gets in each condition.
-calibrations = [2,4]
-nr_of_calibration_per_trial_num = 2
+calibrations = [2, 4, 6]
+nr_of_calibration_per_trial_num = 8
 nr_of_trials = sum(calibrations*nr_of_calibration_per_trial_num)
-nr_of_blocks = 4
+nr_of_blocks = 1
 nr_of_trials_per_block = nr_of_trials // nr_of_blocks
 fore_periods = [600]  # Foreperiods possibilities
 gap_time = 1500
 conditions = ['HBFS']
 ISI = 1.5  # first ISI
-stimuli_duration = 150  # Duration of display of stimuli (mseconds)
+stimuli_duration = 100  # Duration of display of stimuli (mseconds)
 target_duration = 100  # Duration of display of target (mseconds)
 response_window = 3500  # in the discrimination conditions, how long the response time window is.
 Num_Of_Catch_Trials = 1  # number of catch trials per block
@@ -78,15 +85,15 @@ Screen_Col_response_window = GREY
 stim_circle_size = 50
 fixation_size = 3
 fixation_color = RED  # color of fixation point.
-fixation_time = 1500  # ammount of time the fixation point is displayed
+fixation_time = 1500  # amount of time the fixation point is displayed
 inter_trial_delay = 1000  # delay between end of trial and fixation of the next trial.
 delay_until_response_window = 1500
 
 # force calibration
 force_calibration_bar_width = 500  # Do not change.
-force_calibration_green_time = 10  # time (NOT in sec) you have to stay on the green area
+force_calibration_green_time = 30  # time (NOT in sec) you have to stay on the green area
 force_calibration_green_width = 0.5  # Green area range in Voltage (2 for example means +-2V arround the center, so 4 voltage range)
-force_calibration_green_center = 2  # In voltage (5 is 5V and its the center of the bar)
+force_calibration_green_center = 1  # In voltage (5 is 5V and its the center of the bar)
 force_calibration_reset_time = 5  # time (NOT in sec) beeing outside the green area, afterwhich the count restarts
 force_calibration_trial_number = 1  # amount of trials afterwhich a calibration is done
 force_calibration_delay = 200  # How much delay between the trial end and the force calibration appears.
@@ -536,7 +543,7 @@ class SimpleDecisionTask(object):
                                     text_str_2='to continue, press SPACE key')
         self.wait_for_press()
         pygame.time.delay(200)
-        Experiment.force_calibration(force_calibration_green_time * 100)
+        Experiment.force_calibration(force_calibration_green_time)  # * 100
         self.display_text_on_screen(text_str='Great! Now we will begin with a calibration of force',
                                     text_str_2='to continue, press SPACE key')
         self.wait_for_press()
@@ -601,6 +608,7 @@ class SimpleDecisionTask(object):
         self.total_trial_num += 1
         self.CSV_df.loc[self.total_trial_num, 'trial_end'] = self.time_stamp()
         self.CSV_df.to_csv(csv_output_path + str(number[0]) + '_' + str(name[0]) + '.csv', index=False)
+        self.count += 1
 
     def run_condition(self, nr_of_trials_untill_calibration):
         # start the rounds of the game
@@ -667,7 +675,7 @@ if __name__ == '__main__':
     trigg_outlet = pylsl.stream_outlet(trigg_info)
 
     if at_lab == True:
-        app = App(LabRecorder_path, EEG_module_path, impedence_path, Ni_collect_proccess)
+        app = App(LabRecorder_path, '', EEG_module_path, impedence_path, Ni_collect_proccess)
     else:
         app = App(LabRecorder_path, '', '', Ni_collect_proccess)
 
@@ -711,11 +719,11 @@ if __name__ == '__main__':
         trigg_outlet.push_sample(['block_start'])
         Experiment.run_condition(nr_of_trials_until_calibration)
         pygame.time.delay(inter_trial_delay)
-        if Experiment.cur_block == nr_of_blocks//2:
-            Experiment.display_text_on_screen(text_str='You have reached 50%',
-                                              text_str_2='to continue, Press SPACE key')
-            Experiment.count = 0
-            Experiment.wait_for_press()
+        # if Experiment.cur_block == nr_of_blocks//2 and Experiment.cur_block != 1:
+        #     Experiment.display_text_on_screen(text_str='You have reached 50%',
+        #                                       text_str_2='to continue, Press SPACE key')
+        #     Experiment.count = 0
+        #     Experiment.wait_for_press()
         trigg_outlet.push_sample(['block_end'])
 
     # create CSV
