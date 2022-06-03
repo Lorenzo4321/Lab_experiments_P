@@ -67,10 +67,12 @@ GREEN = (69, 229, 33)
 GREY = (167, 167, 167)
 DARK_GREY = (105, 105, 105)
 DARK_DARK_GREY = (101, 101, 101)
+DARK_DARK_DARK_GREY = (130, 130, 130)
 LIGHT_BLUE = (0, 255, 255)
 # Position
 stim_color = BLACK
 Screen_Col = DARK_DARK_GREY
+Screen_Col_response_window = DARK_DARK_DARK_GREY
 stim_circle_size = 30
 stim_square_size = stim_circle_size * 2
 stim_triangle_size = stim_circle_size * 2
@@ -79,17 +81,17 @@ fixation_color = RED  # color of fixation point.
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # force calibration
-force_calibration_green_time = 10  # time (NOT in sec) you have to stay on the green area
+force_calibration_green_time = 30  # time (NOT in sec) you have to stay on the green area
 force_calibration_green_width = 0.5  # Green area range in Voltage (2 for example means +-2V arround the center, so 4 voltage range)
-force_calibration_green_center = [1,2]  # In voltage (5 is 5V and its the center of the bar)
+force_calibration_green_center = 2  # In voltage (5 is 5V and its the center of the bar)
 force_calibration_reset_time = 5  # time (NOT in sec) beeing outside the green area, afterwhich the count restarts
 force_calibration_trial_number = 1  # amount of trials afterwhich a calibration is done
 force_calibration_delay = 200  # How much delay between the trial end and the force calibration appears.
 
 # Choose the composition of your experiment
-foreperiods = [1]
-nr_foreperiods_block = 1  # nr trials each block
-nr_blocks = 1  # nr blocks (separated by breaks)
+foreperiods = [1.5, 2.5]
+nr_foreperiods_block = 5  # nr trials each block
+nr_blocks = 3  # nr blocks (separated by breaks)
 
 # Choose the jitter between the fization and the stimulus start
 jit_low = 1.3
@@ -113,7 +115,7 @@ for i in range(nr_blocks):
 Stimulus_length = 0.1
 fixation_time = 1  # amount of time the fixation point is displayed
 After_fixation_time = 1  # period of time between the fixation point and the first circle
-inter_trial_delay = 0.5  # delay between end of trial and fixation of the next trial.
+inter_trial_delay = 0.7  # delay between end of trial and fixation of the next trial.
 response_time = 2
 after_response_time = 1
 # IMPORTANT! Activate the local clock
@@ -519,9 +521,12 @@ class Motor_reproduction_task(object):
         :return:
         '''
         pygame.event.clear()
+        self.screen.fill(Screen_Col_response_window)
         self.wait_code(trial_SOA + response_time)
         self.CSV_df_local.loc[self.total_trial_num, 'wind_end'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['wind_end'])
+        self.screen.fill(Screen_Col)
+        pygame.display.flip()
+
 
     def run_trial(self, Foreperiod, PreStim, Pr, Exp):
 
