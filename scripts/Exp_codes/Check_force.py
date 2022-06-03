@@ -79,10 +79,9 @@ fixation_color = RED  # color of fixation point.
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # force calibration
-force_calibration_bar_width = 500  # Do not change.
 force_calibration_green_time = 10  # time (NOT in sec) you have to stay on the green area
 force_calibration_green_width = 0.5  # Green area range in Voltage (2 for example means +-2V arround the center, so 4 voltage range)
-force_calibration_green_center = 2  # In voltage (5 is 5V and its the center of the bar)
+force_calibration_green_center = [1,2]  # In voltage (5 is 5V and its the center of the bar)
 force_calibration_reset_time = 5  # time (NOT in sec) beeing outside the green area, afterwhich the count restarts
 force_calibration_trial_number = 1  # amount of trials afterwhich a calibration is done
 force_calibration_delay = 200  # How much delay between the trial end and the force calibration appears.
@@ -140,13 +139,12 @@ if not Only_visual:
         force_outlet = pylsl.stream_outlet(info_force)
 
         with nidaqmx.Task() as task:
-            task.ai_channels.add_ai_voltage_chan("Dev1/ai0")
+            task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config = TerminalConfiguration.RSE)
             task.timing.cfg_samp_clk_timing(rate=sample_rate, sample_mode=constants.AcquisitionType.CONTINUOUS)
             # , terminal_config = TerminalConfiguration.RSE
             while True:
                 between_process_force_list.append(task.read())
                 sample = pylsl.vectorf([task.read()])
-                # chunk, timestamps = force_inlet.pull_chunk()
                 timestamps = pylsl.local_clock()
                 #force_outlet.push_chunk(sample, timestamps)
                 force_outlet.push_sample(sample, timestamps)
@@ -156,27 +154,27 @@ if not Only_visual:
         random.shuffle(calibrations_pool)
         return calibrations_pool
 
-if not Ni_card:
-    def fake_data(between_proccess_force_list):
-        '''
-        Fake data instead of NI card collection proccess.
-        Allows to run the code witout the NI card.
-        Fake_force = int, in voltage.
-        :return:
-        '''
-        i = 0
-        streams = pylsl.resolve_stream()
-        info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
-        outlet = pylsl.stream_outlet(info)
-        fake_force = 2
-        while True:
-            between_proccess_force_list.append(fake_force)
-            time.sleep(0.01)
-
-    def create_calibration_pool():
-        calibrations_pool = calibrations * nr_of_calibration_per_trial_num
-        random.shuffle(calibrations_pool)
-        return calibrations_pool
+# else:
+#     def fake_data(between_proccess_force_list):
+#         '''
+#         Fake data instead of NI card collection proccess.
+#         Allows to run the code witout the NI card.
+#         Fake_force = int, in voltage.
+#         :return:
+#         '''
+#         i = 0
+#         streams = pylsl.resolve_stream()
+#         info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
+#         outlet = pylsl.stream_outlet(info)
+#         fake_force = 2
+#         while True:
+#             between_proccess_force_list.append(fake_force)
+#             time.sleep(0.01)
+#
+#     def create_calibration_pool():
+#         calibrations_pool = calibrations * nr_of_calibration_per_trial_num
+#         random.shuffle(calibrations_pool)
+#         return calibrations_pool
 
 
 class Motor_reproduction_task(object):
@@ -332,6 +330,8 @@ class Motor_reproduction_task(object):
         for event in pygame.event.get():
             if event.key == pygame.K_ESCAPE:
                 self.cur_key = "ESC"
+                # close the process
+                Ni_collect_proccess.close()
                 # close the stream
                 time.sleep(5)
                 s.sendall(b"stop\n")
@@ -369,7 +369,8 @@ class Motor_reproduction_task(object):
                     if event.key == pygame.K_ESCAPE:
                         self.cur_key = "ESC"
                         # self.Close_steps()
-
+                        # close the process
+                        Ni_collect_proccess.close()
                         # close the stream
                         s.sendall(b"stop\n")
                         # create CSV
@@ -474,11 +475,11 @@ class Motor_reproduction_task(object):
             pygame.draw.line(self.screen, RED, (self.screen.get_rect().centerx - 75, self.screen_centery + 250  - (force*50)),
                              (self.screen.get_rect().centerx + 75, self.screen_centery + 250 - (force*50)), width = 2) ##change ot 250
             pygame.display.flip()
-            pygame.time.delay(80)
+            pygame.time.delay(40)
 
 
             ###this system checks if the force was in the green zone for a period of time.
-            if (self.screen_centery +250 - (force*50)) > green_top_border and (self.screen_centery +250 - (force*50)) < green_bottom_border:
+            if (self.screen_centery + 250 - (force*50)) > green_top_border and (self.screen_centery +250 - (force*50)) < green_bottom_border:
                 green_zone_counter.append(1)
                 non_green_zone_counter = []
             else:
@@ -589,8 +590,8 @@ if __name__ == '__main__':
     mgr = multiprocessing.Manager()
     between_process_force_list = mgr.list()
 
-    if not Ni_card:
-        Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
+    # if Only_visual:
+    #     Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
     if not Only_visual:
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
 
@@ -726,6 +727,8 @@ if __name__ == '__main__':
     pygame.quit()
     # close the stream
     if not Only_visual:
+        # close the process
+        Ni_collect_process.terminate()
         s.sendall(b"stop\n")
         os.system("taskkill /f /im LabRecorder.exe")
         if app.Keyboard_var != 0:

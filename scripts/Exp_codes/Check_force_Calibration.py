@@ -140,7 +140,8 @@ if not Only_visual:
 
         with nidaqmx.Task() as task:
             task.ai_channels.add_ai_voltage_chan("Dev1/ai0")
-            task.timing.cfg_samp_clk_timing(rate=sample_rate, sample_mode=constants.AcquisitionType.CONTINUOUS)
+            task.timing.cfg_samp_clk_timing(rate=sample_rate, sample_mode=constants.AcquisitionType.CONTINUOUS,
+                                            terminal_config = TerminalConfiguration.RSE)
             # , terminal_config = TerminalConfiguration.RSE
             while True:
                 sample = pylsl.vectorf([task.read()])
