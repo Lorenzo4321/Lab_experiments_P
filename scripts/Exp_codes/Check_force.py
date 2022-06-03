@@ -24,10 +24,9 @@ at_lab = True
 EEG_pc = True
 
 # Choose if using force or not
-Only_visual = True
-
+Only_visual = False
 # Choose if using force or not
-Ni_card = False
+Ni_card = True
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
@@ -139,20 +138,18 @@ if not Only_visual:
 
         info_force = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
         force_outlet = pylsl.stream_outlet(info_force)
-        # force_inlet = pylsl.stream_inlet(info_force) # , max_buflen = 360, max_chunklen = 0, boolrecover = true
-        # force_inlet = pylsl.StreamInlet(info_force)
 
         with nidaqmx.Task() as task:
             task.ai_channels.add_ai_voltage_chan("Dev1/ai0")
             task.timing.cfg_samp_clk_timing(rate=sample_rate, sample_mode=constants.AcquisitionType.CONTINUOUS)
             # , terminal_config = TerminalConfiguration.RSE
             while True:
+                between_process_force_list.append(task.read())
                 sample = pylsl.vectorf([task.read()])
-                between_process_force_list.append(sample)
                 # chunk, timestamps = force_inlet.pull_chunk()
                 timestamps = pylsl.local_clock()
-                force_outlet.push_chunk(sample, timestamps)
-                # force_outlet.push_sample(sample, timestamps)
+                #force_outlet.push_chunk(sample, timestamps)
+                force_outlet.push_sample(sample, timestamps)
 
     def create_calibration_pool():
         calibrations_pool = calibrations * nr_of_calibration_per_trial_num
