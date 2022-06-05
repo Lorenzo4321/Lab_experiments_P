@@ -20,19 +20,19 @@ import subprocess
 
 
 # Choose the computer
-at_lab = True
-EEG_pc = True
+at_lab = False
+EEG_pc = False
 
 # Choose if using force or not
-Only_visual = False
+Only_visual = True
 # Choose if using force or not
-Ni_card = True
+Ni_card = False
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
-Order_exp = 2 # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
+Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
 # Screen
 Full_screen = True
@@ -156,27 +156,27 @@ if not Only_visual:
         random.shuffle(calibrations_pool)
         return calibrations_pool
 
-# else:
-#     def fake_data(between_proccess_force_list):
-#         '''
-#         Fake data instead of NI card collection proccess.
-#         Allows to run the code witout the NI card.
-#         Fake_force = int, in voltage.
-#         :return:
-#         '''
-#         i = 0
-#         streams = pylsl.resolve_stream()
-#         info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
-#         outlet = pylsl.stream_outlet(info)
-#         fake_force = 2
-#         while True:
-#             between_proccess_force_list.append(fake_force)
-#             time.sleep(0.01)
-#
-#     def create_calibration_pool():
-#         calibrations_pool = calibrations * nr_of_calibration_per_trial_num
-#         random.shuffle(calibrations_pool)
-#         return calibrations_pool
+else:
+    def fake_data(between_proccess_force_list):
+        '''
+        Fake data instead of NI card collection proccess.
+        Allows to run the code witout the NI card.
+        Fake_force = int, in voltage.
+        :return:
+        '''
+        i = 0
+        streams = pylsl.resolve_stream()
+        info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
+        outlet = pylsl.stream_outlet(info)
+        fake_force = 2
+        while True:
+            between_proccess_force_list.append(fake_force)
+            time.sleep(0.01)
+
+    def create_calibration_pool():
+        calibrations_pool = calibrations * nr_of_calibration_per_trial_num
+        random.shuffle(calibrations_pool)
+        return calibrations_pool
 
 
 class Motor_reproduction_task(object):
