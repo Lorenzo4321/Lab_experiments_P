@@ -172,7 +172,7 @@ if not Only_visual:
         return calibrations_pool
 
 else:
-    def fake_data(between_proccess_force_list):
+    def fake_data(between_process_force_list):
         '''
         Fake data instead of NI card collection proccess.
         Allows to run the code witout the NI card.
@@ -183,10 +183,10 @@ else:
         streams = pylsl.resolve_stream()
         info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
         outlet = pylsl.stream_outlet(info)
-        fake_force = itertools.count(start=0, step=1)
+        fake_force = 2  # itertools.count(start=0, step=1)
         while True:
-            between_proccess_force_list.append(fake_force)
-            time.sleep(0.01)
+            between_process_force_list.append(fake_force)
+
 
 
     def create_calibration_pool():
@@ -469,7 +469,7 @@ class Motor_reproduction_task(object):
         :param color_in_range:
         :param color_out_range:
         :param time_delay: int, number of repetitions within green area. acts as a time delay.
-        :return:
+    :return:
         '''
         self.screen.fill(Screen_Col)
         pygame.display.flip()
