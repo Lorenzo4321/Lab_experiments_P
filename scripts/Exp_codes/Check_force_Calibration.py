@@ -22,16 +22,16 @@ import subprocess
 
 
 # Choose the computer
-at_lab = False
-EEG_pc = False
+at_lab = True
+EEG_pc = True
 
 # Choose if using force or not
-Only_visual = True
+Only_visual = False
 # Choose if using force or not
-Ni_card = False
+Ni_card = True
 
 # Choose the modality
-Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
+Fix_cond_block = False  # True = condition blocked in each block; False = condition randomized in each block
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
@@ -82,47 +82,14 @@ fixation_size = 3
 fixation_color = RED  # color of fixation point.
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
-# experiment variables (trial and timing)
-Num_Of_Trials_Each_Period = 1  # Number of trials each foreperiod gets in each condition.
-calibrations = [2, 4, 6]
-nr_of_calibration_per_trial_num = 8
-nr_of_trials = sum(calibrations*nr_of_calibration_per_trial_num)
-nr_of_blocks = 1
-nr_of_trials_per_block = nr_of_trials // nr_of_blocks
-
-
 # force calibration
-force_calibration_bar_width = 500  # Do not change.
-force_calibration_green_time = 30  # time (NOT in sec) you have to stay on the green area
-force_calibration_green_width = 0.5  # Green area range in Voltage (2 for example means +-2V arround the center, so 4 voltage range)
-force_calibration_green_center = 1  # In voltage (5 is 5V and its the center of the bar)
-force_calibration_reset_time = 5  # time (NOT in sec) beeing outside the green area, afterwhich the count restarts
-force_calibration_trial_number = 1  # amount of trials afterwhich a calibration is done
-force_calibration_delay = 200  # How much delay between the trial end and the force calibration appears.
-
-force_range = [-0.5, 0.5]
-
-# Choose the composition of your experiment
-foreperiods = [1.5, 2.5]
-nr_foreperiods_block = 5  # nr trials each block
-nr_blocks = 3  # nr blocks (separated by breaks)
-
-# Choose the jitter between the fization and the stimulus start
-jit_low = 1.3
-jit_high = 1.4
-foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
-Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * len(np.repeat(foreperiods, nr_foreperiods_block)))
-Pre_stim_ITI = np.resize(Pre_stim_ITI, (nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
-
-# if Fix_cond_block is True:
-for i in range(nr_blocks):
-    random.shuffle(foreperiods)
-    foreperiods_pool[i, :] = np.repeat(foreperiods, nr_foreperiods_block)
-# else:
-#    for i in  range(nr_blocks):
-#        For_block = np.repeat(foreperiods, nr_foreperiods_block)
-#        random.shuffle(For_block)
-#        foreperiods_pool[i, :] = For_block
+# force_calibration_bar_width = 500  # Do not change.
+# force_calibration_green_time = 30  # time (NOT in sec) you have to stay on the green area
+# force_calibration_green_width = 0.5  # Green area range in Voltage (2 for example means +-2V arround the center, so 4 voltage range)
+# force_calibration_green_center = 1  # In voltage (5 is 5V and its the center of the bar)
+# force_calibration_reset_time = 5  # time (NOT in sec) beeing outside the green area, afterwhich the count restarts
+# force_calibration_trial_number = 1  # amount of trials afterwhich a calibration is done
+# force_calibration_delay = 200  # How much delay between the trial end and the force calibration appears.
 
 # experiment variables:
 # Stimuli parameters
@@ -130,10 +97,43 @@ Stimulus_length = 0.1
 fixation_time = 1  # amount of time the fixation point is displayed
 After_fixation_time = 1  # period of time between the fixation point and the first circle
 inter_trial_delay = 0.7  # delay between end of trial and fixation of the next trial.
-response_time = 2
-after_response_time = 1
+# response_time = 2
+after_response_time = 3
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
+
+# Choose the composition of your experiment
+# foreperiod
+foreperiods = [0.5, 1.5, 2.5]
+nr_foreperiods_block = 4  # nr trials each block
+nr_blocks = 1  # nr blocks (separated by breaks)
+# force
+force_level = [1, 2]
+force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
+time_in_range = 0.2
+
+# Choose the jitter between the fization and the stimulus start
+jit_low = 1.3
+jit_high = 1.4
+foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
+
+force_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
+Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * len(np.repeat(foreperiods, nr_foreperiods_block)))
+Pre_stim_ITI = np.resize(Pre_stim_ITI, (nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
+
+if Fix_cond_block is True:
+    for i in range(nr_blocks):
+        random.shuffle(foreperiods)
+        foreperiods_pool[i, :] = np.repeat(foreperiods, nr_foreperiods_block)
+    else:
+       for i in  range(nr_blocks):
+           For_block = np.repeat(foreperiods, nr_foreperiods_block)
+           force_rep = np.repeat(force_level, nr_foreperiods_block/2)
+           Force_block = np.resize(force_rep, len(For_block))
+           Cond_block = np.vstack((For_block, Force_block))
+           np.random.shuffle(np.transpose(Cond_block))
+           foreperiods_pool = Cond_block[0, :]
+           force_pool[i, :] = Cond_block[1, :]
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):
@@ -166,10 +166,10 @@ if not Only_visual:
                 force_outlet.push_sample(sample, timestamps)
 
 
-    def create_calibration_pool():
-        calibrations_pool = calibrations * nr_of_calibration_per_trial_num
-        random.shuffle(calibrations_pool)
-        return calibrations_pool
+    # def create_calibration_pool():
+    #     calibrations_pool = calibrations * nr_of_calibration_per_trial_num
+    #     random.shuffle(calibrations_pool)
+    #     return calibrations_pool
 
 else:
     def fake_data(between_process_force_list):
@@ -187,12 +187,10 @@ else:
         while True:
             between_process_force_list.append(fake_force)
 
-
-
-    def create_calibration_pool():
-        calibrations_pool = calibrations * nr_of_calibration_per_trial_num
-        random.shuffle(calibrations_pool)
-        return calibrations_pool
+    # def create_calibration_pool():
+    #     calibrations_pool = calibrations * nr_of_calibration_per_trial_num
+    #     random.shuffle(calibrations_pool)
+    #     return calibrations_pool
 
 
 class Motor_reproduction_task(object):
@@ -458,7 +456,7 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_offs'])
 
-    def force_calibration(self, time_delay=force_calibration_green_time, color_out_range=RED, color_in_range=GREEN):
+    def force_calibration(self, time_delay=time_in_range, color_out_range=GREY, color_in_range=GREEN):
         '''
         Shows a force calibration bar.
         Recieves data from the NI_data_collection proccess.
@@ -474,52 +472,33 @@ class Motor_reproduction_task(object):
         self.screen.fill(Screen_Col)
         pygame.display.flip()
         pygame.time.delay(500)
-        # pygame.event.clear()
-        # green_top_border = self.screen_centery + 250 - (force_calibration_green_center*50) - (force_calibration_green_width*50)
-        # green_bottom_border = self.screen_centery + 250 - (force_calibration_green_center*50) + (force_calibration_green_width*50)
         continue_flag = True
-        in_zone_counter = []
-        out_green_zone_counter = []
+        # in_zone_counter_start = pylsl.local_clock()
+        in_zone_counter_end = pylsl.local_clock() + time_delay
         self.trigg_outlet.push_sample(['calibration_start'])
         while continue_flag:
-            self.screen.fill(DARK_GREY)
+            self.screen.fill(Screen_Col)
             force = between_process_force_list[-1]
-            # pygame.display.flip()
-            # pygame.time.delay(40)
-
             # this system checks if the force was in the green zone for a period of time.
-            if force - 0.50 < force < force + 0.50:
-                in_zone_counter.append(1)
-                out_green_zone_counter = []
-                pygame.draw.circle(self.screen, color_out_range,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
-                pygame.display.flip()
-            else:
+            if force_level[0] - force_range[0] < force < force_level[0] + force_range[0]:
+                # in_zone_counter = in_zone_counter + 1
                 pygame.draw.circle(self.screen, color_in_range,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size)
                 pygame.display.flip()
-                out_green_zone_counter.append(1)
+                if pylsl.local_clock() > in_zone_counter_end:
+                    self.trigg_outlet.push_sample(['calibration_end'])
+                    continue_flag = False
+            else:
+                pygame.draw.circle(self.screen, color_out_range,
+                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size)
+                pygame.display.flip()
+                in_zone_counter = 0
             # if it was in the green zone for a while, break. if it got out of the green zone, restart green zone count
-            if len(in_zone_counter) >= time_delay:
-                self.trigg_outlet.push_sample(['calibration_end'])
-                continue_flag = False
-            if len(out_green_zone_counter) >= force_calibration_reset_time:
-                in_zone_counter = []
-
-            # ###this system checks if the force was in the green zone for a period of time.
-            # if (self.screen_centery + 250 - (force*50)) > green_top_border and (self.screen_centery +250 - (force*50)) < green_bottom_border:
-            #     green_zone_counter.append(1)
-            #     non_green_zone_counter = []
-            # else:
-            #     non_green_zone_counter.append(1)
-            # ###if it was in the green zone for a while, break. if it got out of the green zone, restart green zone count
-            # if len(green_zone_counter) >= time_delay:
+            # if in_zone_counter >= time_delay:
             #     self.trigg_outlet.push_sample(['calibration_end'])
             #     continue_flag = False
-            # if len(non_green_zone_counter) >= force_calibration_reset_time:
-            #     green_zone_counter = []
 
             ### Exiting if keys are pressed
             event = pygame.event.get()
@@ -535,6 +514,9 @@ class Motor_reproduction_task(object):
                         pygame.quit()
                         exit()
 
+        self.screen.fill(Screen_Col)
+        pygame.display.flip()
+
     def wait_code(self, wait_period):
 
         timeout_end = pylsl.local_clock() + wait_period
@@ -542,18 +524,18 @@ class Motor_reproduction_task(object):
             if pylsl.local_clock() > timeout_end:
                 break
 
-    def response_display(self):
-        '''
-        Displays the stimuli on screen.
-        :param color: tuple, color of stimuli
-        :return:
-        '''
-        pygame.event.clear()
-        self.screen.fill(Screen_Col_response_window)
-        self.wait_code(trial_SOA + response_time)
-        self.CSV_df_local.loc[self.total_trial_num, 'wind_end'] = pylsl.local_clock()
-        self.screen.fill(Screen_Col)
-        pygame.display.flip()
+    # def response_display(self, trial_SOA, add_response_time = response_time):
+    #     '''
+    #     Displays the stimuli on screen.
+    #     :param color: tuple, color of stimuli
+    #     :return:
+    #     '''
+    #     pygame.event.clear()
+    #     self.screen.fill(Screen_Col)
+    #     self.wait_code(trial_SOA + add_response_time)
+    #     self.CSV_df_local.loc[self.total_trial_num, 'wind_end'] = pylsl.local_clock()
+    #     self.screen.fill(Screen_Col)
+    #     pygame.display.flip()
 
     def run_trial(self, Foreperiod, PreStim, Pr, Exp):
 
@@ -593,7 +575,8 @@ class Motor_reproduction_task(object):
         # Force calibration
         self.force_calibration()
         # response window
-        self.response_display()
+        self.wait_code(trial_SOA)
+        # self.response_display(trial_SOA)
         # after response window
         self.wait_code(after_response_time)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
