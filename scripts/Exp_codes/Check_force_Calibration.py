@@ -132,7 +132,7 @@ if Fix_cond_block is True:
            Force_block = np.resize(force_rep, len(For_block))
            Cond_block = np.vstack((For_block, Force_block))
            np.random.shuffle(np.transpose(Cond_block))
-           foreperiods_pool[i, :] = Cond_block[0, :]
+           foreperiods_pool = Cond_block[0, :]
            force_pool[i, :] = Cond_block[1, :]
 
 if not Only_visual:
