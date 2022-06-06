@@ -16,9 +16,9 @@ import pylsl
 import numpy as np
 from GUI2 import App, name, number
 import subprocess
-# import psychopy
+import psychopy
 
-
+    
 # Choose the computer
 at_lab = False
 EEG_pc = False
