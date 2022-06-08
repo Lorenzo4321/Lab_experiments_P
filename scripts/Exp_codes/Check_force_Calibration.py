@@ -121,19 +121,21 @@ force_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_bloc
 Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * len(np.repeat(foreperiods, nr_foreperiods_block)))
 Pre_stim_ITI = np.resize(Pre_stim_ITI, (nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
-if Fix_cond_block is True:
-    for i in range(nr_blocks):
-        random.shuffle(foreperiods)
-        foreperiods_pool[i, :] = np.repeat(foreperiods, nr_foreperiods_block)
-    else:
-       for i in  range(nr_blocks):
-           For_block = np.repeat(foreperiods, nr_foreperiods_block)
-           force_rep = np.repeat(force_level, nr_foreperiods_block/2)
-           Force_block = np.resize(force_rep, len(For_block))
-           Cond_block = np.vstack((For_block, Force_block))
-           np.random.shuffle(np.transpose(Cond_block))
-           foreperiods_pool = Cond_block[0, :]
-           force_pool[i, :] = Cond_block[1, :]
+# if Fix_cond_block is True:
+#     for i in range(nr_blocks):
+#         random.shuffle(foreperiods)
+#         foreperiods_pool[i, :] = np.repeat(foreperiods, nr_foreperiods_block)
+# else:
+for i in  range(nr_blocks):
+   For_block = np.repeat(foreperiods, nr_foreperiods_block)
+   force_rep = np.repeat(force_level, nr_foreperiods_block/2)
+   random.shuffle(foreperiods)
+   foreperiods_pool[i, :] = np.repeat(foreperiods, nr_foreperiods_block)
+   Force_block = np.resize(force_rep, len(For_block))
+   Cond_block = np.vstack((For_block, Force_block))
+   np.random.shuffle(np.transpose(Cond_block))
+   foreperiods_pool[i, :] = Cond_block[0, :]
+   force_pool[i, :] = Cond_block[1, :]
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):

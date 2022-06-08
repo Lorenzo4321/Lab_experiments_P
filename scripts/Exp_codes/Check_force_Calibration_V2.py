@@ -147,25 +147,16 @@ if not Only_visual:
         '''
 
         # Defining stream info:
-        name_stream = 'Force'
-        ID = '01A04310'  # 01A04310
-        channels = 1
-        sample_rate = 500
-        datatype = 'double64'  # double64
-        streamType = 'EEG'
-
-        info_force = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
+        info_force = pylsl.stream_info('Force','EEG',1,500,'double64','01A04310')
         force_outlet = pylsl.stream_outlet(info_force)
 
         with nidaqmx.Task() as task:
             task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
             task.timing.cfg_samp_clk_timing(rate=sample_rate, sample_mode=constants.AcquisitionType.CONTINUOUS)
-            # , terminal_config = TerminalConfiguration.RSE
             while True:
                 between_process_force_list.append(task.read())
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
-                # force_outlet.push_chunk(sample, timestamps)
                 force_outlet.push_sample(sample, timestamps)
 
 
