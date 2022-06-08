@@ -84,7 +84,7 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 # experiment variables:
 # Stimuli parameters
-Stimulus_length = 0.1
+Stimulus_length = 0.08
 fixation_time = 1  # amount of time the fixation point is displayed
 After_fixation_time = 1  # period of time between the fixation point and the first circle
 inter_trial_delay = 0.7  # delay between end of trial and fixation of the next trial.
@@ -96,8 +96,8 @@ Exp_start_time = pylsl.local_clock()
 # Choose the composition of your experiment
 # foreperiod
 foreperiods = [3, 4]
-nr_foreperiods_block = 6  # nr trials each block. IMPORTANT: it must be an even number
-nr_blocks = 4  # nr blocks (separated by breaks)
+nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
+nr_blocks = 1  # nr blocks (separated by breaks)
 # force
 force_level = [1, 1.5]
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
@@ -203,10 +203,11 @@ class Motor_reproduction_task(object):
         self.screen_centerx = self.screen.get_rect().centerx
         self.screen_centerx = self.screen.get_rect().centerx
         # CSV file
-        self.CSV_df_local = pd.DataFrame(
-            columns=['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
-                     'stim1_ons', 'stim1_offs', 'stim2_ons', 'stim2_offs', 'Key_press_start', 'Key_press_end',
-                     'Trial_end'])
+        self.CSV_df_local = pd.DataFrame()
+        # self.CSV_df_local = pd.DataFrame(
+        #     columns=['Practice', 'Condition', 'Trial_start', 'Foreperiod', 'Catch', 'Fix_start', 'Fix_end',
+        #              'stim1_ons', 'stim1_offs', 'stim2_ons', 'stim2_offs', 'cal_start', 'cal_end',
+        #              'Trial_end'])
 
     def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
 
@@ -442,7 +443,7 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_offs'])
 
-    def force_calibration(self, force_lvl, time_delay=time_in_range, color_out_range=GREY, color_in_range=GREEN):
+    def force_calibration(self, force_lvl, color=stim_color, time_delay=time_in_range, color_out_range=GREY, color_in_range=GREEN):
         '''
         Shows a force calibration bar.
         Recieves data from the NI_data_collection proccess.
@@ -459,32 +460,30 @@ class Motor_reproduction_task(object):
         pygame.display.flip()
         pygame.time.delay(500)
         continue_flag = True
-        # in_zone_counter_start = pylsl.local_clock()
         in_zone_counter_end = pylsl.local_clock() + time_delay
-        self.trigg_outlet.push_sample(['calibration_start'])
+        self.trigg_outlet.push_sample(['cal_start'])
+        self.CSV_df_local.loc[self.total_trial_num, 'cal_start'] = pylsl.local_clock()
         while continue_flag:
             self.screen.fill(Screen_Col)
             force = between_process_force_list[-1]
             # this system checks if the force was in the green zone for a period of time.
-            if force_lvl - force_range[0] < force < force_lvl + force_range[1]:
-                # in_zone_counter = in_zone_counter + 1
-                pygame.draw.circle(self.screen, color_in_range,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
+            if force > force_lvl + force_range[0]:
+                # pygame.draw.circle(self.screen, color_in_range,
+                #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                #                    stim_circle_size)
+                # pygame.display.flip()
+                # if pylsl.local_clock() > in_zone_counter_end:
+                self.screen.fill(Screen_Col)
                 pygame.display.flip()
-                if pylsl.local_clock() > in_zone_counter_end:
-                    self.trigg_outlet.push_sample(['calibration_end'])
-                    continue_flag = False
+                pygame.time.delay(100)
+                self.trigg_outlet.push_sample(['cal_end'])
+                self.CSV_df_local.loc[self.total_trial_num, 'cal_end'] = pylsl.local_clock()
+                continue_flag = False
             else:
                 pygame.draw.circle(self.screen, color_out_range,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size)
                 pygame.display.flip()
-                in_zone_counter = 0
-            # if it was in the green zone for a while, break. if it got out of the green zone, restart green zone count
-            # if in_zone_counter >= time_delay:
-            #     self.trigg_outlet.push_sample(['calibration_end'])
-            #     continue_flag = False
 
             ### Exiting if keys are pressed
             event = pygame.event.get()
@@ -500,6 +499,9 @@ class Motor_reproduction_task(object):
                         pygame.quit()
                         exit()
 
+        pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), stim_circle_size)
+        self.wait_code(Stimulus_length)
+        pygame.display.flip()
         self.screen.fill(Screen_Col)
         pygame.display.flip()
 
@@ -562,7 +564,6 @@ class Motor_reproduction_task(object):
         self.force_calibration(force_lvl)
         # response window
         self.wait_code(trial_SOA)
-        # self.response_display(trial_SOA)
         # after response window
         self.wait_code(after_response_time)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()

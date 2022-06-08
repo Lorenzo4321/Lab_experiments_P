@@ -101,7 +101,7 @@ nr_blocks = 1  # nr blocks (separated by breaks)
 # force
 force_level = [2, 3]
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
-time_in_range = 0.2
+time_in_range = 0.4
 
 # force calibration
 force_calibration_bar_width = 500  # Do not change.
