@@ -82,15 +82,6 @@ fixation_size = 3
 fixation_color = RED  # color of fixation point.
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
-# force calibration
-# force_calibration_bar_width = 500  # Do not change.
-# force_calibration_green_time = 30  # time (NOT in sec) you have to stay on the green area
-# force_calibration_green_width = 0.5  # Green area range in Voltage (2 for example means +-2V arround the center, so 4 voltage range)
-# force_calibration_green_center = 1  # In voltage (5 is 5V and its the center of the bar)
-# force_calibration_reset_time = 5  # time (NOT in sec) beeing outside the green area, afterwhich the count restarts
-# force_calibration_trial_number = 1  # amount of trials afterwhich a calibration is done
-# force_calibration_delay = 200  # How much delay between the trial end and the force calibration appears.
-
 # experiment variables:
 # Stimuli parameters
 Stimulus_length = 0.1
@@ -104,20 +95,20 @@ Exp_start_time = pylsl.local_clock()
 
 # Choose the composition of your experiment
 # foreperiod
-foreperiods = [0.5, 1.5, 2.5]
-nr_foreperiods_block = 4  # nr trials each block
-nr_blocks = 1  # nr blocks (separated by breaks)
+foreperiods = [3, 4]
+nr_foreperiods_block = 6  # nr trials each block. IMPORTANT: it must be an even number
+nr_blocks = 4  # nr blocks (separated by breaks)
 # force
-force_level = [1, 2]
+force_level = [1, 1.5]
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
-time_in_range = 0.2
+time_in_range = 0.1
 
 # Choose the jitter between the fization and the stimulus start
 jit_low = 1.3
 jit_high = 1.4
-foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
 force_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
+foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * len(np.repeat(foreperiods, nr_foreperiods_block)))
 Pre_stim_ITI = np.resize(Pre_stim_ITI, (nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
@@ -129,8 +120,6 @@ Pre_stim_ITI = np.resize(Pre_stim_ITI, (nr_blocks, len(np.repeat(foreperiods, nr
 for i in  range(nr_blocks):
    For_block = np.repeat(foreperiods, nr_foreperiods_block)
    force_rep = np.repeat(force_level, nr_foreperiods_block/2)
-   random.shuffle(foreperiods)
-   foreperiods_pool[i, :] = np.repeat(foreperiods, nr_foreperiods_block)
    Force_block = np.resize(force_rep, len(For_block))
    Cond_block = np.vstack((For_block, Force_block))
    np.random.shuffle(np.transpose(Cond_block))
@@ -145,15 +134,10 @@ if not Only_visual:
         :return:
         '''
 
-        # Defining stream info:
-        name_stream = 'Force'
-        ID = '01A04310'  # 01A04310
-        channels = 1
         sample_rate = 500
-        datatype = 'double64'  # double64
-        streamType = 'EEG'
+        # Defining stream info:
 
-        info_force = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
+        info_force = pylsl.stream_info('Force','EEG',1,sample_rate,'double64','01A04310')
         force_outlet = pylsl.stream_outlet(info_force)
 
         with nidaqmx.Task() as task:
@@ -458,7 +442,7 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_offs'])
 
-    def force_calibration(self, time_delay=time_in_range, color_out_range=GREY, color_in_range=GREEN):
+    def force_calibration(self, force_lvl, time_delay=time_in_range, color_out_range=GREY, color_in_range=GREEN):
         '''
         Shows a force calibration bar.
         Recieves data from the NI_data_collection proccess.
@@ -482,7 +466,7 @@ class Motor_reproduction_task(object):
             self.screen.fill(Screen_Col)
             force = between_process_force_list[-1]
             # this system checks if the force was in the green zone for a period of time.
-            if force_level[0] - force_range[0] < force < force_level[0] + force_range[0]:
+            if force_lvl - force_range[0] < force < force_lvl + force_range[1]:
                 # in_zone_counter = in_zone_counter + 1
                 pygame.draw.circle(self.screen, color_in_range,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -539,7 +523,7 @@ class Motor_reproduction_task(object):
     #     self.screen.fill(Screen_Col)
     #     pygame.display.flip()
 
-    def run_trial(self, Foreperiod, PreStim, Pr, Exp):
+    def run_trial(self, Foreperiod, PreStim, force_lvl, Pr, Exp):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
@@ -575,7 +559,7 @@ class Motor_reproduction_task(object):
         self.wait_code(trial_SOA)
         self.stimuli_display(2)
         # Force calibration
-        self.force_calibration()
+        self.force_calibration(force_lvl)
         # response window
         self.wait_code(trial_SOA)
         # self.response_display(trial_SOA)
@@ -710,7 +694,8 @@ if __name__ == '__main__':
         for Active_trial in range(len(foreperiods_pool[0])):
             trial_SOA = foreperiods_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
-            Experiment.run_trial(trial_SOA, Trial_PreStim, Practice, Exp_nr)
+            Trial_force = force_pool[Active_Block, Active_trial]
+            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Practice, Exp_nr)
         if Active_Block == len(foreperiods_pool) - 1:
 
             # if Exp_nr == 0:

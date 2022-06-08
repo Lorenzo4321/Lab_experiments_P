@@ -115,7 +115,6 @@ force_calibration_delay = 200  # How much delay between the trial end and the fo
 # Choose the jitter between the fization and the stimulus start
 jit_low = 1.3
 jit_high = 1.4
-foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
 force_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
