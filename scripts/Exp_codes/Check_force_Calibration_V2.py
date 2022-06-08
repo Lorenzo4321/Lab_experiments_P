@@ -96,8 +96,8 @@ Exp_start_time = pylsl.local_clock()
 # Choose the composition of your experiment
 # foreperiod
 foreperiods = [3, 4]
-nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: must be at least 2
-nr_blocks = 1  # nr blocks (separated by breaks)
+nr_foreperiods_block = 6  # nr trials each block. IMPORTANT: must be at least 2
+nr_blocks = 4  # nr blocks (separated by breaks)
 # force
 force_level = [2, 3]
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
@@ -465,10 +465,10 @@ class Motor_reproduction_task(object):
         pygame.time.delay(500)
         pygame.event.clear()
         green_top_border = self.screen_centery + 250 - (force_calibration_green_center*50) - (force_calibration_green_width*50)
-        green_bottom_border = self.screen_centery + 250 - (force_calibration_green_center*50) + (force_calibration_green_width*50)
+        # green_bottom_border = self.screen_centery + 250 - (force_calibration_green_center*50) + (force_calibration_green_width*50)
         continue_flag = True
         calibration_end = pylsl.local_clock() + time_delay
-        self.trigg_outlet.push_sample(['calibration_start'])
+        self.trigg_outlet.push_sample(['cal_start'])
         while continue_flag:
             self.screen.fill(DARK_GREY)
             pygame.draw.rect(self.screen, (0,0,0), [self.screen.get_rect().centerx - 80,
@@ -488,7 +488,7 @@ class Motor_reproduction_task(object):
 
             ###if it was in the green zone for a while, break. if it got out of the green zone, restart green zone count
             if pylsl.local_clock() > calibration_end:
-                self.trigg_outlet.push_sample(['calibration_end'])
+                self.trigg_outlet.push_sample(['cal_end'])
                 continue_flag = False
 
             ### Exiting if keys are pressed
@@ -497,7 +497,7 @@ class Motor_reproduction_task(object):
                 if event[-1].type == pygame.KEYDOWN or event[-1].type == pygame.KEYUP:
                     if event[-1].key == pygame.K_SPACE:
                         cur_key = "SPACE"
-                        self.trigg_outlet.push_sample(['calibration_end'])
+                        self.trigg_outlet.push_sample(['cal_end'])
                         continue_flag = False
                     if event[-1].key == pygame.K_ESCAPE:
                         continue_flag = False

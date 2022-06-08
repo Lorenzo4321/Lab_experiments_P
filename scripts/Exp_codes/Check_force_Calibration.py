@@ -89,15 +89,15 @@ fixation_time = 1  # amount of time the fixation point is displayed
 After_fixation_time = 1  # period of time between the fixation point and the first circle
 inter_trial_delay = 0.7  # delay between end of trial and fixation of the next trial.
 # response_time = 2
-after_response_time = 3
+after_response_time = 2
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 
 # Choose the composition of your experiment
 # foreperiod
 foreperiods = [3, 4]
-nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
-nr_blocks = 1  # nr blocks (separated by breaks)
+nr_foreperiods_block = 6  # nr trials each block. IMPORTANT: it must be an even number
+nr_blocks = 5  # nr blocks (separated by breaks)
 # force
 force_level = [1, 1.5]
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
@@ -475,15 +475,15 @@ class Motor_reproduction_task(object):
                 # if pylsl.local_clock() > in_zone_counter_end:
                 self.screen.fill(Screen_Col)
                 pygame.display.flip()
-                pygame.time.delay(100)
+                # pygame.time.delay(200)
                 self.trigg_outlet.push_sample(['cal_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'cal_end'] = pylsl.local_clock()
                 continue_flag = False
-            else:
-                pygame.draw.circle(self.screen, color_out_range,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
-                pygame.display.flip()
+            # else:
+                # pygame.draw.circle(self.screen, color_out_range,
+                #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                #                    stim_circle_size)
+                # pygame.display.flip()
 
             ### Exiting if keys are pressed
             event = pygame.event.get()
@@ -500,8 +500,8 @@ class Motor_reproduction_task(object):
                         exit()
 
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), stim_circle_size)
-        self.wait_code(Stimulus_length)
         pygame.display.flip()
+        self.wait_code(Stimulus_length)
         self.screen.fill(Screen_Col)
         pygame.display.flip()
 
@@ -511,19 +511,6 @@ class Motor_reproduction_task(object):
         while pylsl.local_clock() < timeout_end:
             if pylsl.local_clock() > timeout_end:
                 break
-
-    # def response_display(self, trial_SOA, add_response_time = response_time):
-    #     '''
-    #     Displays the stimuli on screen.
-    #     :param color: tuple, color of stimuli
-    #     :return:
-    #     '''
-    #     pygame.event.clear()
-    #     self.screen.fill(Screen_Col)
-    #     self.wait_code(trial_SOA + add_response_time)
-    #     self.CSV_df_local.loc[self.total_trial_num, 'wind_end'] = pylsl.local_clock()
-    #     self.screen.fill(Screen_Col)
-    #     pygame.display.flip()
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Pr, Exp):
 
@@ -547,6 +534,7 @@ class Motor_reproduction_task(object):
                 self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Full rep'
 
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
+        self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
         # Inter trial delay
