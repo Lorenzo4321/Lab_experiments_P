@@ -499,11 +499,16 @@ class Motor_reproduction_task(object):
                         pygame.quit()
                         exit()
 
+        self.trigg_outlet.push_sample(['stim_cal_ons'])
+        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_ons'] = pylsl.local_clock()
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), stim_circle_size)
         pygame.display.flip()
         self.wait_code(Stimulus_length)
         self.screen.fill(Screen_Col)
         pygame.display.flip()
+        self.trigg_outlet.push_sample(['stim_cal_offs'])
+        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_offs'] = pylsl.local_clock()
+
 
     def wait_code(self, wait_period):
 
