@@ -95,11 +95,11 @@ Exp_start_time = pylsl.local_clock()
 
 # Choose the composition of your experiment
 # foreperiod
-foreperiods = [3, 4]
-nr_foreperiods_block = 6  # nr trials each block. IMPORTANT: it must be an even number
-nr_blocks = 5  # nr blocks (separated by breaks)
+foreperiods = [3, 5]
+nr_foreperiods_block = 8  # nr trials each block. IMPORTANT: it must be an even number
+nr_blocks = 6  # nr blocks (separated by breaks)
 # force
-force_level = [1, 1.5]
+force_level = [0.7, 1.5]
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
 
@@ -479,11 +479,17 @@ class Motor_reproduction_task(object):
                 self.trigg_outlet.push_sample(['cal_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'cal_end'] = pylsl.local_clock()
                 continue_flag = False
-            # else:
-                # pygame.draw.circle(self.screen, color_out_range,
-                #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                #                    stim_circle_size)
-                # pygame.display.flip()
+            else:
+               if  force_lvl == force_level[0]:
+                    pygame.draw.circle(self.screen, (101-(force*85), 101-(force*85), 101-(force*85)),
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size)
+                    pygame.display.flip()
+               else:
+                   pygame.draw.circle(self.screen, (101 - (force * 45), 101 - (force * 45), 101 - (force * 45)),
+                                      (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                      stim_circle_size)
+                   pygame.display.flip()
 
             ### Exiting if keys are pressed
             event = pygame.event.get()
@@ -503,7 +509,7 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_ons'] = pylsl.local_clock()
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), stim_circle_size)
         pygame.display.flip()
-        self.wait_code(Stimulus_length)
+        self.wait_code(0.4)
         self.screen.fill(Screen_Col)
         pygame.display.flip()
         self.trigg_outlet.push_sample(['stim_cal_offs'])
@@ -522,6 +528,7 @@ class Motor_reproduction_task(object):
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
+        self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
         if Pr == 0:
             self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(0)
         else:
@@ -648,7 +655,6 @@ if __name__ == '__main__':
     EXPERIMENT START
     @@@@@@@@@@@@@@@@@@@@@@@@
     '''
-
     Experiment = Motor_reproduction_task()
     pygame.mouse.set_visible(False)
     Experiment.trigg_outlet = trigg_outlet
