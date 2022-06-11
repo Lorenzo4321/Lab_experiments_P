@@ -23,7 +23,24 @@ import subprocess
 
 # Choose the computer
 at_lab = True
-EEG_pc = True
+Display2_pc = True
+EEG_laptop = False
+
+if EEG_laptop == True:
+    import Parallel_port
+    from Parallel_port import sendTrigger
+    # Define the static triggers
+    EXPERIMENT_START = 254
+    EXPERIMENT_END = 255
+    TRIAL_ONSET = 20
+    TRAINING_OFFSET = 21
+    BREAK_ONSET = 30
+    BREAK_OFFSET = 31
+    SHORT_RESPONSE = 40
+    LONG_RESPONSE = 41
+    INCORRECT_FEEDBACK = 50
+    CORRECT_FEEDBACK = 51
+
 
 # Choose if using force or not
 Only_visual = False
@@ -43,14 +60,14 @@ HEIGHT = 700
 size = WIDTH, HEIGHT
 
 # Paths programs needed
-if at_lab is True and EEG_pc is True:
+if at_lab is True and Display2_pc is True:
     LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Disp2_Tests.lnk"
     Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2\Tests\CSV\\"
     csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
-elif at_lab is True and EEG_pc is False:
+elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
