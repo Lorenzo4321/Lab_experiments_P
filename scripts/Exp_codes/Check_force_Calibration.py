@@ -23,13 +23,13 @@ import subprocess
 
 # Choose the computer
 at_lab = True
-Display2_pc = False
+Display2_pc = True
 EEG_laptop = False
 
 # Choose if using force or not
-Only_visual = True
+Only_visual = False
 # Choose if using force or not
-Ni_card = False
+Ni_card = True
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
@@ -95,30 +95,27 @@ stim_color = BLACK
 Screen_Col = DARK_DARK_GREY
 Screen_Col_response_window = DARK_DARK_DARK_GREY
 stim_circle_size = 30
-# stim_square_size = stim_circle_size * 2
-# stim_triangle_size = stim_circle_size * 2
 fixation_size = 3
 fixation_color = RED  # color of fixation point.
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
 Permanent_color = BLACK
-Permanent_size = 31
+Permanent_size = 30
 # experiment variables:
 # Stimuli parameters
 Stimulus_length = 0.1
 fixation_time = 1  # amount of time the fixation point is displayed
 After_fixation_time = 1  # period of time between the fixation point and the first circle
 inter_trial_delay = 1  # delay between end of trial and fixation of the next trial.
-# response_time = 2
 after_response_time = 3
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 
 # Choose the composition of your experiment
-# foreperiod
+# foreperiods = 2.5
 foreperiods = [2.5, 3.5, 4.5]
-nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
-nr_blocks = 1  # nr blocks (separated by breaks)
+nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
 # force
 force_level = [0.7, 1.5]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -137,7 +134,7 @@ Pre_stim_ITI = np.resize(Pre_stim_ITI, (nr_blocks, len(np.repeat(foreperiods, nr
 if Fix_cond_block is True:  # in this case the blocks must be an even number
     force_rep = np.repeat(force_level, nr_blocks)
     random.shuffle(force_rep)
-    for i in range(nr_blocks):
+    for i in range(len(force_rep)):
         For_block = np.repeat(foreperiods, nr_foreperiods_block)
         random.shuffle(For_block)
         Force_block = np.resize(force_rep[i], len(For_block))
@@ -427,7 +424,7 @@ class Motor_reproduction_task(object):
         pygame.event.clear()
         self.screen.fill(Screen_Col)
         pygame.display.flip()
-        pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size, width=3)
+        pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size, width=1)
         pygame.display.flip()
 
     def Fixation_display(self, color=fixation_color, size=fixation_size):
@@ -505,7 +502,7 @@ class Motor_reproduction_task(object):
         self.trigg_outlet.push_sample(['cal_start'])
         self.CSV_df_local.loc[self.total_trial_num, 'cal_start'] = pylsl.local_clock()
         while continue_flag:
-            self.screen.fill(Screen_Col)
+            # self.permanent_display()
             force = between_process_force_list[-1]
             # this system checks if the force was in the green zone for a period of time.
             if force > force_lvl + force_range[0]:
@@ -514,24 +511,26 @@ class Motor_reproduction_task(object):
                 #                    stim_circle_size)
                 # pygame.display.flip()
                 # if pylsl.local_clock() > in_zone_counter_end:
-                self.permanent_display()
+                # self.permanent_display()
                 # self.screen.fill(Screen_Col)
                 # pygame.display.flip()
                 # pygame.time.delay(200)
                 self.trigg_outlet.push_sample(['cal_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'cal_end'] = pylsl.local_clock()
                 continue_flag = False
-            else:
-               if  force_lvl == force_level[0]:
-                    pygame.draw.circle(self.screen, (101-(force*30), 101-(force*30), 101-(force*30)),
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       stim_circle_size)
-                    pygame.display.flip()
-               else:
-                   pygame.draw.circle(self.screen, (101 - (force * 30), 101 - (force * 30), 101 - (force * 30)),
-                                      (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                      stim_circle_size)
-                   pygame.display.flip()
+            # else:
+            #    if  force_lvl == force_level[0]:
+            #        self.permanent_display()
+            #        pygame.draw.circle(self.screen, (101-(force*30), 101-(force*30), 101-(force*30)),
+            #                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            #                            stim_circle_size)
+            #        pygame.display.flip()
+            #    else:
+            #        self.permanent_display()
+            #        pygame.draw.circle(self.screen, (101 - (force * 30), 101 - (force * 30), 101 - (force * 30)),
+            #                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            #                           stim_circle_size)
+            #        pygame.display.flip()
 
             ### Exiting if keys are pressed
             event = pygame.event.get()
@@ -549,15 +548,16 @@ class Motor_reproduction_task(object):
 
         # self.screen.fill(Screen_Col)
         # pygame.display.flip()
-        self.permanent_display()
+        # self.permanent_display()
         self.wait_code(0.05)
         self.trigg_outlet.push_sample(['stim_cal_ons'])
         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_ons'] = pylsl.local_clock()
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), stim_circle_size)
         pygame.display.flip()
-        self.wait_code(0.3)
-        self.screen.fill(Screen_Col)
-        pygame.display.flip()
+        self.wait_code(0.5)
+        self.permanent_display()
+        # self.screen.fill(Screen_Col)
+        # pygame.display.flip()
         self.trigg_outlet.push_sample(['stim_cal_offs'])
         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_offs'] = pylsl.local_clock()
 
@@ -603,9 +603,9 @@ class Motor_reproduction_task(object):
         # which level of force to use
         if Active_Block == 0:
             if force_lvl == force_level[0]:
-                self.display_text_on_screen(text_str='HIGH')
-            else:
                 self.display_text_on_screen(text_str='LOW')
+            else:
+                self.display_text_on_screen(text_str='HIGH')
         self.wait_code(0.8)
         # permanent display
         self.permanent_display()
@@ -614,6 +614,7 @@ class Motor_reproduction_task(object):
         self.wait_code(inter_trial_delay)
         # Fixation display
         self.Fixation_display()
+        self.permanent_display()
         # Fix to stim delay
         self.wait_code(PreStim)
         self.stimuli_display(1)
