@@ -106,7 +106,7 @@ fixation_time = 1  # amount of time the fixation point is displayed
 After_fixation_time = 1  # period of time between the fixation point and the first circle
 inter_trial_delay = 0.7  # delay between end of trial and fixation of the next trial.
 # response_time = 2
-after_response_time = 2
+after_response_time = 3
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 
@@ -529,11 +529,14 @@ class Motor_reproduction_task(object):
                         pygame.quit()
                         exit()
 
+        self.screen.fill(Screen_Col)
+        pygame.display.flip()
+        self.wait_code(0.05)
         self.trigg_outlet.push_sample(['stim_cal_ons'])
         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_ons'] = pylsl.local_clock()
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), stim_circle_size)
         pygame.display.flip()
-        self.wait_code(0.4)
+        self.wait_code(0.3)
         self.screen.fill(Screen_Col)
         pygame.display.flip()
         self.trigg_outlet.push_sample(['stim_cal_offs'])
@@ -547,12 +550,17 @@ class Motor_reproduction_task(object):
             if pylsl.local_clock() > timeout_end:
                 break
 
-    def run_trial(self, Foreperiod, PreStim, force_lvl, Pr, Exp):
+    def run_trial(self, Foreperiod, PreStim, force_lvl, Active_Block, Pr, Exp):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
         self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
+        if Pr == 0:
+            self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(0)
+        else:
+            self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
+
         if Pr == 0:
             self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(0)
         else:
@@ -572,6 +580,13 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
+
+        if Active_Block == 1:
+            if force_lvl == Trial_force[0]:
+                self.display_text_on_screen(text_str='HIGH')
+            else:
+                self.display_text_on_screen(text_str='LOW')
+        self.wait_code(1)
         self.trigg_outlet.push_sample(['trial_start'])
         # Inter trial delay
         self.wait_code(inter_trial_delay)
@@ -587,9 +602,7 @@ class Motor_reproduction_task(object):
         # Force calibration
         self.force_calibration(force_lvl)
         # response window
-        self.wait_code(trial_SOA)
-        # after response window
-        self.wait_code(after_response_time)
+        self.wait_code(trial_SOA + after_response_time)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_end'])
 
@@ -719,9 +732,14 @@ if __name__ == '__main__':
             trial_SOA = foreperiods_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
             Trial_force = force_pool[Active_Block, Active_trial]
-            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Practice, Exp_nr)
-        if Active_Block == len(foreperiods_pool) - 1:
+            # if Active_Block == 1:
+            #     if Trial_force[0] == Trial_force[0]:
+            #         force_lvl_block = "HIGH"
+            #     else:
+            #         force_lvl_block = "LOW"
 
+            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice, Exp_nr)
+        if Active_Block == len(foreperiods_pool) - 1:
             # if Exp_nr == 0:
             trigg_outlet.push_sample(['Exp_end'])
             Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
