@@ -77,18 +77,6 @@ def decide_and_send_trig(stimulus_type, duration):
 
     trigger_str = "1"
 
-    if stimulus_type == stim_type_dict["POSITIVE_STIM"]:
-        # stim_trig = var.POSITIVE_STIM
-        trigger_str += CODE_POS
-
-    elif stimulus_type == stim_type_dict["NEGATIVE_STIM"]:
-        # stim_trig = var.NEGATIVE_STIM
-        trigger_str += CODE_NEG
-
-    elif stimulus_type == stim_type_dict["NEUTRAL_STIM"]:
-        # stim_trig = var.NEGATIVE_STIM
-        trigger_str += CODE_NEU
-
     trigger_str += stim_dur_dict[duration]
 
     sendTrigger(trigger_str)
