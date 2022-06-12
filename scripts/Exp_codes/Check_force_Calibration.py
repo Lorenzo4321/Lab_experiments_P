@@ -48,7 +48,7 @@ Only_visual = False
 Ni_card = True
 
 # Choose the modality
-Fix_cond_block = False  # True = condition blocked in each block; False = condition randomized in each block
+Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
@@ -113,10 +113,11 @@ Exp_start_time = pylsl.local_clock()
 # Choose the composition of your experiment
 # foreperiod
 foreperiods = [3, 5]
-nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
-nr_blocks = 1  # nr blocks (separated by breaks)
+nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
+nr_blocks = 10  # nr blocks (separated by breaks)
 # force
 force_level = [0.7, 1.5]
+# nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
 
@@ -129,9 +130,14 @@ foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiod
 Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * len(np.repeat(foreperiods, nr_foreperiods_block)))
 Pre_stim_ITI = np.resize(Pre_stim_ITI, (nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
-if Fix_cond_block is True:
+if Fix_cond_block is True:  # in this case the blocks must be an even number
+    force_rep = np.repeat(force_level, nr_blocks)
+    random.shuffle(force_rep)
     for i in range(nr_blocks):
-        random.shuffle(foreperiods)
+        For_block = np.repeat(foreperiods, nr_foreperiods_block)
+        random.shuffle(For_block)
+        Force_block = np.resize(force_rep[i], len(For_block))
+        Cond_block = np.vstack((For_block, Force_block))
         foreperiods_pool[i, :] = Cond_block[0, :]
         force_pool[i, :] = Cond_block[1, :]
 else:
@@ -499,12 +505,12 @@ class Motor_reproduction_task(object):
                 continue_flag = False
             else:
                if  force_lvl == force_level[0]:
-                    pygame.draw.circle(self.screen, (101-(force*85), 101-(force*85), 101-(force*85)),
+                    pygame.draw.circle(self.screen, (101-(force*30), 101-(force*30), 101-(force*30)),
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size)
                     pygame.display.flip()
                else:
-                   pygame.draw.circle(self.screen, (101 - (force * 45), 101 - (force * 45), 101 - (force * 45)),
+                   pygame.draw.circle(self.screen, (101 - (force * 30), 101 - (force * 30), 101 - (force * 30)),
                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                       stim_circle_size)
                    pygame.display.flip()
