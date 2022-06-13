@@ -107,7 +107,7 @@ Stimulus_length = 0.1
 fixation_time = 1  # amount of time the fixation point is displayed
 After_fixation_time = 1  # period of time between the fixation point and the first circle
 inter_trial_delay = 1  # delay between end of trial and fixation of the next trial.
-after_response_time = 3
+after_response_time = 2
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 
@@ -122,7 +122,7 @@ force_level = [0.7, 1.5]
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
 
-# Choose the jitter between the fization and the stimulus start
+# Choose the jitter between the fixation and the stimulus start
 jit_low = 0.7
 jit_high = 1.3
 
@@ -512,19 +512,19 @@ class Motor_reproduction_task(object):
                 self.trigg_outlet.push_sample(['cal_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'cal_end'] = pylsl.local_clock()
                 continue_flag = False
-            else:
-               if  force_lvl == force_level[0]:
+            # else:
+            #    if  force_lvl == force_level[0]:
                    # self.permanent_display()
-                   pygame.draw.circle(self.screen, DARK_GREY,
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       force*40, width=1)
-                   pygame.display.flip()
-               else:
+                   # pygame.draw.circle(self.screen, DARK_GREY,
+                   #                     (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                   #                     force*40, width=1)
+                   # pygame.display.flip()
+               # else:
                    # self.permanent_display()
-                   pygame.draw.circle(self.screen, DARK_GREY,
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       force*20, width=1)
-                   pygame.display.flip()
+                   # pygame.draw.circle(self.screen, DARK_GREY,
+                   #                     (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                   #                     force*20, width=1)
+                   # pygame.display.flip()
                    # pygame.draw.circle(self.screen, (101 - (force * 30), 101 - (force * 30), 101 - (force * 30)),
                    #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                    #                    stim_circle_size)
@@ -554,9 +554,9 @@ class Motor_reproduction_task(object):
                         exit()
                         quit()
 
-        self.permanent_display()
-        pygame.display.flip()
-        self.wait_code(0.4)
+        # self.permanent_display()
+        # pygame.display.flip()
+        # self.wait_code(0.4)
         self.trigg_outlet.push_sample(['stim_cal_ons'])
         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_ons'] = pylsl.local_clock()
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), stim_circle_size)
