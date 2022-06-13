@@ -24,7 +24,7 @@ info_force = pylsl.stream_info(name, streamType, channels,  sample_rate, datatyp
 force_outlet = pylsl.stream_outlet(info_force)
 #force_inlet = pylsl.StreamInlet(info_force)
 
-t_end = time.time() + 4
+t_end = time.time() + 30
 # sample_count = 0
 data = []
 # terminal_config=TerminalConfiguration.RSE

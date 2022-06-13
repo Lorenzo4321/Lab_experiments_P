@@ -113,9 +113,9 @@ Exp_start_time = pylsl.local_clock()
 
 # Choose the composition of your experiment
 # foreperiods = 2.5
-foreperiods = [2.5, 3.5, 4.5]
-nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
-nr_blocks = 10  # nr blocks. Each force level is separated per condition (separated by breaks)
+foreperiods = [2.5, 4]
+nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
+nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
 # force
 force_level = [0.7, 1.5]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -500,7 +500,7 @@ class Motor_reproduction_task(object):
         # self.screen.fill(Screen_Col)
         # pygame.display.flip()
         self.permanent_display()
-        self.wait_code(0.05)
+        # self.wait_code(0.05)
         continue_flag = True
         in_zone_counter_end = pylsl.local_clock() + time_delay
         self.trigg_outlet.push_sample(['cal_start'])
@@ -509,7 +509,7 @@ class Motor_reproduction_task(object):
             # self.permanent_display()
             force = between_process_force_list[-1]
             # this system checks if the force was in the green zone for a period of time.
-            if force > force_lvl + force_range[0]:
+            if force > force_lvl: #+ force_range[0]
                 # pygame.draw.circle(self.screen, color_in_range,
                 #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                 #                    stim_circle_size)
@@ -553,12 +553,12 @@ class Motor_reproduction_task(object):
         # self.screen.fill(Screen_Col)
         # pygame.display.flip()
         # self.permanent_display()
-        self.wait_code(0.05)
+        # self.wait_code(0.05)
         self.trigg_outlet.push_sample(['stim_cal_ons'])
         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_ons'] = pylsl.local_clock()
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), stim_circle_size)
         pygame.display.flip()
-        self.wait_code(0.5)
+        self.wait_code(Stimulus_length)
         self.permanent_display()
         # self.screen.fill(Screen_Col)
         # pygame.display.flip()
@@ -573,7 +573,7 @@ class Motor_reproduction_task(object):
             if pylsl.local_clock() > timeout_end:
                 break
 
-    def run_trial(self, Foreperiod, PreStim, force_lvl, Active_Block, Pr, Exp):
+    def run_trial(self, Foreperiod, PreStim, force_lvl, Trial_nr, Pr, Exp):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
@@ -605,7 +605,7 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
 
         # which level of force to use
-        if Active_Block == 0:
+        if Trial_nr == 0:
             if force_lvl == force_level[0]:
                 self.display_text_on_screen(text_str='LOW')
             else:
