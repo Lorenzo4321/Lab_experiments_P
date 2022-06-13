@@ -85,7 +85,7 @@ RED = (255, 0, 0)
 YELLOW = (255, 255, 0)
 GREEN = (69, 229, 33)
 GREY = (167, 167, 167)
-DARK_GREY = (105, 105, 105)
+DARK_GREY = (110, 110, 110)
 DARK_DARK_GREY = (101, 101, 101)
 DARK_DARK_DARK_GREY = (130, 130, 130)
 LIGHT_BLUE = (0, 255, 255)
@@ -114,8 +114,8 @@ Exp_start_time = pylsl.local_clock()
 # Choose the composition of your experiment
 # foreperiods = 2.5
 foreperiods = [2.5, 4]
-nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
-nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
+nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
+nr_blocks = 6  # nr blocks. Each force level is separated per condition (separated by breaks)
 # force
 force_level = [0.7, 1.5]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -513,26 +513,29 @@ class Motor_reproduction_task(object):
                 self.trigg_outlet.push_sample(['cal_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'cal_end'] = pylsl.local_clock()
                 continue_flag = False
-            # else:
-            #    if  force_lvl == force_level[0]:
-            #        self.permanent_display()
-            #        pygame.draw.circle(self.screen, (101-(force*30), 101-(force*30), 101-(force*30)),
-            #                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                            stim_circle_size)
-            #        pygame.display.flip()
-            #    else:
-            #        self.permanent_display()
-            #        pygame.draw.circle(self.screen, (101 - (force * 30), 101 - (force * 30), 101 - (force * 30)),
-            #                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                           stim_circle_size)
-            #        pygame.display.flip()
+            else:
+               if  force_lvl == force_level[0]:
+                   # self.permanent_display()
+                   pygame.draw.circle(self.screen, DARK_GREY,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       force*40, width=1)
+                   pygame.display.flip()
+               else:
+                   # self.permanent_display()
+                   pygame.draw.circle(self.screen, DARK_GREY,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       force*20, width=1)
+                   pygame.display.flip()
+                   # pygame.draw.circle(self.screen, (101 - (force * 30), 101 - (force * 30), 101 - (force * 30)),
+                   #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                   #                    stim_circle_size)
+                   # pygame.display.flip()
 
             ### Exiting if keys are pressed
             event = pygame.event.get()
             if len(event) != 0:
                 if event[-1].type == pygame.KEYDOWN or event[-1].type == pygame.KEYUP:
                     if event[-1].key == pygame.K_ESCAPE:
-                        continue_flag = False
                         # create CSV
                         name, number = str(name[0]), str(number[0])
                         Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv', index=False)
@@ -552,10 +555,9 @@ class Motor_reproduction_task(object):
                         exit()
                         quit()
 
-        # self.screen.fill(Screen_Col)
-        # pygame.display.flip()
-        # self.permanent_display()
-        # self.wait_code(0.05)
+        self.permanent_display()
+        pygame.display.flip()
+        self.wait_code(0.4)
         self.trigg_outlet.push_sample(['stim_cal_ons'])
         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_ons'] = pylsl.local_clock()
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), stim_circle_size)
