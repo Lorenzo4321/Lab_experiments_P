@@ -115,7 +115,7 @@ Exp_start_time = pylsl.local_clock()
 # foreperiods = 2.5
 foreperiods = [2.5, 4]
 nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
-nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
+nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
 # force
 force_level = [0.7, 1.5]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -356,27 +356,22 @@ class Motor_reproduction_task(object):
         pygame.event.clear()
         for event in pygame.event.get():
             if event.key == pygame.K_ESCAPE:
-                self.cur_key = "ESC"
-                # close the process
-                Ni_collect_process.close()
-                # close the stream
-                time.sleep(5)
-                s.sendall(b"stop\n")
-                # close the stream
-                self.nidaqmx.Task.close()
-                os.system("taskkill /f /im LabRecorder.exe")
-                os.system("taskkill /f /im Keyboard.exe")
                 # create CSV
                 name, number = str(name[0]), str(number[0])
-                # Experiment.CSV_df.to_csv(csv_output_path + name + '_' + number + '.csv', index=False)
-                Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv',
-                                               index=False)
-                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + '.csv',
-                                               index=False)
-                # Quit the screen
+                Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv', index=False)
+                # End of the experiment
                 pygame.display.quit()
                 pygame.quit()
+                # close the stream
+                if not Only_visual:
+                    # close the process
+                    Ni_collect_process.terminate()
+                    s.sendall(b"stop\n")
+                    os.system("taskkill /f /im LabRecorder.exe")
+                    if app.Keyboard_var != 0:
+                        os.system("taskkill /f /im Keyboard.exe")
                 exit()
+                quit()
 
     def wait_for_press(self):
         '''
@@ -394,28 +389,24 @@ class Motor_reproduction_task(object):
                         break
 
                     if event.key == pygame.K_ESCAPE:
-                        self.cur_key = "ESC"
-                        # self.Close_steps()
-                        # close the process
-                        Ni_collect_process.close()
-                        # close the stream
-                        s.sendall(b"stop\n")
                         # create CSV
                         name, number = str(name[0]), str(number[0])
-                        Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv',
-                                                       index=False)
-                        Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + '.csv',
-                                                       index=False)
-                        continue_flag = False
-                        pygame.event.clear()
-                        # quit the screen
+                        Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv', index=False)
+                        # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + '.csv', index=False)
+                        # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
-                        os.system("taskkill /f /im LabRecorder.exe")
-                        os.system("taskkill /f /im Keyboard.exe")
-                        quit()
+                        # close the stream
+                        if not Only_visual:
+                            # close the process
+                            Ni_collect_process.terminate()
+                            s.sendall(b"stop\n")
+                            os.system("taskkill /f /im LabRecorder.exe")
+                            if app.Keyboard_var != 0:
+                                os.system("taskkill /f /im Keyboard.exe")
+
                         exit()
-        return self.cur_key
+                        quit()
 
     def permanent_display(self, color=Permanent_color, size=Permanent_size):
         '''
@@ -540,15 +531,26 @@ class Motor_reproduction_task(object):
             event = pygame.event.get()
             if len(event) != 0:
                 if event[-1].type == pygame.KEYDOWN or event[-1].type == pygame.KEYUP:
-                    if event[-1].key == pygame.K_SPACE:
-                        cur_key = "SPACE"
-                        self.trigg_outlet.push_sample(['calibration_end'])
-                        continue_flag = False
                     if event[-1].key == pygame.K_ESCAPE:
                         continue_flag = False
+                        # create CSV
+                        name, number = str(name[0]), str(number[0])
+                        Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv', index=False)
+                        # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + '.csv', index=False)
+                        # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
+                        # close the stream
+                        if not Only_visual:
+                            # close the process
+                            Ni_collect_process.terminate()
+                            s.sendall(b"stop\n")
+                            os.system("taskkill /f /im LabRecorder.exe")
+                            if app.Keyboard_var != 0:
+                                os.system("taskkill /f /im Keyboard.exe")
+
                         exit()
+                        quit()
 
         # self.screen.fill(Screen_Col)
         # pygame.display.flip()
