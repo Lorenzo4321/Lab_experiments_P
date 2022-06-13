@@ -114,8 +114,8 @@ Exp_start_time = pylsl.local_clock()
 # Choose the composition of your experiment
 # foreperiods = 2.5
 foreperiods = [2.5, 3.5, 4.5]
-nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
+nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
+nr_blocks = 10  # nr blocks. Each force level is separated per condition (separated by breaks)
 # force
 force_level = [0.7, 1.5]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -123,15 +123,15 @@ force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
 
 # Choose the jitter between the fization and the stimulus start
-jit_low = 1.3
-jit_high = 1.4
+jit_low = 0.7
+jit_high = 1.3
 
-force_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
-foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
-Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * len(np.repeat(foreperiods, nr_foreperiods_block)))
-Pre_stim_ITI = np.resize(Pre_stim_ITI, (nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
 if Fix_cond_block is True:  # in this case the blocks must be an even number
+    force_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+    foreperiods_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+    Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
+    Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
     force_rep = np.repeat(force_level, nr_blocks)
     random.shuffle(force_rep)
     for i in range(len(force_rep)):
@@ -142,6 +142,10 @@ if Fix_cond_block is True:  # in this case the blocks must be an even number
         foreperiods_pool[i, :] = Cond_block[0, :]
         force_pool[i, :] = Cond_block[1, :]
 else:
+    force_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
+    foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
+    Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * len(np.repeat(foreperiods, nr_foreperiods_block)))
+    Pre_stim_ITI = np.resize(Pre_stim_ITI, (nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
     for i in  range(nr_blocks):
        For_block = np.repeat(foreperiods, nr_foreperiods_block)
        force_rep = np.repeat(force_level, nr_foreperiods_block/2)
