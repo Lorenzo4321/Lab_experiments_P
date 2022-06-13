@@ -115,7 +115,7 @@ Exp_start_time = pylsl.local_clock()
 # foreperiods = 2.5
 foreperiods = [2.5, 4]
 nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
-nr_blocks = 6  # nr blocks. Each force level is separated per condition (separated by breaks)
+nr_blocks = 3  # nr blocks. Each force level is separated per condition (separated by breaks)
 # force
 force_level = [0.7, 1.5]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
