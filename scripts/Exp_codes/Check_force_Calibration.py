@@ -126,7 +126,6 @@ time_in_range = 0.1
 jit_low = 0.7
 jit_high = 1.3
 
-
 if Fix_cond_block is True:  # in this case the blocks must be an even number
     force_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
     foreperiods_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
