@@ -154,7 +154,6 @@ if Fix_cond_block is True:  # in this case the blocks must be an even number
         foreperiods_pool[i, :] = Cond_block[0, :]
         force_pool[i, :] = Cond_block[1, :]
 else:
-
     force_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
     foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
     Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * len(np.repeat(foreperiods, nr_foreperiods_block)))
@@ -167,6 +166,8 @@ else:
        np.random.shuffle(np.transpose(Cond_block))
        foreperiods_pool[i, :] = Cond_block[0, :]
        force_pool[i, :] = Cond_block[1, :]
+
+
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):
