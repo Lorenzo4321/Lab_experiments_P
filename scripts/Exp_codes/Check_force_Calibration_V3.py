@@ -31,11 +31,12 @@ Only_visual = False
 # Choose if using force or not
 Ni_card = True
 
-if Only_visual:
+if not Only_visual:
     from GUI2 import App, name, number
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
+Random_foreperiods = True
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
@@ -141,9 +142,6 @@ if Fix_cond_block is True:  # in this case the blocks must be an even number
     Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
     Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
 
-    plt.hist(Reproduction_ITI, bins=10)
-    plt.show()
-
     force_rep = np.repeat(force_level, nr_blocks)
     random.shuffle(force_rep)
     for i in range(len(force_rep)):
@@ -166,7 +164,6 @@ else:
        np.random.shuffle(np.transpose(Cond_block))
        foreperiods_pool[i, :] = Cond_block[0, :]
        force_pool[i, :] = Cond_block[1, :]
-
 
 
 if not Only_visual:
@@ -773,7 +770,11 @@ if __name__ == '__main__':
 
     for Active_Block in range(len(foreperiods_pool)):
         for Active_trial in range(len(foreperiods_pool[0])):
-            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+            if Random_foreperiods is True:
+                trial_SOA = Reproduction_ITI[Active_Block, Active_trial]
+            else:
+                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
             Trial_force = force_pool[Active_Block, Active_trial]
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice, Exp_nr)

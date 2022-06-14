@@ -6,11 +6,12 @@ import matplotlib.pyplot as plt
 
 # Choose the modality
 Fix_cond_block = True
+Random_foreperiods = True
 # Choose the composition of your experiment
 # foreperiods = 2.5
 foreperiods = [2.5, 4]
 nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
-nr_blocks = 6  # nr blocks. Each force level is separated per condition (separated by breaks)
+nr_blocks = 3  # nr blocks. Each force level is separated per condition (separated by breaks)
 # force
 force_level = [0.7, 1.5]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -35,11 +36,13 @@ if Fix_cond_block is True:  # in this case the blocks must be an even number
     foreperiods_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
     Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
     Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-    Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-    Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+    if Random_foreperiods is True:
+        Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
+        Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
 
     force_rep = np.repeat(force_level, nr_blocks)
     random.shuffle(force_rep)
+
     for i in range(len(force_rep)):
         For_block = np.repeat(foreperiods, nr_foreperiods_block)
         random.shuffle(For_block)
@@ -63,11 +66,7 @@ else:
        force_pool[i, :] = Cond_block[1, :]
 
 
-## Create random sample before the intervals
-
-# s = np.random.uniform(0.7, 1.3, 400)
-# count, bins, ignored = plt.hist(s, 15, density=True)
-# plt.plot(bins, np.ones_like(bins), linewidth=2, color='r')
+# Plot the results
 plt.hist(Reproduction_ITI, bins=10)
 plt.show()
 
