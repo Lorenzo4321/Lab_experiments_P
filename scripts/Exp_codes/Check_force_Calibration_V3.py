@@ -136,8 +136,8 @@ for n in range(2):
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [2.5, 4]
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 5  # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if Fix_cond_block is True:  # in this case the blocks must be an even number
         if n == 0:
@@ -198,21 +198,17 @@ if not Only_visual:
 
         sample_rate = 500
         # Defining stream info:
-
         info_force = pylsl.stream_info('Force','EEG',1,sample_rate,'double64','01A04310')
         force_outlet = pylsl.stream_outlet(info_force)
 
         with nidaqmx.Task() as task:
             task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
             task.timing.cfg_samp_clk_timing(rate=sample_rate, sample_mode=constants.AcquisitionType.CONTINUOUS)
-            # , terminal_config = TerminalConfiguration.RSE
             while True:
                 between_process_force_list.append(task.read())
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
-                # force_outlet.push_chunk(sample, timestamps)
                 force_outlet.push_sample(sample, timestamps)
-
 
     # def create_calibration_pool():
     #     calibrations_pool = calibrations * nr_of_calibration_per_trial_num
@@ -340,8 +336,6 @@ class Motor_reproduction_task(object):
 
         if Pr == 1:
             self.display_text_on_screen(text_str='We will start with a small practice',
-                                        # text_str_2='In this part you will receive feedback on your performance',
-                                        # text_str_3='This is important for you to understand the levels of force exertion',
                                            text_str_5='To continue, press SPACE')
             self.wait_for_press()
 
@@ -602,7 +596,7 @@ class Motor_reproduction_task(object):
             else:
                 self.display_text_on_screen(text_str='HIGH')
 
-        # which level of force to use
+        # which level of force to use (SHOWS IN EVERY TRIAL!!!)
         if Pr == 1:
             if force_lvl == force_level[0]:
                 self.display_text_on_screen(text_str='LOW')
