@@ -285,43 +285,6 @@ class Motor_reproduction_task(object):
                                     text_str_3='To continue, press SPACE')
         self.wait_for_press()
 
-    '''
-    def Exp2_intro(self):
-
-        self.display_text_on_screen(text_str='And now we will start with experiment 2!',
-                                    text_str_3='To continue, press SPACE')
-        self.wait_for_press()
-'''
-
-    def ExpFull_instruction(self, Pr):
-
-        self.display_text_on_screen(
-            text_str='In this part you will see two dot appearing on the screen, separated by a certain amount of time',
-            text_str_2='The two dots will always appear in the center of the screen',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='After the second dot has disappeared, you will have a certain amount of time to make your response',
-            text_str_2='What you must do is to REPRODUCE THE TIME PERIOD BETWEEN THE TWO BLACK DOTS',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='HOW TO DO THAT: press the sensor for the same amount of time you think the interval between the two dots was',
-            text_str_2='You must start to press ONLY AFTER the second dot has disappeared',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='The beginning of each trial will be represented by a red dot sign appearing on the screen',
-            text_str_2='Remember that you must REPRODUCE ONLY THE LENGTH BETWEEN THE TWO BLACK DOTS',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-
-        if Pr == 1:
-            self.display_text_on_screen(text_str='We will start with a small practice',
-                                        text_st_2='In this part you will receive feedback on your performance',
-                                        text_str_5='To continue, press SPACE')
-            self.wait_for_press()
-
     def ExpEmpty_instruction(self, Pr):
 
         self.display_text_on_screen(
@@ -350,6 +313,10 @@ class Motor_reproduction_task(object):
         if Pr == 1:
             self.display_text_on_screen(text_str='We will start with a small practice',
                                         text_st_2='In this part you will receive feedback on your performance',
+                                        text_st_3='This is important for you to understand the levels of force exertion',
+                                           text_str_5='To continue, press SPACE')
+            self.wait_for_press()
+            self.display_text_on_screen(text_str='Ready?',
                                         text_str_5='To continue, press SPACE')
             self.wait_for_press()
 
