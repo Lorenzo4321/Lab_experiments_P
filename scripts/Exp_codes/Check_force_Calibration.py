@@ -14,7 +14,6 @@ from sys import exit
 import socket
 import pylsl
 import numpy as np
-from GUI2 import App, name, number
 import itertools
 import subprocess
 
@@ -30,6 +29,9 @@ EEG_laptop = False
 Only_visual = False
 # Choose if using force or not
 Ni_card = True
+
+if Only_visual:
+    from GUI2 import App, name, number
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
