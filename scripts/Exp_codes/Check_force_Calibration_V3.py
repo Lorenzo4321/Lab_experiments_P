@@ -14,7 +14,6 @@ from sys import exit
 import socket
 import pylsl
 import numpy as np
-from GUI2 import App, name, number
 import itertools
 import subprocess
 import matplotlib.pyplot as plt
@@ -31,6 +30,9 @@ EEG_laptop = False
 Only_visual = False
 # Choose if using force or not
 Ni_card = True
+
+if Only_visual:
+    from GUI2 import App, name, number
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
@@ -49,9 +51,9 @@ if EEG_laptop and Only_visual == False:
     from Parallel_port import sendTrigger
     # Define the static triggers
     EXPERIMENT_START = 254
-    EXPERIMENT_END = 255
     TRIAL_ONSET = 20
     TRAINING_OFFSET = 21
+    EXPERIMENT_END = 255
     BREAK_ONSET = 30
     BREAK_OFFSET = 31
     SHORT_RESPONSE = 40
