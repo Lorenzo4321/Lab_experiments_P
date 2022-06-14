@@ -116,7 +116,7 @@ after_response_time = 2
 Exp_start_time = pylsl.local_clock()
 
 # Choose the composition of your experiment
-force_level = [0.7, 1.5]
+force_level = [0.8, 2]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
@@ -131,7 +131,7 @@ for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = 2.5
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
@@ -310,41 +310,44 @@ class Motor_reproduction_task(object):
     def ExpEmpty_instruction(self, Pr):
 
         self.display_text_on_screen(
-            text_str='In this part you will see two dot appearing on the screen, separated by a certain amount of time',
-            text_str_2='The two dots will always appear in the center of the screen',
+            text_str='In this part you will see two dot appearing on the screen, inside an empty circle',
+            text_str_2='The two dots will always appear in the center of the screen and are separated by a certain amount of time',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='After the second dot has disappeared, you will have a certain amount of time to make your response',
-            text_str_2='What you must do is to REPRODUCE THE TIME PERIOD BETWEEN THE TWO BLACK DOTS',
+            text_str_2='WHAT YOU HAVE TO DO: Reproduce the time between the two dots, using the force sensor',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='HOW TO DO THAT: after the second dot has disappeared, wait for the same amount of time ',
-            text_str_2='you think the interval between the two dots was',
-            text_str_3='IMPORTANT: in this case the pressure on the sensor must not a continuos pressing, as before',
-            text_str_4='You only need to press the sensor as you were pressing a key',
+            text_str='HOW TO DO THAT: after the second dot has disappeared, start pressing on the force sensor',
+            text_str_2='Press the sensor until a new black dot will appear . This signify that you have reached the required level of force',
+            text_str_3='After you see this black dot, you should try to maintain the force more stable as possible',
+            text_str_4='IMPORTANT: your task is to reproduce the same period of time, described by the first two dots',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='The trial is divided in blocks',
+            text_str_2='At the start of each block you will see which level of force to use in that specific block (low/high)',
+            text_str_3='This will help you to reach the correct level of force',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='The beginning of each trial will be represented by a red dot sign appearing on the screen',
-            text_str_2='Remember that you must REPRODUCE ONLY THE LENGTH OF THE BLACK DOT',
+            text_str_2='The empty circle will remain on the screen for all the experiment period',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
         if Pr == 1:
             self.display_text_on_screen(text_str='We will start with a small practice',
-                                        text_st_2='In this part you will receive feedback on your performance',
-                                        text_st_3='This is important for you to understand the levels of force exertion',
+                                        # text_str_2='In this part you will receive feedback on your performance',
+                                        # text_str_3='This is important for you to understand the levels of force exertion',
                                            text_str_5='To continue, press SPACE')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='Ready?',
-                                        text_str_5='To continue, press SPACE')
-            self.wait_for_press()
 
-    def Exp_start(self):
+    def Exp_start_screen(self):
 
-        self.display_text_on_screen(text_str='Are you ready?',
+        self.display_text_on_screen(text_str='Ready?',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
@@ -575,7 +578,7 @@ class Motor_reproduction_task(object):
             if pylsl.local_clock() > timeout_end:
                 break
 
-    def run_trial(self, Foreperiod, PreStim, force_lvl, Trial_nr, Pr, Exp):
+    def run_trial(self, Foreperiod, PreStim, force_lvl, Trial_nr, Pr):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
@@ -587,17 +590,7 @@ class Motor_reproduction_task(object):
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
 
-        if Order_exp == 1:
-            if Exp == 0:
-                self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Full rep'
-            else:
-                self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Empty rep'
-        else:
-            if Exp == 0:
-                self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Empty rep'
-            else:
-                self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Full rep'
-
+        self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Empty rep'
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
@@ -608,6 +601,14 @@ class Motor_reproduction_task(object):
                 self.display_text_on_screen(text_str='LOW')
             else:
                 self.display_text_on_screen(text_str='HIGH')
+
+        # which level of force to use
+        if Pr == 1:
+            if force_lvl == force_level[0]:
+                self.display_text_on_screen(text_str='LOW')
+            else:
+                self.display_text_on_screen(text_str='HIGH')
+
         self.wait_code(0.8)
         # permanent display
         self.permanent_display()
@@ -726,26 +727,27 @@ if __name__ == '__main__':
 
     if Instructions is True:
         Experiment.Exp1_intro()
-        trigg_outlet.push_sample(['Exp1_instr'])
-        Experiment.ExpEmpty_instruction(Practice)
-
-    Experiment.Exp_start()
-    trigg_outlet.push_sample(['Exp1_start'])
-
     if Practice_mood is True:
-        for Active_Block in range(len(foreperiods_pool)):
-            for Active_trial in range(len(foreperiods_pool[0])):
+        Experiment.ExpEmpty_instruction(Practice)
+        trigg_outlet.push_sample(['Exp_instr_practice'])
+        Experiment.Exp_start_screen()
+        trigg_outlet.push_sample(['Practice_start'])
+        for Active_Block in range(len(Reproduction_ITI_PR)):
+            for Active_trial in range(len(Reproduction_ITI_PR[0])):
                     trial_SOA = Reproduction_ITI_PR[Active_Block, Active_trial]
                     Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
                     Trial_force = force_pool_PR[Active_Block, Active_trial]
-                    Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice, Exp_nr)
+                    Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice)
 
+    Practice = 0
+    Experiment.ExpEmpty_instruction(Practice)
+    Experiment.Exp_start_screen()
     for Active_Block in range(len(foreperiods_pool)):
         for Active_trial in range(len(foreperiods_pool[0])):
                 trial_SOA = Reproduction_ITI[Active_Block, Active_trial]
                 Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
                 Trial_force = force_pool[Active_Block, Active_trial]
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice, Exp_nr)
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice)
 
         if Active_Block == len(foreperiods_pool) - 1:
             # if Exp_nr == 0:
