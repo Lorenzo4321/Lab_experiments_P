@@ -624,7 +624,6 @@ class Motor_reproduction_task(object):
         # if Pr == 1:
         #     if between_process_force_list[-1] < 0.1
 
-
     def wait_code(self, wait_period):
 
         timeout_end = pylsl.local_clock() + wait_period
