@@ -37,7 +37,7 @@ if not Only_visual:
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
-Random_foreperiods = False
+Random_foreperiods = True
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
@@ -112,15 +112,15 @@ RED = (255, 0, 0)
 YELLOW = (255, 255, 0)
 GREEN = (69, 229, 33)
 GREY = (167, 167, 167)
-DARK_GREY = (110, 110, 110)
-DARK_DARK_GREY = (101, 101, 101)
-DARK_DARK_DARK_GREY = (130, 130, 130)
+LIGHT_GREY = (120, 120, 120)
+DARK_GREY = (28, 28, 28)
 LIGHT_BLUE = (0, 255, 255)
 
 # Position
 stim_color = BLACK
-Screen_Col = DARK_DARK_GREY
-Screen_Col_response_window = DARK_DARK_DARK_GREY
+Screen_Col = LIGHT_GREY
+Cal_color = DARK_GREY
+# Screen_Col_response_window = DARK_DARK_DARK_GREY
 stim_circle_size = 30
 fixation_size = 3
 fixation_color = RED  # color of fixation point.
@@ -138,7 +138,7 @@ after_response_time = 2
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the composition of your experiment
-force_level = [1]  #, 2, 3
+force_level = [1, 2, 3]  #
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
@@ -158,8 +158,8 @@ for n in range(2):
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [2.5, 4]
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 3  # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if Fix_cond_block is True:  # in this case the blocks must be an even number
         if n == 0:
@@ -528,25 +528,25 @@ class Motor_reproduction_task(object):
                 continue_flag = False
                 # if Pr == 1:
                 #     if between_process_force_list[-1] < 0.1
-        else:
-               if  force_lvl == force_level[0]:
-                   self.permanent_display()
-                   pygame.draw.circle(self.screen, DARK_DARK_DARK_GREY,
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       force*40, width=1)
-                   pygame.display.flip()
-               elif force_lvl == force_level[1]:
-                   self.permanent_display()
-                   pygame.draw.circle(self.screen, DARK_DARK_DARK_GREY,
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       force*20, width=1)
-                   pygame.display.flip()
-               else:
-                   self.permanent_display()
-                   pygame.draw.circle(self.screen, DARK_DARK_DARK_GREY,
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       force*10, width=1)
-                   pygame.display.flip()
+            # else:
+            #        if  force_lvl == force_level[0]:
+            #            # self.permanent_display()
+            #            pygame.draw.circle(self.screen, Cal_color,
+            #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            #                                force*30, width=1)
+            #            pygame.display.flip()
+            #        elif force_lvl == force_level[1]:
+            #            # self.permanent_display()
+            #            pygame.draw.circle(self.screen, Cal_color,
+            #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            #                                force*20, width=1)
+            #            pygame.display.flip()
+            #        else:
+            #            # self.permanent_display()
+            #            pygame.draw.circle(self.screen, Cal_color,
+            #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            #                                force*10, width=1)
+            #            pygame.display.flip()
                    # pygame.draw.circle(self.screen, (101 - (force * 30), 101 - (force * 30), 101 - (force * 30)),
                    #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                    #                    stim_circle_size)
@@ -767,7 +767,8 @@ if __name__ == '__main__':
                     Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice)
 
     Practice = 0
-    Experiment.ExpEmpty_instruction(Practice)
+    if Instructions is True:
+        Experiment.ExpEmpty_instruction(Practice)
     Experiment.Exp_start_screen()
     trigg_outlet.push_sample(['Exp_start'])
     send_trigger(EXPERIMENT_START)
