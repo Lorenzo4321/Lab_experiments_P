@@ -37,7 +37,7 @@ if not Only_visual:
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
-Random_foreperiods = True
+Random_foreperiods = False
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
@@ -138,7 +138,7 @@ after_response_time = 2
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the composition of your experiment
-force_level = [1, 2, 3]  #
+force_level = [1, 3]  #
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
@@ -159,7 +159,7 @@ for n in range(2):
         ###### REAL EXPERIMENT #######
         foreperiods = [2.5, 4]
         nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 3  # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_blocks = 4  # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if Fix_cond_block is True:  # in this case the blocks must be an even number
         if n == 0:
@@ -618,8 +618,8 @@ class Motor_reproduction_task(object):
         if Trial_nr == 0:
             if force_lvl == force_level[0]:
                 self.display_text_on_screen(text_str='LOW')
-            elif force_lvl == force_level[1]:
-                self.display_text_on_screen(text_str='MEDIUM')
+            # elif force_lvl == force_level[1]:
+            #     self.display_text_on_screen(text_str='MEDIUM')
             else:
                 self.display_text_on_screen(text_str='HIGH')
 
@@ -627,8 +627,8 @@ class Motor_reproduction_task(object):
         if Pr == 1:
             if force_lvl == force_level[0]:
                 self.display_text_on_screen(text_str='LOW')
-            elif force_lvl == force_level[1]:
-                self.display_text_on_screen(text_str='MEDIUM')
+            # elif force_lvl == force_level[1]:
+            #     self.display_text_on_screen(text_str='MEDIUM')
             else:
                 self.display_text_on_screen(text_str='HIGH')
 
