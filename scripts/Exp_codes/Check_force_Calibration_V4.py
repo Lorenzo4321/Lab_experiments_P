@@ -37,7 +37,7 @@ if not Only_visual:
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
-Random_foreperiods = True
+Random_foreperiods = False
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
@@ -86,34 +86,6 @@ if EEG_laptop and Only_visual == False:
     BREAK_ONSET = 30
     BREAK_OFFSET = 31
     EXPERIMENT_END = 2
-
-    #
-    # CODE_POS = "0"
-    # CODE_NEG = "1"
-    # CODE_NEU = "2"
-    #
-    # dur_arr = [295, 355.28, 427.67, 514.62, 619.03, 744.41, 895]
-    #
-    # stim_type_dict = {
-    #     "POSITIVE_STIM": 4,
-    #     "NEUTRAL_STIM": 0,
-    #     "NEGATIVE_STIM": -2
-    # }
-    #
-    # stim_dur_dict = {
-    #     dur_arr[0]: "1",
-    #     dur_arr[1]: "2",
-    #     dur_arr[2]: "3",
-    #     dur_arr[3]: "4",
-    #     dur_arr[4]: "5",
-    #     dur_arr[5]: "6",
-    #     dur_arr[6]: "7"
-    # }
-    #
-    # CODE_POS = "3"
-    # CODE_NEU = "2"
-    # CODE_NEG = "1"
-    # sendTrigger(EXPERIMENT_START)
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
@@ -166,7 +138,7 @@ after_response_time = 2
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the composition of your experiment
-force_level = [1, 2, 3]
+force_level = [1]  #, 2, 3
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
