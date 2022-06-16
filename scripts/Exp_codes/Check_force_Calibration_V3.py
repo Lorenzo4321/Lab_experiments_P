@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 
 # Choose the computer
 at_lab = True
-Display2_pc = True
+Display2_pc = False
 EEG_laptop = False
 
 # Choose if using force or not
@@ -61,8 +61,6 @@ if EEG_laptop and Only_visual == False:
     LONG_RESPONSE = 41
     INCORRECT_FEEDBACK = 50
     CORRECT_FEEDBACK = 51
-
-
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
