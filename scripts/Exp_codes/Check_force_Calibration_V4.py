@@ -157,9 +157,9 @@ for n in range(2):
         nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
-        foreperiods = [2.5, 4]
+        foreperiods = [2.5, 4.5]
         nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 4  # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if Fix_cond_block is True:  # in this case the blocks must be an even number
         if n == 0:
@@ -774,10 +774,13 @@ if __name__ == '__main__':
     send_trigger(EXPERIMENT_START)
     for Active_Block in range(len(foreperiods_pool)):
         for Active_trial in range(len(foreperiods_pool[0])):
+            if Random_foreperiods:
                 trial_SOA = Reproduction_ITI[Active_Block, Active_trial]
-                Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
-                Trial_force = force_pool[Active_Block, Active_trial]
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice)
+            else:
+                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+            Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
+            Trial_force = force_pool[Active_Block, Active_trial]
+            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice)
 
         if Active_Block == len(foreperiods_pool) - 1:
             # if Exp_nr == 0:
