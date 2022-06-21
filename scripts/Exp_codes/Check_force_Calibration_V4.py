@@ -38,8 +38,8 @@ if not Only_visual:
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
 Random_foreperiods = False
-Practice_mood = False  # False = Skip the practice
-Instructions = False  # False = skip the instructions
+Practice_mood = True  # False = Skip the practice
+Instructions = True  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
 # Screen
