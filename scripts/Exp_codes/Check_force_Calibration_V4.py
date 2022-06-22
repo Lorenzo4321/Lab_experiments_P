@@ -153,7 +153,7 @@ for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = 3
-        nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
