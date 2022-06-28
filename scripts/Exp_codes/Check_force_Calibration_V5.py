@@ -553,7 +553,7 @@ class Motor_reproduction_task(object):
                 self.permanent_display()
                 pygame.display.flip()
                 contraction = False
-            else:
+            elif force < 0.1 and FeedB == 0:
                 self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                 self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                 send_trigger(STIM_CAL_END_ONS)
