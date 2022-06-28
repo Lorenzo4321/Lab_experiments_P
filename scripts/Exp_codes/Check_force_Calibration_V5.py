@@ -140,7 +140,9 @@ after_response_time = 2
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the composition of your experiment
-force_level = [1, 3]  #
+force_level = [2] #
+# Choose the composition of your experiment
+force_level = [2]#
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
@@ -159,7 +161,7 @@ for n in range(2):
         nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
-        foreperiods = [3, 5]
+        foreperiods = [3]
         nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 3  # nr blocks. Each force level is separated per condition (separated by breaks)
 
