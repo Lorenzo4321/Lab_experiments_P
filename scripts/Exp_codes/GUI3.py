@@ -185,7 +185,7 @@ class App:
         self.proccess.start()
 
     def Ni_button2(self):
-        self.Ni_var = 1
+        self.Ni_var2 = 1
         self.proccess.start()
 
     def num(self):

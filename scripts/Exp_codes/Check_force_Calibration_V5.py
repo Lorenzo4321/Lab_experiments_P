@@ -140,7 +140,7 @@ Stimulus_length = 0.1
 fixation_time = 1  # amount of time the fixation point is displayed
 After_fixation_time = 1  # period of time between the fixation point and the first circle
 inter_trial_delay = 1  # delay between end of trial and fixation of the next trial.
-after_response_time = 2
+after_response_time = 1
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the force levels
@@ -520,7 +520,7 @@ class Motor_reproduction_task(object):
             # force recording
             force = between_process_force_list[-1]
             if force > force_lvl: #+ force_range[0]
-               if entry == 0:
+               # if entry == 0:
                     self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
                     send_trigger(STIM_CAL_START_ONS)
@@ -533,36 +533,37 @@ class Motor_reproduction_task(object):
                     send_trigger(STIM_CAL_START_OFFS)
                     self.permanent_display()
                     pygame.display.flip()
-                    entry += 1
-                    while contraction:
-                        if force < 0.5 and FeedB == 1:
-                            self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                            send_trigger(STIM_CAL_END_ONS)
-                            pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                               stim_circle_size)
-                            pygame.display.flip()
-                            self.wait_code(Stimulus_length)
-                            self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                            send_trigger(STIM_CAL_END_OFFS)
-                            self.permanent_display()
-                            pygame.display.flip()
-                            contraction = False
-                        else:
-                            self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                            send_trigger(STIM_CAL_END_ONS)
-                            self.wait_code(Stimulus_length)
-                            self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                            send_trigger(STIM_CAL_END_OFFS)
-                            self.permanent_display()
-                            pygame.display.flip()
-                            contraction = False
+                    # entry += 1
+                    Start_isometric_time = pylsl.local_clock()
+                    calibration = False
 
-            if entry == 1:
-               calibration = False
+        while contraction:
+            force = between_process_force_list[-1]
+            if force < 0.1 and FeedB == 1:
+                self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                send_trigger(STIM_CAL_END_ONS)
+                pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size)
+                pygame.display.flip()
+                self.wait_code(Stimulus_length)
+                self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                send_trigger(STIM_CAL_END_OFFS)
+                self.permanent_display()
+                pygame.display.flip()
+                contraction = False
+            else:
+                self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                send_trigger(STIM_CAL_END_ONS)
+                self.wait_code(Stimulus_length)
+                self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                send_trigger(STIM_CAL_END_OFFS)
+                self.permanent_display()
+                pygame.display.flip()
+                contraction = False
 
         # response window
         self.wait_code(after_response_time)
@@ -622,7 +623,7 @@ class Motor_reproduction_task(object):
         self.stimuli_display(2)
         if not Only_visual:
             # Force calibration
-            self.force_calibration(force_lvl,  Pr)
+            self.force_calibration(force_lvl,Feed_back)
         # end of the trial
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_end'])
