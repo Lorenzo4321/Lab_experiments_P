@@ -137,9 +137,8 @@ Permanent_size = 30
 # experiment variables:
 # Stimuli parameters
 Stimulus_length = 0.1
-fixation_time = 1  # amount of time the fixation point is displayed
-After_fixation_time = 1  # period of time between the fixation point and the first circle
-inter_trial_delay = 1  # delay between end of trial and fixation of the next trial.
+fixation_time = 0.5  # amount of time the fixation point is displayed
+inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 1
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
@@ -590,6 +589,7 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Empty rep'
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
+        self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
 
         # which level of force to use
         if Trial_nr == 0:
