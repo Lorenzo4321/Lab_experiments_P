@@ -19,9 +19,7 @@ import subprocess
 import matplotlib.pyplot as plt
 import ctypes
 from ctypes import windll # for the parallel drivers
-
 # import psychopy
-
 
 # Choose the computer
 at_lab = True
@@ -29,7 +27,7 @@ Display2_pc = True
 EEG_laptop = True
 
 # Choose if using force or not
-Only_visual = True
+Only_visual = False
 
 if not Only_visual:
     Ni_card = True
@@ -39,7 +37,7 @@ if not Only_visual:
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
 Random_foreperiods = False
 Practice_mood = False  # False = Skip the practice
-Instructions = True  # False = skip the instructions
+Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
 # Screen
@@ -497,7 +495,7 @@ class Motor_reproduction_task(object):
             self.trigg_outlet.push_sample(['stim2_offs'])
             send_trigger(STIM2_OFF)
 
-    def force_calibration(self, force_lvl, color=stim_color, time_delay=time_in_range, color_out_range=GREY, color_in_range=GREEN):
+    def force_calibration(self, force_lvl, FeedB,  color=stim_color, time_delay=time_in_range, color_out_range=GREY, color_in_range=GREEN):
         '''
         Shows a force calibration bar.
         Recieves data from the NI_data_collection proccess.
@@ -514,19 +512,15 @@ class Motor_reproduction_task(object):
         # pygame.display.flip()
         self.permanent_display()
         # self.wait_code(0.05)
-        continue_flag = True
+        calibration = True
+        contraction = True
         Start_calibration_time = pylsl.local_clock() + time_delay
-        self.trigg_outlet.push_sample(['cal_start'])
-        self.CSV_df_local.loc[self.total_trial_num, 'cal_start'] = pylsl.local_clock()
-        # send_trigger(CAL_START)
-        while continue_flag:
-            # self.permanent_display()
+        entry = 0
+        while calibration:
+            # force recording
             force = between_process_force_list[-1]
-            Start_force_time = pylsl.local_clock()
-            # this system checks if the force was in the green zone for a period of time.
-            entry = 0
             if force > force_lvl: #+ force_range[0]
-                if entry == 0:
+               if entry == 0:
                     self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
                     send_trigger(STIM_CAL_START_ONS)
@@ -540,20 +534,35 @@ class Motor_reproduction_task(object):
                     self.permanent_display()
                     pygame.display.flip()
                     entry += 1
-            if force < 0.2:
-                self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                send_trigger(STIM_CAL_END_ONS)
-                pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
-                pygame.display.flip()
-                self.wait_code(Stimulus_length)
-                self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                send_trigger(STIM_CAL_END_OFFS)
-                self.permanent_display()
-                pygame.display.flip()
-                continue_flag = False
+                    while contraction:
+                        if force < 0.5 and FeedB == 1:
+                            self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                            send_trigger(STIM_CAL_END_ONS)
+                            pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                               stim_circle_size)
+                            pygame.display.flip()
+                            self.wait_code(Stimulus_length)
+                            self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                            send_trigger(STIM_CAL_END_OFFS)
+                            self.permanent_display()
+                            pygame.display.flip()
+                            contraction = False
+                        else:
+                            self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                            send_trigger(STIM_CAL_END_ONS)
+                            self.wait_code(Stimulus_length)
+                            self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                            send_trigger(STIM_CAL_END_OFFS)
+                            self.permanent_display()
+                            pygame.display.flip()
+                            contraction = False
+
+            if entry == 1:
+               calibration = False
 
         # response window
         self.wait_code(after_response_time)
@@ -779,8 +788,9 @@ if __name__ == '__main__':
     time.sleep(3)
 
     # create CSV
-    name, number = str(name[0]), str(number[0])
-    Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv', index=False)
+    if not Only_visual:
+        name, number = str(name[0]), str(number[0])
+        Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv', index=False)
     # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + '.csv', index=False)
     # End of the experiment
     pygame.display.quit()
