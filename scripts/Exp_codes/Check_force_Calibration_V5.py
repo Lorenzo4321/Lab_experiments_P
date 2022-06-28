@@ -29,7 +29,7 @@ Display2_pc = True
 EEG_laptop = True
 
 # Choose if using force or not
-Only_visual = False
+Only_visual = True
 
 if not Only_visual:
     Ni_card = True
@@ -139,10 +139,10 @@ inter_trial_delay = 1  # delay between end of trial and fixation of the next tri
 after_response_time = 2
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
-# Choose the composition of your experiment
+# Choose the force levels
 force_level = [2] #
-# Choose the composition of your experiment
-force_level = [2]#
+# Choose the force levels
+Feedback = [0, 1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
@@ -175,30 +175,36 @@ for n in range(2):
             Reproduction_ITI_PR = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
             Reproduction_ITI_PR = np.resize(Reproduction_ITI_PR, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
             force_rep = np.repeat(force_level, nr_blocks)
+            Vis_feed = np.repeat(Feedback, nr_blocks)
             random.shuffle(force_rep)
             for i in range(len(force_rep)):
                 For_block = np.repeat(foreperiods, nr_foreperiods_block)
                 random.shuffle(For_block)
                 Force_block = np.resize(force_rep[i], len(For_block))
-                Cond_block = np.vstack((For_block, Force_block))
+                Feed_block = np.resize(Vis_feed[i], len(For_block))
+                Cond_block = np.vstack((For_block, Force_block, Feed_block))
                 foreperiods_pool_PR[i, :] = Cond_block[0, :]
                 force_pool_PR[i, :] = Cond_block[1, :]
         else:
-            force_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+#            force_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
             foreperiods_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+            feedback_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
             Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
             Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
             Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
             Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
             force_rep = np.repeat(force_level, nr_blocks)
+            Vis_feed = np.repeat(Feedback, nr_blocks)
             random.shuffle(force_rep)
             for i in range(len(force_rep)):
                 For_block = np.repeat(foreperiods, nr_foreperiods_block)
                 random.shuffle(For_block)
                 Force_block = np.resize(force_rep[i], len(For_block))
-                Cond_block = np.vstack((For_block, Force_block))
+                Feed_block = np.resize(Vis_feed[i], len(For_block))
+                Cond_block = np.vstack((For_block, Force_block, Feed_block))
                 foreperiods_pool[i, :] = Cond_block[0, :]
-                force_pool[i, :] = Cond_block[1, :]
+#                force_pool[i, :] = Cond_block[1, :]
+                feedback_pool[i, :] = Cond_block[2, :]
     else:
         force_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
         foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
@@ -212,7 +218,8 @@ for n in range(2):
            np.random.shuffle(np.transpose(Cond_block))
            foreperiods_pool[i, :] = Cond_block[0, :]
            force_pool[i, :] = Cond_block[1, :]
-
+           force_pool[i, :] = Cond_block[1, :]
+           feedback_pool[i, :] = Cond_block[2, :]
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):
@@ -550,34 +557,9 @@ class Motor_reproduction_task(object):
                 self.permanent_display()
                 pygame.display.flip()
                 continue_flag = False
-                # if Pr == 1:
-                #     if between_process_force_list[-1] < 0.1
-            # else:
-            #        if  force_lvl == force_level[0]:
-            #            # self.permanent_display()
-            #            pygame.draw.circle(self.screen, Cal_color,
-            #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                                force*30, width=1)
-            #            pygame.display.flip()
-            #        elif force_lvl == force_level[1]:
-            #            # self.permanent_display()
-            #            pygame.draw.circle(self.screen, Cal_color,
-            #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                                force*20, width=1)
-            #            pygame.display.flip()
-            #        else:
-            #            # self.permanent_display()
-            #            pygame.draw.circle(self.screen, Cal_color,
-            #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                                force*10, width=1)
-            #            pygame.display.flip()
-                   # pygame.draw.circle(self.screen, (101 - (force * 30), 101 - (force * 30), 101 - (force * 30)),
-                   #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                   #                    stim_circle_size)
-                   # pygame.display.flip()
 
         # response window
-        self.wait_code(trial_SOA + after_response_time)
+        self.wait_code(after_response_time)
 
     def wait_code(self, wait_period):
 
@@ -586,7 +568,7 @@ class Motor_reproduction_task(object):
             if pylsl.local_clock() > timeout_end:
                 break
 
-    def run_trial(self, Foreperiod, PreStim, force_lvl, Trial_nr, Pr):
+    def run_trial(self, Foreperiod, PreStim, force_lvl, Feedback, Trial_nr, Pr):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
@@ -604,21 +586,17 @@ class Motor_reproduction_task(object):
 
         # which level of force to use
         if Trial_nr == 0:
-            if force_lvl == force_level[0]:
-                self.display_text_on_screen(text_str='LOW')
-            # elif force_lvl == force_level[1]:
-            #     self.display_text_on_screen(text_str='MEDIUM')
+            if Feedback == 0:
+                self.display_text_on_screen(text_str='NO FEEDBACK')
             else:
-                self.display_text_on_screen(text_str='HIGH')
+                self.display_text_on_screen(text_str='FEEDBACK')
 
         # which level of force to use (SHOWS IN EVERY TRIAL!!!)
         if Pr == 1:
-            if force_lvl == force_level[0]:
-                self.display_text_on_screen(text_str='LOW')
-            # elif force_lvl == force_level[1]:
-            #     self.display_text_on_screen(text_str='MEDIUM')
+            if Feedback == 0:
+                self.display_text_on_screen(text_str='NO FEEDBACK')
             else:
-                self.display_text_on_screen(text_str='HIGH')
+                self.display_text_on_screen(text_str='FEEDBACK')
 
         self.wait_code(0.8)
         # permanent display
@@ -768,7 +746,8 @@ if __name__ == '__main__':
                 trial_SOA = foreperiods_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
             Trial_force = force_pool[Active_Block, Active_trial]
-            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice)
+            Trial_feed = feedback_pool[Active_Block, Active_trial]
+            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
 
         if Active_Block == len(foreperiods_pool) - 1:
             # if Exp_nr == 0:
