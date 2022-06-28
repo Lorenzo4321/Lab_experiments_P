@@ -565,7 +565,7 @@ class Motor_reproduction_task(object):
             if pylsl.local_clock() > timeout_end:
                 break
 
-    def run_trial(self, Foreperiod, PreStim, force_lvl, Feedback, Trial_nr, Pr):
+    def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
@@ -583,14 +583,14 @@ class Motor_reproduction_task(object):
 
         # which level of force to use
         if Trial_nr == 0:
-            if Feedback == 0:
+            if Feed_back == 0:
                 self.display_text_on_screen(text_str='NO FEEDBACK')
             else:
                 self.display_text_on_screen(text_str='FEEDBACK')
 
         # which level of force to use (SHOWS IN EVERY TRIAL!!!)
         if Pr == 1:
-            if Feedback == 0:
+            if Feed_back == 0:
                 self.display_text_on_screen(text_str='NO FEEDBACK')
             else:
                 self.display_text_on_screen(text_str='FEEDBACK')
