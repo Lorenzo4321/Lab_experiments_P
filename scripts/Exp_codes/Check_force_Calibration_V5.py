@@ -34,7 +34,7 @@ if not Only_visual:
     from GUI2 import App, name, number
 
 # Choose the modality
-Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
+Fix_cond_block = False  # True = condition blocked in each block; False = condition randomized in each block
 Random_foreperiods = False
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
@@ -192,28 +192,28 @@ for n in range(2):
             foreperiods_pool_PR[i, :] = Cond_block[0, :]
 #            force_pool_PR[i, :] = Cond_block[1, :]
             feedback_pool_PR[i, :] = Cond_block[1, :]
-    else:
-        foreperiods_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        feedback_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
- #       force_pool = np.zeros((len(np.repeat(np.repeat(Feedback, force_level), nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-        Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-        Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-#        force_rep = np.repeat(force_level, nr_blocks)
-        Vis_feed = np.repeat(Feedback, nr_blocks)
-  #      random.shuffle(force_rep)
-        random.shuffle(Vis_feed)
-        for i in range(len(Vis_feed)):
-            For_block = np.repeat(foreperiods, nr_foreperiods_block)
-            random.shuffle(For_block)
-   #         Force_block = np.resize(force_rep[i], len(For_block))
-            Feed_block = np.resize(Vis_feed[i], len(For_block))
-#            Cond_block = np.vstack((For_block, Force_block, Feed_block))
-            Cond_block = np.vstack((For_block, Feed_block))
-            foreperiods_pool[i, :] = Cond_block[0, :]
-#            force_pool[i, :] = Cond_block[1, :]
-            feedback_pool[i, :] = Cond_block[1, :]
+#     else:
+#         foreperiods_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+#         feedback_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+#  #       force_pool = np.zeros((len(np.repeat(np.repeat(Feedback, force_level), nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+#         Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
+#         Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+#         Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
+#         Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+# #        force_rep = np.repeat(force_level, nr_blocks)
+#         Vis_feed = np.repeat(Feedback, nr_blocks)
+#   #      random.shuffle(force_rep)
+#         random.shuffle(Vis_feed)
+#         for i in range(len(Vis_feed)):
+#             For_block = np.repeat(foreperiods, nr_foreperiods_block)
+#             random.shuffle(For_block)
+#    #         Force_block = np.resize(force_rep[i], len(For_block))
+#             Feed_block = np.resize(Vis_feed[i], len(For_block))
+# #            Cond_block = np.vstack((For_block, Force_block, Feed_block))
+#             Cond_block = np.vstack((For_block, Feed_block))
+#             foreperiods_pool[i, :] = Cond_block[0, :]
+# #            force_pool[i, :] = Cond_block[1, :]
+#             feedback_pool[i, :] = Cond_block[1, :]
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):

@@ -19,21 +19,24 @@ import subprocess
 import matplotlib.pyplot as plt
 import ctypes
 from ctypes import windll # for the parallel drivers
+from GUI2 import App, name, number
+
 
 # import psychopy
 
 
 # Choose the computer
+Yoel_porsonal_computer = False
 at_lab = True
 Display2_pc = True
-EEG_laptop = True
+EEG_laptop = False
 
 # Choose if using force or not
-Only_visual = False
+use_fake_force = False
 
-if not Only_visual:
+if use_fake_force == False:
     Ni_card = True
-    from GUI2 import App, name, number
+
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
@@ -48,7 +51,7 @@ WIDTH = 1400
 HEIGHT = 700
 size = WIDTH, HEIGHT
 
-if EEG_laptop and Only_visual == False:
+if EEG_laptop == True and use_fake_force == False:
 
     try:
         import os  # for path manipulating functions
@@ -69,6 +72,9 @@ if EEG_laptop and Only_visual == False:
         except Exception as e:
             print(e)
             raise Exception('failed to write to parallel port', e)
+else:
+    def send_trigger(code):
+        return ''
 
     # # Define the static triggers
     # TRAINING_OFFSET = 21
@@ -88,7 +94,15 @@ if EEG_laptop and Only_visual == False:
     EXPERIMENT_END = 2
 
 # Paths programs needed
-if at_lab is True and Display2_pc is True:
+
+if Yoel_porsonal_computer is True:
+    LabRecorder_path = "C:\Program Files\JetBrains\PyCharm Community Edition 2020.1.1\LabStreamingLayer\LabRecorder\LabRecorder.exe"
+    EEG_module_path = "C:\Program Files\JetBrains\PyCharm Community Edition 2020.1.1\LabStreamingLayer\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
+    impedence_path = "C:\Program Files\JetBrains\PyCharm Community Edition 2020.1.1\LabStreamingLayer\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
+    csv_output_path = r"C:\Users\fire-\OneDrive - rus10\#LIFE\Landau Lab\Lorenzo Project\The Press Mode\CSV\\"
+    Keyboard_path = "C:\Program Files\JetBrains\PyCharm Community Edition 2020.1.1\LabStreamingLayer\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
+
+elif at_lab is True and Display2_pc is True:
     LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Disp2_Tests.lnk"
     Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
@@ -210,7 +224,7 @@ for n in range(2):
            force_pool[i, :] = Cond_block[1, :]
 
 
-if not Only_visual:
+if use_fake_force == False:
     def Ni_data_collection(between_process_force_list):
         '''
         Acquisition of the NI card signal
@@ -244,7 +258,7 @@ else:
         streams = pylsl.resolve_stream()
         info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
         outlet = pylsl.stream_outlet(info)
-        fake_force = 2  # itertools.count(start=0, step=1)
+        fake_force = 3.5  # itertools.count(start=0, step=1)
         while True:
             between_process_force_list.append(fake_force)
 
@@ -371,11 +385,12 @@ class Motor_reproduction_task(object):
                 pygame.display.quit()
                 pygame.quit()
                 # close the stream
-                if not Only_visual:
+                if use_fake_force == False:
                     # close the process
                     Ni_collect_process.terminate()
-                    s.sendall(b"stop\n")
-                    os.system("taskkill /f /im LabRecorder.exe")
+                    if Yoel_porsonal_computer == False:
+                        s.sendall(b"stop\n")
+                        os.system("taskkill /f /im LabRecorder.exe")
                     if app.Keyboard_var != 0:
                         os.system("taskkill /f /im Keyboard.exe")
                 exit()
@@ -405,11 +420,12 @@ class Motor_reproduction_task(object):
                         pygame.display.quit()
                         pygame.quit()
                         # close the stream
-                        if not Only_visual:
+                        if use_fake_force == False:
                             # close the process
                             Ni_collect_process.terminate()
-                            s.sendall(b"stop\n")
-                            os.system("taskkill /f /im LabRecorder.exe")
+                            if Yoel_porsonal_computer == False:
+                                s.sendall(b"stop\n")
+                                os.system("taskkill /f /im LabRecorder.exe")
                             if app.Keyboard_var != 0:
                                 os.system("taskkill /f /im Keyboard.exe")
 
@@ -454,6 +470,7 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Fix_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['fix_end'])
         send_trigger(FIX_OFF)
+
 
     def stimuli_display(self, stim_nr, color=stim_color):
         '''
@@ -502,62 +519,44 @@ class Motor_reproduction_task(object):
         :param time_delay: int, number of repetitions within green area. acts as a time delay.
     :return:
         '''
-        # self.screen.fill(Screen_Col)
-        # pygame.display.flip()
         self.permanent_display()
-        # self.wait_code(0.05)
         continue_flag = True
         Start_calibration_time = pylsl.local_clock() + time_delay
         self.trigg_outlet.push_sample(['cal_start'])
         self.CSV_df_local.loc[self.total_trial_num, 'cal_start'] = pylsl.local_clock()
         # send_trigger(CAL_START)
+
         while continue_flag:
-            # self.permanent_display()
+            self.Does_he_want_out()
             force = between_process_force_list[-1]
-            # this system checks if the force was in the green zone for a period of time.
-            if force > force_lvl: #+ force_range[0]
-                # pygame.draw.circle(self.screen, color_in_range,
-                #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                #                    stim_circle_size)
-                # pygame.display.flip()
-                # if pylsl.local_clock() > in_zone_counter_end:
-                # self.permanent_display()
-                # self.screen.fill(Screen_Col)
-                # pygame.display.flip()
-                # pygame.time.delay(200)
+            force_gradient_color = round(Screen_Col[0] - force * ((255-Screen_Col[0]) / force_lvl))
+            if force_gradient_color < 0:
+                force_gradient_color = 255
+                pygame.time.delay(100)
+                pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size, width=1)
+                pygame.draw.circle(self.screen, Screen_Col,
+                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size)
+                pygame.display.flip()
+                pygame.time.delay(200)
+                pygame.draw.circle(self.screen, stim_color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size)
+                pygame.display.flip()
+                pygame.time.delay(100)
+                self.permanent_display()
                 continue_flag = False
-                # if Pr == 1:
-                #     if between_process_force_list[-1] < 0.1
-            # else:
-            #        if  force_lvl == force_level[0]:
-            #            # self.permanent_display()
-            #            pygame.draw.circle(self.screen, Cal_color,
-            #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                                force*30, width=1)
-            #            pygame.display.flip()
-            #        elif force_lvl == force_level[1]:
-            #            # self.permanent_display()
-            #            pygame.draw.circle(self.screen, Cal_color,
-            #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                                force*20, width=1)
-            #            pygame.display.flip()
-            #        else:
-            #            # self.permanent_display()
-            #            pygame.draw.circle(self.screen, Cal_color,
-            #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                                force*10, width=1)
-            #            pygame.display.flip()
-                   # pygame.draw.circle(self.screen, (101 - (force * 30), 101 - (force * 30), 101 - (force * 30)),
-                   #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                   #                    stim_circle_size)
-                   # pygame.display.flip()
+                break
+            elif force_gradient_color > 255:
+                force_gradient_color = 255
+            pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                               stim_circle_size, width=1)
+            pygame.draw.circle(self.screen, [force_gradient_color, force_gradient_color ,
+                                             force_gradient_color], (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                               stim_circle_size-1)
+            pygame.display.flip()
+            self.Does_he_want_out()
 
-        ### Exiting if keys are pressed
-        self.Does_he_want_out()
-
-        # self.trigg_outlet.push_sample(['cal_end'])
-        # self.CSV_df_local.loc[self.total_trial_num, 'cal_end'] = pylsl.local_clock()
-        # send_trigger('cal_end')
         Start_isometric_time = pylsl.local_clock()
         self.trigg_outlet.push_sample(['stim_cal_ons'])
         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_ons'] = pylsl.local_clock()
@@ -573,23 +572,6 @@ class Motor_reproduction_task(object):
         # response window
         self.wait_code(trial_SOA + after_response_time)
 
-        # self.permanent_display()
-        # pygame.display.flip()
-        # self.wait_code(0.4)
-        # self.trigg_outlet.push_sample(['stim_cal_ons'])
-        # self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_ons'] = pylsl.local_clock()
-        # pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), stim_circle_size)
-        # pygame.display.flip()
-        # self.wait_code(Stimulus_length)
-        # self.permanent_display()
-        # # self.screen.fill(Screen_Col)
-        # # pygame.display.flip()
-        # self.trigg_outlet.push_sample(['stim_cal_offs'])
-        # self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_offs'] = pylsl.local_clock()
-        # # response window
-        # self.wait_code(trial_SOA + after_response_time)
-        # if Pr == 1:
-        #     if between_process_force_list[-1] < 0.1
 
     def wait_code(self, wait_period):
 
@@ -648,9 +630,8 @@ class Motor_reproduction_task(object):
         self.stimuli_display(1)
         self.wait_code(trial_SOA)
         self.stimuli_display(2)
-        if not Only_visual:
-            # Force calibration
-            self.force_calibration(force_lvl,  Pr)
+        self.force_calibration(force_lvl,  Pr)
+
         # end of the trial
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_end'])
@@ -678,60 +659,61 @@ if __name__ == '__main__':
     mgr = multiprocessing.Manager()
     between_process_force_list = mgr.list()
 
-    if Only_visual:
+    if use_fake_force == True:
         Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
-    if not Only_visual:
+    else:
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
 
-        if Display2_pc is True:
-            app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
-        else:
-            app = App(LabRecorder_path, Keyboard_path, "", "", "")
+    if Display2_pc is True:
+        app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
+    else:
+        app = App(LabRecorder_path, Keyboard_path, "", "", Ni_collect_process)
 
-        app.root.mainloop()
+    app.root.mainloop()
 
-        if app.Quit_var == 0:
+    if app.Quit_var == 0:
 
-            # message if EEG is not activated
-            if app.EEG_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='No EEG Signal. \nWould you like to proceed?', )
-                if result is False:
-                    quit()
+        # message if EEG is not activated
+        if app.EEG_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='No EEG Signal. \nWould you like to proceed?', )
+            if result is False:
+                quit()
 
-            if app.Ni_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='No Ni Card Signal. \nWould you like to proceed?', )
-                if result is False:
-                    quit()
+        if app.Ni_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='No Ni Card Signal. \nWould you like to proceed?', )
+            if result is False:
+                quit()
 
-            # message if LabRecorder not activated
-            if app.LabRecorder_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='LabRecorder not active. \n Do you wish to proceed?', )
-                if result is False:
-                    quit()
+        # message if LabRecorder not activated
+        if app.LabRecorder_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='LabRecorder not active. \n Do you wish to proceed?', )
+            if result is False:
+                quit()
 
-            # message if Keyboard is not activated
-            if app.Keyboard_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='Keyboard.exe is not active. \n Do you wish to proceed?', )
-                if result is False:
-                    quit()
+        # message if Keyboard is not activated
+        if app.Keyboard_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='Keyboard.exe is not active. \n Do you wish to proceed?', )
+            if result is False:
+                quit()
 
-        else:
-            quit()
+    else:
+        quit()
 
-        # use the socket function to interact with the lsl
-        s = socket.create_connection(("localhost", 22345))
+    # use the socket function to interact with the lsl
+    # if Yoel_porsonal_computer == False:
+    #     s = socket.create_connection(("localhost", 22345))
 
     # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
     # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
@@ -818,11 +800,12 @@ if __name__ == '__main__':
     pygame.display.quit()
     pygame.quit()
     # close the stream
-    if not Only_visual:
+    if use_fake_force == False:
         # close the process
         Ni_collect_process.terminate()
-        s.sendall(b"stop\n")
-        os.system("taskkill /f /im LabRecorder.exe")
+        if Yoel_porsonal_computer == False:
+            s.sendall(b"stop\n")
+            os.system("taskkill /f /im LabRecorder.exe")
         if app.Keyboard_var != 0:
             os.system("taskkill /f /im Keyboard.exe")
 
