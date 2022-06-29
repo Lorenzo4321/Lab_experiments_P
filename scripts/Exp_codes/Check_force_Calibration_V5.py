@@ -137,7 +137,7 @@ Permanent_size = 30
 # experiment variables:
 # Stimuli parameters
 Stimulus_length = 0.1
-fixation_time = 0.5  # amount of time the fixation point is displayed
+fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 1
 # IMPORTANT! Activate the local clock
@@ -151,8 +151,8 @@ Feedback = [0, 1]
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 0.7
-jit_high = 1.3
+jit_low = 0.5
+jit_high = 1
 # Choose the jitter of the intervals to reproduce
 rep_jit_low = 2
 rep_jit_high = 5
@@ -192,28 +192,28 @@ for n in range(2):
             foreperiods_pool_PR[i, :] = Cond_block[0, :]
 #            force_pool_PR[i, :] = Cond_block[1, :]
             feedback_pool_PR[i, :] = Cond_block[1, :]
-#     else:
-#         foreperiods_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-#         feedback_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-#  #       force_pool = np.zeros((len(np.repeat(np.repeat(Feedback, force_level), nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-#         Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-#         Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-#         Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-#         Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-# #        force_rep = np.repeat(force_level, nr_blocks)
-#         Vis_feed = np.repeat(Feedback, nr_blocks)
-#   #      random.shuffle(force_rep)
-#         random.shuffle(Vis_feed)
-#         for i in range(len(Vis_feed)):
-#             For_block = np.repeat(foreperiods, nr_foreperiods_block)
-#             random.shuffle(For_block)
-#    #         Force_block = np.resize(force_rep[i], len(For_block))
-#             Feed_block = np.resize(Vis_feed[i], len(For_block))
-# #            Cond_block = np.vstack((For_block, Force_block, Feed_block))
-#             Cond_block = np.vstack((For_block, Feed_block))
-#             foreperiods_pool[i, :] = Cond_block[0, :]
-# #            force_pool[i, :] = Cond_block[1, :]
-#             feedback_pool[i, :] = Cond_block[1, :]
+    else:
+        foreperiods_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        feedback_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+ #       force_pool = np.zeros((len(np.repeat(np.repeat(Feedback, force_level), nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
+        Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
+        Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+#        force_rep = np.repeat(force_level, nr_blocks)
+        Vis_feed = np.repeat(Feedback, nr_blocks)
+  #      random.shuffle(force_rep)
+        random.shuffle(Vis_feed)
+        for i in range(len(Vis_feed)):
+            For_block = np.repeat(foreperiods, nr_foreperiods_block)
+            random.shuffle(For_block)
+   #         Force_block = np.resize(force_rep[i], len(For_block))
+            Feed_block = np.resize(Vis_feed[i], len(For_block))
+#            Cond_block = np.vstack((For_block, Force_block, Feed_block))
+            Cond_block = np.vstack((For_block, Feed_block))
+            foreperiods_pool[i, :] = Cond_block[0, :]
+#            force_pool[i, :] = Cond_block[1, :]
+            feedback_pool[i, :] = Cond_block[1, :]
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):
