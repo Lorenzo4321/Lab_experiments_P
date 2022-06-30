@@ -142,7 +142,7 @@ after_response_time = 1
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the force levels
-force_level = [2, 5] #
+force_level = [1.5, 4] #
 # Choose the force levels
 Feedback = [1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -187,7 +187,7 @@ for n in range(2):
 
     else:
         foreperiods_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        force_pool = np.zeros((len(np.repeat(np.repeat(force_level, force_level), nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        force_pool  = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
         Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
@@ -201,7 +201,6 @@ for n in range(2):
             Cond_block = np.vstack((For_block, Force_block))
             foreperiods_pool[i, :] = Cond_block[0, :]
             force_pool[i, :] = Cond_block[1, :]
-
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):
@@ -482,7 +481,7 @@ class Motor_reproduction_task(object):
             self.trigg_outlet.push_sample(['stim2_offs'])
             send_trigger(STIM2_OFF)
 
-    def force_calibration(self, force_lvl, FeedB,  color=stim_color, time_delay=time_in_range, color_out_range=GREY, color_in_range=GREEN):
+    def force_calibration(self, force_lvl, FeedB,  color=stim_color, time_delay=time_in_range):
         '''
         Shows a force calibration bar.
         Recieves data from the NI_data_collection proccess.
@@ -495,20 +494,30 @@ class Motor_reproduction_task(object):
         :param time_delay: int, number of repetitions within green area. acts as a time delay.
     :return:
         '''
-        # self.screen.fill(Screen_Col)
-        # pygame.display.flip()
         self.permanent_display()
-        # self.wait_code(0.05)
         calibration = True
         contraction = True
         Start_calibration_time = pylsl.local_clock() + time_delay
-        entry = 0
         while calibration:
             self.Does_he_want_out()
             # force recording
             force = between_process_force_list[-1]
-            force_gradient_color = round(Screen_Col[0] - force * ((255 - Screen_Col[0]) / force_lvl))
-
+            force_gradient_color = round(Screen_Col[0] - force * ((140 - Screen_Col[0]) / force_lvl))
+            # if force_gradient_color < 0:
+            #     self.wait_code(0.3)
+            #     self.trigg_outlet.push_sample(['stim_cal_start_ons'])
+            #     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
+            #     send_trigger(STIM_CAL_START_ONS)
+            #     pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            #                        stim_circle_size)
+            #     pygame.display.flip()
+            #     self.wait_code(Stimulus_length)
+            #     self.trigg_outlet.push_sample(['stim_cal_start_offs'])
+            #     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
+            #     send_trigger(STIM_CAL_START_OFFS)
+            #     self.permanent_display()
+            #     pygame.display.flip()
+            #     break
             if force_gradient_color > 255:
                 force_gradient_color = 255
             pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -518,8 +527,8 @@ class Motor_reproduction_task(object):
                                stim_circle_size-1)
             pygame.display.flip()
             self.Does_he_want_out()
-
             if force > force_lvl: #+ force_range[0]
+                    self.wait_code(0.2)
                     self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
                     send_trigger(STIM_CAL_START_ONS)
@@ -536,11 +545,10 @@ class Motor_reproduction_task(object):
                     Start_isometric_time = pylsl.local_clock()
                     break
 
-
         while contraction:
             self.Does_he_want_out()
             force = between_process_force_list[-1]
-            if force < 0.1 and FeedB == 1:
+            if force < 0.1:  # and FeedB == 1
                 self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                 self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                 send_trigger(STIM_CAL_END_ONS)
@@ -554,17 +562,17 @@ class Motor_reproduction_task(object):
                 self.permanent_display()
                 pygame.display.flip()
                 break
-            elif force < 0.1 and FeedB == 0:
-                self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                send_trigger(STIM_CAL_END_ONS)
-                self.wait_code(Stimulus_length)
-                self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                send_trigger(STIM_CAL_END_OFFS)
-                self.permanent_display()
-                pygame.display.flip()
-                break
+            # elif force < 0.1 and FeedB == 0:
+            #     self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+            #     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+            #     send_trigger(STIM_CAL_END_ONS)
+            #     self.wait_code(Stimulus_length)
+            #     self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+            #     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+            #     send_trigger(STIM_CAL_END_OFFS)
+            #     self.permanent_display()
+            #     pygame.display.flip()
+            #     break
 
         # response window
         self.wait_code(after_response_time)
@@ -595,17 +603,21 @@ class Motor_reproduction_task(object):
 
         # which level of force to use
         if Trial_nr == 0:
-            if Feed_back == 0:
-                self.display_text_on_screen(text_str='NO FEEDBACK')
+            if force_lvl == force_level[0]:
+                self.display_text_on_screen(text_str='LOW')
+            # elif force_lvl == force_level[1]:
+            #     self.display_text_on_screen(text_str='MEDIUM')
             else:
-                self.display_text_on_screen(text_str='FEEDBACK')
+                self.display_text_on_screen(text_str='HIGH')
 
         # which level of force to use (SHOWS IN EVERY TRIAL!!!)
         if Pr == 1:
-            if Feed_back == 0:
-                self.display_text_on_screen(text_str='NO FEEDBACK')
+            if force_lvl == force_level[0]:
+                self.display_text_on_screen(text_str='LOW')
+            # elif force_lvl == force_level[1]:
+            #     self.display_text_on_screen(text_str='MEDIUM')
             else:
-                self.display_text_on_screen(text_str='FEEDBACK')
+                self.display_text_on_screen(text_str='HIGH')
 
         self.wait_code(0.8)
         # permanent display
@@ -740,7 +752,7 @@ if __name__ == '__main__':
                     trial_SOA = Reproduction_ITI_PR[Active_Block, Active_trial]
                     Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
                     Trial_force = force_pool_PR[Active_Block, Active_trial]
-                    Trial_feed = [0]
+                    Trial_feed = Feedback[0]
                     Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
 
     send_trigger(TRAINING_OFF)
@@ -758,7 +770,7 @@ if __name__ == '__main__':
                 trial_SOA = foreperiods_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
             Trial_force = force_pool[Active_Block, Active_trial]
-            Trial_feed = [0]
+            Trial_feed = Feedback
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
 
         if Active_Block == len(foreperiods_pool) - 1:
