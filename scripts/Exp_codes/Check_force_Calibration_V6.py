@@ -143,7 +143,6 @@ after_response_time = 1
 Exp_start_time = pylsl.local_clock()
 # Choose the force levels
 force_level = [2, 5] #
-fixed_force = True
 # Choose the force levels
 Feedback = [1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -160,7 +159,7 @@ for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = 3
-        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
@@ -171,12 +170,11 @@ for n in range(2):
     if n == 0:
         # practice
         force_pool_PR  = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        foreperiods_pool_PR = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        feedback_pool_PR = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-        Pre_stim_ITI_PR = np.resize(Pre_stim_ITI_PR, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Reproduction_ITI_PR = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-        Reproduction_ITI_PR = np.resize(Reproduction_ITI_PR, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        foreperiods_pool_PR = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
+        Pre_stim_ITI_PR = np.resize(Pre_stim_ITI_PR, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        Reproduction_ITI_PR = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
+        Reproduction_ITI_PR = np.resize(Reproduction_ITI_PR, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         force_rep = np.repeat(force_level, nr_blocks)
         random.shuffle(force_rep)
         for i in range(len(force_rep)):
@@ -188,12 +186,12 @@ for n in range(2):
             force_pool_PR[i, :] = Cond_block[1, :]
 
     else:
-        foreperiods_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        force_pool = np.zeros((len(np.repeat(np.repeat(Feedback, force_level), nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-        Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-        Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        foreperiods_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        force_pool = np.zeros((len(np.repeat(np.repeat(force_level, force_level), nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
+        Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
+        Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         force_rep = np.repeat(force_level, nr_blocks)
         random.shuffle(force_rep)
         for i in range(len(force_rep)):
@@ -510,29 +508,13 @@ class Motor_reproduction_task(object):
             # force recording
             force = between_process_force_list[-1]
             force_gradient_color = round(Screen_Col[0] - force * ((255 - Screen_Col[0]) / force_lvl))
-            # if force_gradient_color < 0:
-            #     force_gradient_color = 255
-            #     pygame.time.delay(100)
-            #     self.permanent_display()
-            #     pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                        stim_circle_size, width=1)
-            #     pygame.draw.circle(self.screen, Screen_Col,
-            #                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                        stim_circle_size)
-            #     pygame.display.flip()
-            #     pygame.time.delay(200)
-            #     pygame.draw.circle(self.screen, stim_color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                        stim_circle_size)
-            #     pygame.display.flip()
-            #     pygame.time.delay(100)
-            #     self.permanent_display()
-            #     break
+
             if force_gradient_color > 255:
                 force_gradient_color = 255
             pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                stim_circle_size, width=1)
-            pygame.draw.circle(self.screen, [force_gradient_color, force_gradient_color ,
-                                             force_gradient_color], (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            pygame.draw.circle(self.screen, [force_gradient_color, force_gradient_color ,force_gradient_color],
+                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                stim_circle_size-1)
             pygame.display.flip()
             self.Does_he_want_out()
