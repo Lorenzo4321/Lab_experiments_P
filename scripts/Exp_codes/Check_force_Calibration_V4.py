@@ -24,7 +24,6 @@ from GUI2 import App, name, number
 
 # import psychopy
 
-
 # Choose the computer
 Yoel_porsonal_computer = False
 at_lab = True
@@ -41,9 +40,8 @@ if use_fake_force == False:
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
 Random_foreperiods = False
-Practice_mood = True  # False = Skip the practice
-Instructions = True  # False = skip the instructions
-Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
+Practice_mood = False  # False = Skip the practice
+Instructions = False  # False = skip the instructions
 
 # Screen
 Full_screen = True
@@ -172,8 +170,8 @@ for n in range(2):
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [3, 5]
-        nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 3  # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if Fix_cond_block is True:  # in this case the blocks must be an even number
         if n == 0:
@@ -506,7 +504,7 @@ class Motor_reproduction_task(object):
             self.trigg_outlet.push_sample(['stim2_offs'])
             send_trigger(STIM2_OFF)
 
-    def force_calibration(self, force_lvl, color=stim_color, time_delay=time_in_range, color_out_range=GREY, color_in_range=GREEN):
+    def force_calibration(self, force_lvl, color=stim_color, time_delay=time_in_range):
         '''
         Shows a force calibration bar.
         Recieves data from the NI_data_collection proccess.
@@ -533,6 +531,7 @@ class Motor_reproduction_task(object):
             if force_gradient_color < 0:
                 force_gradient_color = 255
                 pygame.time.delay(100)
+                self.permanent_display()
                 pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=1)
                 pygame.draw.circle(self.screen, Screen_Col,
@@ -545,7 +544,6 @@ class Motor_reproduction_task(object):
                 pygame.display.flip()
                 pygame.time.delay(100)
                 self.permanent_display()
-                continue_flag = False
                 break
             elif force_gradient_color > 255:
                 force_gradient_color = 255

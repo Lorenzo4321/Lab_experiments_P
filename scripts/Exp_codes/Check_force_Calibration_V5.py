@@ -34,8 +34,7 @@ if not Only_visual:
     from GUI2 import App, name, number
 
 # Choose the modality
-Fix_cond_block = False  # True = condition blocked in each block; False = condition randomized in each block
-Random_foreperiods = False
+Random_foreperiods = True
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
@@ -167,7 +166,7 @@ for n in range(2):
         ###### REAL EXPERIMENT #######
         foreperiods = [3, 5]
         nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 4   # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_blocks = 3   # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # practice
@@ -516,6 +515,7 @@ class Motor_reproduction_task(object):
         Start_calibration_time = pylsl.local_clock() + time_delay
         entry = 0
         while calibration:
+            self.Does_he_want_out()
             # force recording
             force = between_process_force_list[-1]
             if force > force_lvl: #+ force_range[0]
@@ -537,6 +537,7 @@ class Motor_reproduction_task(object):
                     calibration = False
 
         while contraction:
+            self.Does_he_want_out()
             force = between_process_force_list[-1]
             if force < 0.1 and FeedB == 1:
                 self.trigg_outlet.push_sample(['stim_cal_end_ons'])
