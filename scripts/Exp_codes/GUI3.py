@@ -6,7 +6,7 @@ import os
 name = []
 number = []
 class App:
-    def __init__(self, LabRecorder_path, Keybord_path, EEG_path, impedence_path, proccess):
+    def __init__(self, LabRecorder_path, Keybord_path, EEG_path, impedence_path, proccess_force1, proccess_force2):
         #setting title
         root = tk.Tk()
         root.title("GUI_Button_VS_Sensor")
@@ -30,7 +30,8 @@ class App:
         self.Keybord_path = Keybord_path
         self.EEG_path = EEG_path
         self.impedence_path = impedence_path
-        self.proccess = proccess
+        self.proccess_force1 = proccess_force1
+        self.proccess_force2 = proccess_force2
 
         GLabel_118=tk.Label(root)
         ft = tkFont.Font(family='Times',size=14)
@@ -182,11 +183,11 @@ class App:
 
     def Ni_button(self):
         self.Ni_var = 1
-        self.proccess.start()
+        self.proccess_force1.start()
 
     def Ni_button2(self):
         self.Ni_var2 = 1
-        self.proccess.start()
+        self.proccess_force2.start()
 
     def num(self):
         return self.num()

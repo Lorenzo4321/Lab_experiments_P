@@ -1,4 +1,3 @@
-
 # External packages
 import time
 import os
@@ -19,7 +18,7 @@ import itertools
 import subprocess
 import matplotlib.pyplot as plt
 import ctypes
-from ctypes import windll # for the parallel drivers
+from ctypes import windll  # for the parallel drivers
 
 # import psychopy
 
@@ -34,7 +33,7 @@ Only_visual = False
 
 if not Only_visual:
     Ni_card = True
-    from GUI2 import App, name, number
+    from GUI3 import App, name, number
 
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
@@ -53,6 +52,7 @@ if EEG_laptop and Only_visual == False:
 
     try:
         import os  # for path manipulating functions
+
         path_to_dll_file = 'C:/Program Files (x86)/OpenSesame/share/opensesame_plugins/parallel_port_trigger_init/inpoutx64.dll'
         print(path_to_dll_file)
         global io
@@ -62,6 +62,7 @@ if EEG_laptop and Only_visual == False:
         print(e)
         raise Exception('failed to import parallel port driver', e)
 
+
     def send_trigger(code):
         try:
             io.DlPortWritePortUchar(port, code)  # activate pins
@@ -70,6 +71,7 @@ if EEG_laptop and Only_visual == False:
         except Exception as e:
             print(e)
             raise Exception('failed to write to parallel port', e)
+
 
     # # Define the static triggers
     # TRAINING_OFFSET = 21
@@ -165,12 +167,19 @@ for n in range(2):
     if Fix_cond_block is True:  # in this case the blocks must be an even number
         if n == 0:
             # practice
-            force_pool_PR  = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-            foreperiods_pool_PR = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-            Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-            Pre_stim_ITI_PR = np.resize(Pre_stim_ITI_PR, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-            Reproduction_ITI_PR = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-            Reproduction_ITI_PR = np.resize(Reproduction_ITI_PR, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+            force_pool_PR = np.zeros(
+                (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+            foreperiods_pool_PR = np.zeros(
+                (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+            Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(
+                np.repeat(foreperiods, nr_foreperiods_block)))
+            Pre_stim_ITI_PR = np.resize(Pre_stim_ITI_PR, (
+            len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+            Reproduction_ITI_PR = np.random.uniform(rep_jit_low, rep_jit_high,
+                                                    len(np.repeat(force_level, nr_blocks)) * len(
+                                                        np.repeat(foreperiods, nr_foreperiods_block)))
+            Reproduction_ITI_PR = np.resize(Reproduction_ITI_PR, (
+            len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
             force_rep = np.repeat(force_level, nr_blocks)
             random.shuffle(force_rep)
             for i in range(len(force_rep)):
@@ -181,12 +190,19 @@ for n in range(2):
                 foreperiods_pool_PR[i, :] = Cond_block[0, :]
                 force_pool_PR[i, :] = Cond_block[1, :]
         else:
-            force_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-            foreperiods_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-            Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-            Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-            Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-            Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+            force_pool = np.zeros(
+                (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+            foreperiods_pool = np.zeros(
+                (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+            Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(
+                np.repeat(foreperiods, nr_foreperiods_block)))
+            Pre_stim_ITI = np.resize(Pre_stim_ITI, (
+            len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+            Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high,
+                                                 len(np.repeat(force_level, nr_blocks)) * len(
+                                                     np.repeat(foreperiods, nr_foreperiods_block)))
+            Reproduction_ITI = np.resize(Reproduction_ITI, (
+            len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
             force_rep = np.repeat(force_level, nr_blocks)
             random.shuffle(force_rep)
             for i in range(len(force_rep)):
@@ -199,17 +215,17 @@ for n in range(2):
     else:
         force_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
         foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * len(np.repeat(foreperiods, nr_foreperiods_block)))
+        Pre_stim_ITI = np.random.uniform(jit_low, jit_high,
+                                         nr_blocks * len(np.repeat(foreperiods, nr_foreperiods_block)))
         Pre_stim_ITI = np.resize(Pre_stim_ITI, (nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
-        for i in  range(nr_blocks):
-           For_block = np.repeat(foreperiods, nr_foreperiods_block)
-           force_rep = np.repeat(force_level, nr_foreperiods_block/2)
-           Force_block = np.resize(force_rep, len(For_block))
-           Cond_block = np.vstack((For_block, Force_block))
-           np.random.shuffle(np.transpose(Cond_block))
-           foreperiods_pool[i, :] = Cond_block[0, :]
-           force_pool[i, :] = Cond_block[1, :]
-
+        for i in range(nr_blocks):
+            For_block = np.repeat(foreperiods, nr_foreperiods_block)
+            force_rep = np.repeat(force_level, nr_foreperiods_block / 2)
+            Force_block = np.resize(force_rep, len(For_block))
+            Cond_block = np.vstack((For_block, Force_block))
+            np.random.shuffle(np.transpose(Cond_block))
+            foreperiods_pool[i, :] = Cond_block[0, :]
+            force_pool[i, :] = Cond_block[1, :]
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):
@@ -221,7 +237,7 @@ if not Only_visual:
 
         sample_rate = 520
         # Defining stream info:
-        info_force = pylsl.stream_info('Force_1','EEG',1,sample_rate,'double64','01A04310')
+        info_force = pylsl.stream_info('Force_1', 'EEG', 1, sample_rate, 'double64', '01A04310')
         force_outlet = pylsl.stream_outlet(info_force)
 
         with nidaqmx.Task() as task:
@@ -233,16 +249,18 @@ if not Only_visual:
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
 
+
     def Ni_data_collection2(between_process_force_list2):
         '''
         Acquisition of the NI card signal
+        :param between_process_force_list2:
         :param between_process_force_list:
         :return:
         '''
 
         sample_rate = 520
         # Defining stream info:
-        info_force = pylsl.stream_info('Force_2','EEG',1,sample_rate,'double64','01A04310')
+        info_force = pylsl.stream_info('Force_2', 'EEG', 1, sample_rate, 'double64', '01A04310')
         force_outlet = pylsl.stream_outlet(info_force)
 
         with nidaqmx.Task() as task:
@@ -270,6 +288,7 @@ else:
         while True:
             between_process_force_list.append(fake_force)
 
+
 class Motor_reproduction_task(object):
 
     def __init__(self):
@@ -292,7 +311,6 @@ class Motor_reproduction_task(object):
         self.screen_centerx = self.screen.get_rect().centerx
         # CSV file
         self.CSV_df_local = pd.DataFrame()
-
 
     def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
 
@@ -369,7 +387,7 @@ class Motor_reproduction_task(object):
 
         if Pr == 1:
             self.display_text_on_screen(text_str='We will start with a small practice',
-                                           text_str_5='To continue, press SPACE')
+                                        text_str_5='To continue, press SPACE')
             self.wait_for_press()
 
     def Exp_start_screen(self):
@@ -420,9 +438,8 @@ class Motor_reproduction_task(object):
 
                     if event.key == pygame.K_ESCAPE:
                         # create CSV
-                        name, number = str(name[0]), str(number[0])
-                        Experiment.CSV_df_local.to_csv(csv_output_local + name + '_' + number + '.csv', index=False)
-                        # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + name + '_' + number + '.csv', index=False)
+                        Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                        # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + number + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -449,7 +466,8 @@ class Motor_reproduction_task(object):
         pygame.event.clear()
         self.screen.fill(Screen_Col)
         pygame.display.flip()
-        pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size, width=1)
+        pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size,
+                           width=1)
         pygame.display.flip()
 
     def Fixation_display(self, color=fixation_color, size=fixation_size):
@@ -511,7 +529,8 @@ class Motor_reproduction_task(object):
             self.trigg_outlet.push_sample(['stim2_offs'])
             send_trigger(STIM2_OFF)
 
-    def force_calibration(self, force_lvl, color=stim_color, time_delay=time_in_range, color_out_range=GREY, color_in_range=GREEN):
+    def force_calibration(self, force_lvl, color=stim_color, time_delay=time_in_range, color_out_range=GREY,
+                          color_in_range=GREEN):
         '''
         Shows a force calibration bar.
         Recieves data from the NI_data_collection proccess.
@@ -537,7 +556,7 @@ class Motor_reproduction_task(object):
             # self.permanent_display()
             force = between_process_force_list[-1]
             # this system checks if the force was in the green zone for a period of time.
-            if force > force_lvl: #+ force_range[0]
+            if force > force_lvl:  # + force_range[0]
                 # pygame.draw.circle(self.screen, color_in_range,
                 #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                 #                    stim_circle_size)
@@ -569,10 +588,10 @@ class Motor_reproduction_task(object):
             #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
             #                                force*10, width=1)
             #            pygame.display.flip()
-                   # pygame.draw.circle(self.screen, (101 - (force * 30), 101 - (force * 30), 101 - (force * 30)),
-                   #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                   #                    stim_circle_size)
-                   # pygame.display.flip()
+            # pygame.draw.circle(self.screen, (101 - (force * 30), 101 - (force * 30), 101 - (force * 30)),
+            #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            #                    stim_circle_size)
+            # pygame.display.flip()
 
         ### Exiting if keys are pressed
         self.Does_he_want_out()
@@ -672,11 +691,12 @@ class Motor_reproduction_task(object):
         self.stimuli_display(2)
         if not Only_visual:
             # Force calibration
-            self.force_calibration(force_lvl,  Pr)
+            self.force_calibration(force_lvl, Pr)
         # end of the trial
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_end'])
         send_trigger(TRIAL_END)
+
 
 if __name__ == '__main__':
 
@@ -702,56 +722,56 @@ if __name__ == '__main__':
 
     if Only_visual:
         Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
-    if not Only_visual:
+    else:
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
-        Ni_collect_process2= multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
+        Ni_collect_process2 = multiprocessing.Process(target=Ni_data_collection2, args=between_process_force_list2)
 
-        if Display2_pc is True:
-            app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
-        else:
-            app = App(LabRecorder_path, Keyboard_path, "", "", "")
+    if Display2_pc is True:
+        app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process, Ni_collect_process2)
+    else:
+        app = App(LabRecorder_path, Keyboard_path, "", "", "")
 
-        app.root.mainloop()
+    app.root.mainloop()
 
-        if app.Quit_var == 0:
+    if app.Quit_var == 0:
 
-            # message if EEG is not activated
-            if app.EEG_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='No EEG Signal. \nWould you like to proceed?', )
-                if result is False:
-                    quit()
+        # message if EEG is not activated
+        if app.EEG_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='No EEG Signal. \nWould you like to proceed?', )
+            if result is False:
+                quit()
 
-            if app.Ni_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='No Ni Card Signal. \nWould you like to proceed?', )
-                if result is False:
-                    quit()
+        if app.Ni_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='No Ni Card Signal. \nWould you like to proceed?', )
+            if result is False:
+                quit()
 
-            # message if LabRecorder not activated
-            if app.LabRecorder_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='LabRecorder not active. \n Do you wish to proceed?', )
-                if result is False:
-                    quit()
+        # message if LabRecorder not activated
+        if app.LabRecorder_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='LabRecorder not active. \n Do you wish to proceed?', )
+            if result is False:
+                quit()
 
-            # message if Keyboard is not activated
-            if app.Keyboard_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='Keyboard.exe is not active. \n Do you wish to proceed?', )
-                if result is False:
-                    quit()
+        # message if Keyboard is not activated
+        if app.Keyboard_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='Keyboard.exe is not active. \n Do you wish to proceed?', )
+            if result is False:
+                quit()
 
-        else:
-            quit()
+    else:
+        quit()
 
         # use the socket function to interact with the lsl
         s = socket.create_connection(("localhost", 22345))
@@ -784,10 +804,10 @@ if __name__ == '__main__':
         # send_trigger('Practice_start')
         for Active_Block in range(len(Reproduction_ITI_PR)):
             for Active_trial in range(len(Reproduction_ITI_PR[0])):
-                    trial_SOA = Reproduction_ITI_PR[Active_Block, Active_trial]
-                    Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
-                    Trial_force = force_pool_PR[Active_Block, Active_trial]
-                    Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice)
+                trial_SOA = Reproduction_ITI_PR[Active_Block, Active_trial]
+                Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
+                Trial_force = force_pool_PR[Active_Block, Active_trial]
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice)
 
     Practice = 0
     if Instructions is True:
@@ -825,7 +845,6 @@ if __name__ == '__main__':
             Experiment.wait_for_press()
             trigg_outlet.push_sample(['Break_end'])
             send_trigger(BREAK_OFFSET)
-
 
     Experiment.display_text_on_screen(text_str='Thanks for the participation',
                                       text_str_2='To finish, Press SPACE key')
