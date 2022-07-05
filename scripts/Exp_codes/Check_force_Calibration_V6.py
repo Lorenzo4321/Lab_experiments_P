@@ -52,7 +52,7 @@ if not Only_visual:
 
 # Choose the modality
 Random_foreperiods = True
-Practice_mood = True  # False = Skip the practice
+Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
@@ -166,8 +166,8 @@ for n in range(2):
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [3, 5]
-        nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 4   # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 1   # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # practice
@@ -521,7 +521,7 @@ class Motor_reproduction_task(object):
             #     break
             if force_gradient_color > force_reference_color:
                 force_gradient_color = force_reference_color
-            pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                stim_circle_size, width=1)
             pygame.draw.circle(self.screen, [force_gradient_color, force_gradient_color ,force_gradient_color],
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -542,7 +542,6 @@ class Motor_reproduction_task(object):
                     send_trigger(STIM_CAL_START_OFFS)
                     self.permanent_display()
                     pygame.display.flip()
-                    # entry += 1
                     Start_isometric_time = pylsl.local_clock()
                     break
 
@@ -638,7 +637,7 @@ class Motor_reproduction_task(object):
         self.stimuli_display(2)
         if not Only_visual:
             # Force calibration
-            self.force_calibration(force_lvl,Feed_back)
+            self.force_calibration(force_lvl)
         # end of the trial
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_end'])
