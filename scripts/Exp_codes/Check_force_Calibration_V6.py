@@ -51,7 +51,7 @@ if not Only_visual:
     from GUI2 import App, name, number
 
 # Choose the modality
-Random_foreperiods = True
+Random_foreperiods = False
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
@@ -144,7 +144,7 @@ after_response_time = 1
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the force levels
-force_level = [1, 3] #
+force_level = [1, 2.5] #
 # Choose the force levels
 Feedback = [1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -166,8 +166,8 @@ for n in range(2):
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [3, 5]
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 1   # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 6   # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # practice
@@ -246,6 +246,7 @@ class Motor_reproduction_task(object):
 
     def __init__(self):
         pygame.init()
+        pygame.mouse.set_visible(False)
         # screen parameters
         if Full_screen is False:
             self.screen = pygame.display.set_mode(size, vsync=1)
@@ -729,7 +730,6 @@ if __name__ == '__main__':
     @@@@@@@@@@@@@@@@@@@@@@@@
     '''
     Experiment = Motor_reproduction_task()
-    pygame.mouse.set_visible(False)
     Experiment.trigg_outlet = trigg_outlet
 
     if Practice_mood is True:
