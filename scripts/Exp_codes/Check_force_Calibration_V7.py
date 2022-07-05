@@ -160,7 +160,7 @@ rep_jit_high = 5
 for n in range(2):
     if n == 0:
         ###### PRACTICE #######
-        foreperiods = 3
+        foreperiods = [3]
         nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
@@ -179,17 +179,15 @@ for n in range(2):
         Reproduction_ITI_PR = np.resize(Reproduction_ITI_PR, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         # force_rep = np.repeat(force_level, nr_blocks)
         # random.shuffle(force_rep)
-        for i in range(nr_blocks):
-            Cond_block = []
-            for c in range(len(force_level)):
-                force_rep = np.repeat(force_level[c], foreperiods)
-                Cond_block2 = np.vstack(foreperiods, force_rep)
-                Cond_block.append(Cond_block2)
-        # Force_block = np.resize(force_rep[i], len(For_block))
-        # Cond_block = np.vstack((For_block, Force_block))
-            random.shuffle(Cond_block)
-            foreperiods_pool_PR[i, :] = Cond_block[0, :]
-            force_pool_PR[i, :] = Cond_block[1, :]
+        # for i in range(nr_blocks):
+        #     Cond_block = []
+        #     for c in range(len(force_level)):
+        #         force_rep = np.repeat(force_level[c], len(foreperiods))
+        #         Cond_block2 = np.vstack(foreperiods, force_rep)
+        #         Cond_block.append(Cond_block2)
+        #     random.shuffle(Cond_block)
+        #     foreperiods_pool_PR[i, :] = Cond_block[0, :]
+        #     force_pool_PR[i, :] = Cond_block[1, :]
 
     else:
         foreperiods_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
@@ -198,16 +196,13 @@ for n in range(2):
         Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
         Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        # force_rep = np.repeat(force_level, nr_blocks)
-        # random.shuffle(force_rep)
         for i in range(nr_blocks):
-            Cond_block = []
+            Cond_block = np.zeros((len(force_level), len(np.repeat(foreperiods, nr_foreperiods_block))))
             for c in range(len(force_level)):
-                force_rep = np.repeat(force_level[c], foreperiods)
-                Cond_block2 = np.vstack(foreperiods, force_rep)
+                force_rep = np.repeat(force_level[c], len(foreperiods))
+                foreperiods = np.array(foreperiods)
+                Cond_block2 = np.vstack((foreperiods, force_rep))
                 Cond_block.append(Cond_block2)
-        # Force_block = np.resize(force_rep[i], len(For_block))
-        # Cond_block = np.vstack((For_block, Force_block))
             random.shuffle(Cond_block)
             foreperiods_pool[i, :] = Cond_block[0, :]
             force_pool[i, :] = Cond_block[1, :]
