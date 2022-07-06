@@ -44,7 +44,7 @@ else:
 
 
 # Choose if using force or not
-Only_visual = False
+Only_visual = True
 
 if not Only_visual:
     Ni_card = True
@@ -197,7 +197,7 @@ for n in range(2):
         Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
         Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         for i in range(nr_blocks):
-            Cond_block = np.zeros((len(force_level), len(np.repeat(foreperiods, nr_foreperiods_block))))
+            Cond_block = np.zeros((len(force_level), len(np.repeat(foreperiods, len(force_level)))))
             for c in range(len(force_level)):
                 force_rep = np.repeat(force_level[c], len(foreperiods))
                 foreperiods = np.array(foreperiods)
@@ -364,7 +364,7 @@ class Motor_reproduction_task(object):
             if event.key == pygame.K_ESCAPE:
                 # create CSV
                 # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                CSV_df_local.to_csv(csv_output_local + str(name_csv[0]) + '_' + str(number[0]) + '.csv', index=False)
+                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                 # End of the experiment
                 pygame.display.quit()
                 pygame.quit()
