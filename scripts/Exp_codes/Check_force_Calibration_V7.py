@@ -19,7 +19,7 @@ import subprocess
 import matplotlib.pyplot as plt
 import ctypes
 from ctypes import windll # for the parallel drivers
-import psychopy
+# import psychopy
 
 # Choose the computer
 at_lab = True
@@ -44,7 +44,7 @@ else:
 
 
 # Choose if using force or not
-Only_visual = True
+Only_visual = False
 
 if not Only_visual:
     Ni_card = True
@@ -153,9 +153,10 @@ time_in_range = 0.1
 # Choose the jitter between the fixation and the stimulus start
 jit_low = 1
 jit_high = 1.5
-# Choose the jitter of the intervals to reproduce
-rep_jit_low = 2
-rep_jit_high = 5
+# Choose the jitter between the fixation and the stimulus start
+rep_jit_low = 1
+rep_jit_high = 1.5
+
 
 for n in range(2):
     if n == 0:
@@ -167,7 +168,7 @@ for n in range(2):
         ###### REAL EXPERIMENT #######
         foreperiods = [2, 4]
         nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 2      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_blocks = 1      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # practice
@@ -180,7 +181,7 @@ for n in range(2):
         for i in range(nr_blocks):
             Cond_Foreperiod = np.array([])
             Cond_Force = np.array([])
-            for c in range(len(force_level)):
+            for c in range(len(foreperiods)):
                 force_rep = np.repeat(force_level[c], len(foreperiods))
                 foreperiods = np.array(foreperiods)
                 Pair_cond = np.vstack((foreperiods, force_rep))
@@ -192,12 +193,11 @@ for n in range(2):
             foreperiods_pool_PR[i, :] = Cond_Block[0, :]
             force_pool_PR[i, :] = Cond_Block[1, :]
     else:
-        foreperiods_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        force_pool  = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-        Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-        Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        # experiment
+        foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        force_pool  = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        Pre_stim_ITI = np.random.uniform(jit_low, jit_high, (nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, (nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         for i in range(nr_blocks):
             Cond_Foreperiod = np.array([])
             Cond_Force = np.array([])
@@ -717,10 +717,11 @@ if __name__ == '__main__':
         else:
             quit()
 
-    # use the socket function to interact with the lsl
-    s = socket.create_connection(("localhost", 22345))
-    # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
-    # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
+    if not Only_visual:
+        # use the socket function to interact with the lsl
+        s = socket.create_connection(("localhost", 22345))
+        # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
+        # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
 
     ''' 
     @@@@@@@@@@@@@@@@@@@@@@@@
