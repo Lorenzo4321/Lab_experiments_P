@@ -144,7 +144,7 @@ after_response_time = 0.8
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the force levels
-force_level = [1, 3]
+force_level = [1, 3.5]
 # Choose the force levels
 Feedback = [1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -167,8 +167,8 @@ for n in range(2):
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [2, 4]
-        nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 1      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 3  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 10      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # practice
@@ -618,6 +618,8 @@ class Motor_reproduction_task(object):
                 self.display_text_on_screen(text_str='HIGH')
 
         self.wait_code(0.8)
+        self.display_text_on_screen(text_str='PRESS!')
+        self.wait_code(0.6)
         # permanent display
         self.permanent_display()
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
@@ -773,17 +775,11 @@ if __name__ == '__main__':
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
 
         if Active_Block == len(foreperiods_pool) - 1:
-            # if Exp_nr == 0:
             trigg_outlet.push_sample(['Exp_end'])
             send_trigger(EXPERIMENT_END)
             Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
                                               text_str_2='to continue, Press SPACE key')
             Experiment.wait_for_press()
-            # else:
-            #    trigg_outlet.push_sample(['Exp2_end'])
-            #    Experiment.display_text_on_screen(text_str='Good! You finished the experiment 2',
-            #                                      text_str_2='to continue, Press SPACE key')
-            #    Experiment.wait_for_press()
         else:
             trigg_outlet.push_sample(['Break_start'])
             send_trigger(BREAK_ONSET)
