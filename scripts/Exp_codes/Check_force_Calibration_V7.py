@@ -19,7 +19,7 @@ import subprocess
 import matplotlib.pyplot as plt
 import ctypes
 from ctypes import windll # for the parallel drivers
-# import psychopy
+import psychopy
 
 # Choose the computer
 at_lab = True
@@ -166,7 +166,7 @@ for n in range(2):
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [2, 4]
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
@@ -177,18 +177,20 @@ for n in range(2):
         Pre_stim_ITI_PR = np.resize(Pre_stim_ITI_PR, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         Reproduction_ITI_PR = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
         Reproduction_ITI_PR = np.resize(Reproduction_ITI_PR, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        # force_rep = np.repeat(force_level, nr_blocks)
-        # random.shuffle(force_rep)
-        # for i in range(nr_blocks):
-        #     Cond_block = []
-        #     for c in range(len(force_level)):
-        #         force_rep = np.repeat(force_level[c], len(foreperiods))
-        #         Cond_block2 = np.vstack(foreperiods, force_rep)
-        #         Cond_block.append(Cond_block2)
-        #     random.shuffle(Cond_block)
-        #     foreperiods_pool_PR[i, :] = Cond_block[0, :]
-        #     force_pool_PR[i, :] = Cond_block[1, :]
-
+        for i in range(nr_blocks):
+            Cond_Foreperiod = np.array([])
+            Cond_Force = np.array([])
+            for c in range(len(force_level)):
+                force_rep = np.repeat(force_level[c], len(foreperiods))
+                foreperiods = np.array(foreperiods)
+                Pair_cond = np.vstack((foreperiods, force_rep))
+                Cond_Foreperiod = np.append(Cond_Foreperiod, Pair_cond[0,:])
+                Cond_Force = np.append(Cond_Force, Pair_cond[1,:])
+            Cond_Block = np.vstack((Cond_Foreperiod, Cond_Force))
+            Cond_Block = np.repeat(Cond_Block, nr_foreperiods_block, axis=1)
+            np.random.shuffle(np.transpose(Cond_Block))
+            foreperiods_pool_PR[i, :] = Cond_Block[0, :]
+            force_pool_PR[i, :] = Cond_Block[1, :]
     else:
         foreperiods_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         force_pool  = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
@@ -197,15 +199,19 @@ for n in range(2):
         Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
         Reproduction_ITI = np.resize(Reproduction_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         for i in range(nr_blocks):
-            Cond_block = np.zeros((len(force_level), len(np.repeat(foreperiods, len(force_level)))))
+            Cond_Foreperiod = np.array([])
+            Cond_Force = np.array([])
             for c in range(len(force_level)):
                 force_rep = np.repeat(force_level[c], len(foreperiods))
                 foreperiods = np.array(foreperiods)
-                Cond_block2 = np.vstack((foreperiods, force_rep))
-                Cond_block.append(Cond_block2)
-            random.shuffle(Cond_block)
-            foreperiods_pool[i, :] = Cond_block[0, :]
-            force_pool[i, :] = Cond_block[1, :]
+                Pair_cond = np.vstack((foreperiods, force_rep))
+                Cond_Foreperiod = np.append(Cond_Foreperiod, Pair_cond[0,:])
+                Cond_Force = np.append(Cond_Force, Pair_cond[1,:])
+            Cond_Block = np.vstack((Cond_Foreperiod, Cond_Force))
+            Cond_Block = np.repeat(Cond_Block, nr_foreperiods_block, axis=1)
+            np.random.shuffle(np.transpose(Cond_Block))
+            foreperiods_pool[i, :] = Cond_Block[0, :]
+            force_pool[i, :] = Cond_Block[1, :]
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):
