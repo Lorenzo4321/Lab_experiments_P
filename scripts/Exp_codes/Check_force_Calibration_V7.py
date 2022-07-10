@@ -52,6 +52,7 @@ if not Only_visual:
 
 # Choose the modality
 Random_foreperiods = True
+Random_force = True
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
@@ -169,7 +170,6 @@ for n in range(2):
         foreperiods = [2, 4]
         nr_foreperiods_block = 3  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 12      # nr blocks. Each force level is separated per condition (separated by breaks)
-
     if n == 0:
         # practice
         force_pool_PR  = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
@@ -187,9 +187,13 @@ for n in range(2):
                 Cond_Force = np.append(Cond_Force, Pair_cond[1,:])
             Cond_Block = np.vstack((Cond_Foreperiod, Cond_Force))
             Cond_Block = np.repeat(Cond_Block, nr_foreperiods_block, axis=1)
-            np.random.shuffle(np.transpose(Cond_Block))
-            foreperiods_pool_PR[i, :] = Cond_Block[0, :]
-            force_pool_PR[i, :] = Cond_Block[1, :]
+            if not Random_force:
+                foreperiods_pool_PR[i, :] = Cond_Block[0, :]
+                force_pool_PR[i, :] = Cond_Block[1, :]
+            else:
+                np.random.shuffle(np.transpose(Cond_Block))
+                foreperiods_pool_PR[i, :] = Cond_Block[0, :]
+                force_pool_PR[i, :] = Cond_Block[1, :]
     else:
         # experiment
         foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
@@ -207,9 +211,17 @@ for n in range(2):
                 Cond_Force = np.append(Cond_Force, Pair_cond[1,:])
             Cond_Block = np.vstack((Cond_Foreperiod, Cond_Force))
             Cond_Block = np.repeat(Cond_Block, nr_foreperiods_block, axis=1)
-            np.random.shuffle(np.transpose(Cond_Block))
-            foreperiods_pool[i, :] = Cond_Block[0, :]
-            force_pool[i, :] = Cond_Block[1, :]
+            if not Random_force:
+                # initialize the middle index with the length of first half
+                middle_index = 3
+                first_half = Cond_Block[:middle_index]
+                sec_half=Cond_Block[middle_index:]
+                foreperiods_pool[i, :] = Cond_Block[0, :]
+                force_pool[i, :] = Cond_Block[1, :]
+            else:
+                np.random.shuffle(np.transpose(Cond_Block))
+                foreperiods_pool[i, :] = Cond_Block[0, :]
+                force_pool[i, :] = Cond_Block[1, :]
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):

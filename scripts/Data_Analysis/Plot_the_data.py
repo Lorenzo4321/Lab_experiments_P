@@ -28,7 +28,6 @@ plt.plot(x, y)
 plt.show()
 
 len(y)
-
 '''
 for stream in data:
     y = stream['time_series']

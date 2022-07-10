@@ -51,7 +51,7 @@ if not Only_visual:
     from GUI2 import App, name, number, EEGlab_var
 
 # Choose the modality
-Random_foreperiods = True
+Random_foreperiods = False
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 

@@ -40,6 +40,7 @@ if use_fake_force == False:
 # Choose the modality
 Fix_cond_block = True  # True = condition blocked in each block; False = condition randomized in each block
 Random_foreperiods = False
+Random_force = False
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 
@@ -170,8 +171,8 @@ for n in range(2):
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [3, 5]
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 3  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 8  # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if Fix_cond_block is True:  # in this case the blocks must be an even number
         if n == 0:
