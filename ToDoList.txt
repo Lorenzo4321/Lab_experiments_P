@@ -4,11 +4,6 @@
 
 
 
-
-
-
-
-
 PROJECT STRUCTURE:
 
 - Parameters.py (imported in the working script)
