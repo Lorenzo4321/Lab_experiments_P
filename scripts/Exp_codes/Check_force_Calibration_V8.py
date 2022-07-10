@@ -123,12 +123,13 @@ GREY = (167, 167, 167)
 SCREEN_GREY = (120, 120, 120)
 DARK_GREY = (50, 50, 50)
 LIGHT_GREY = (200, 200, 200)
+DIRTY_WHITE = (240, 240, 240)
 LIGHT_BLUE = (0, 255, 255)
 
 # Position
 stim_color = BLACK
 Screen_Col = SCREEN_GREY
-Cal_color = LIGHT_GREY
+Cal_color = DIRTY_WHITE
 # Screen_Col_response_window = DARK_DARK_DARK_GREY
 stim_circle_size = 30
 fixation_size = 3
@@ -153,8 +154,8 @@ Feedback = [1]
 force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 1
-jit_high = 1.5
+jit_low = 0.8
+jit_high = 1.8
 # Choose the jitter between the fixation and the stimulus start
 rep_jit_low = 2
 rep_jit_high = 5
@@ -172,7 +173,7 @@ for n in range(2):
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
         nr_foreperiods_block = 10  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 4      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_blocks = 8      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # practice
@@ -596,13 +597,13 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
 
         # which level of force to use
-        # if Trial_nr == 0:
-        if force_lvl == force_level[0]:
-            self.display_text_on_screen(text_str='LOW')
-        # elif force_lvl == force_level[1]:
-        #     self.display_text_on_screen(text_str='MEDIUM')
-        else:
-            self.display_text_on_screen(text_str='HIGH')
+        if Trial_nr == 0:
+            if force_lvl == force_level[0]:
+                self.display_text_on_screen(text_str='LOW')
+            # elif force_lvl == force_level[1]:
+            #     self.display_text_on_screen(text_str='MEDIUM')
+            else:
+                self.display_text_on_screen(text_str='HIGH')
 
         # which level of force to use (SHOWS IN EVERY TRIAL!!!)
         if Pr == 1:
