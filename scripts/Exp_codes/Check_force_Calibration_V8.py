@@ -203,7 +203,8 @@ for n in range(2):
         # experiment
         foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         # force_pool  = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
-        Pre_stim_ITI = np.random.uniform(jit_low, jit_high, (nr_blocks, nr_foreperiods_block))
+        # Pre_stim_ITI = np.random.uniform(jit_low, jit_high, (nr_blocks, nr_foreperiods_block))
+        Pre_stim_ITI = np.full((nr_blocks, nr_foreperiods_block), 1.5)
         Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, (nr_blocks, nr_foreperiods_block))
         force_pool_f1 = np.full((nr_blocks//2,nr_foreperiods_block), force_level[0])
         force_pool_f2 = np.full((nr_blocks//2,nr_foreperiods_block), force_level[1])
