@@ -157,8 +157,8 @@ time_in_range = 0.1
 jit_low = 0.8
 jit_high = 1.8
 # Choose the jitter between the fixation and the stimulus start
-rep_jit_low = 2
-rep_jit_high = 7
+rep_jit_low = 0.8
+rep_jit_high = 4
 
 
 for n in range(2):
