@@ -48,10 +48,10 @@ Only_visual = False
 
 if not Only_visual:
     Ni_card = True
-    from GUI2 import App, name, number, EEGlab_var
+    from GUI2 import App, name, number
 
 # Choose the modality
-Random_foreperiods = False
+Random_foreperiods = True
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
@@ -144,10 +144,7 @@ after_response_time = 0.8
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the force levels
-force_level = [1, 3.5]
-# choose the margin for too high and too low for practice and experiment. example: force level 5, margin 2 so >7 or <3 is too high or low.
-force_margin_experiment = 1
-force_margin_pratice = 2
+force_level = [1, 4]
 # Choose the force levels
 Feedback = [1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -157,8 +154,8 @@ time_in_range = 0.1
 jit_low = 1
 jit_high = 1.5
 # Choose the jitter between the fixation and the stimulus start
-rep_jit_low = 1
-rep_jit_high = 1.5
+rep_jit_low = 2
+rep_jit_high = 5
 
 
 for n in range(2):
@@ -171,16 +168,14 @@ for n in range(2):
         ###### REAL EXPERIMENT #######
         foreperiods = [2, 4]
         nr_foreperiods_block = 3  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 10      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_blocks = 12      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # practice
         force_pool_PR  = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         foreperiods_pool_PR = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-        Pre_stim_ITI_PR = np.resize(Pre_stim_ITI_PR, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Reproduction_ITI_PR = np.random.uniform(rep_jit_low, rep_jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
-        Reproduction_ITI_PR = np.resize(Reproduction_ITI_PR, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, (nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        Reproduction_ITI_PR = np.random.uniform(rep_jit_low, rep_jit_high, (nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         for i in range(nr_blocks):
             Cond_Foreperiod = np.array([])
             Cond_Force = np.array([])
@@ -270,7 +265,6 @@ class Motor_reproduction_task(object):
         self.total_trial_num = 0
         self.cur_key = ''
         self.trigg_outlet = ''
-        self.redo_trial = False
 
         # experiments parameters
         self.screen_centery = self.screen.get_rect().centery
@@ -462,9 +456,8 @@ class Motor_reproduction_task(object):
         self.trigg_outlet.push_sample(['fix_end'])
         send_trigger(FIX_OFF)
 
-    def stimuli_display(self, stim_nr):
+    def stimuli_display(self, stim_nr, color=stim_color):
         '''
-        ### NAV
         Displays the stimuli on screen.
         :param color: tuple, color of stimuli
         :return:
@@ -507,50 +500,6 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_offs'])
             send_trigger(STIM2_OFF)
-
-
-    def stimuli_display_continuous(self, force_level, pr):
-        ### NAV
-        timeout_start = time.time()
-
-        while time.time() < timeout_start + after_response_time:
-
-            if between_process_force_list[-1] <= force_level - force_margin_pratice:
-                pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
-                clip =   pygame.Rect((0,0,self.screen.get_width(),self.screen.get_height()//2))
-                self.screen.set_clip(clip)
-                pygame.draw.circle(self.screen, RED, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
-                self.screen.set_clip(None)
-                pygame.display.flip()
-                if pr == 0:
-                    pygame.time.delay(500)
-                    self.redo_trial = True
-                    break
-
-            elif between_process_force_list[-1] >= force_level + force_margin_pratice:
-                pygame.draw.circle(self.screen, BLACK,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
-                clip = pygame.Rect((0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
-                self.screen.set_clip(clip)
-                pygame.draw.circle(self.screen, RED,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
-                self.screen.set_clip(None)
-                pygame.display.flip()
-                if pr == 0:
-                    pygame.time.delay(500)
-                    self.redo_trial = True
-                    break
-
-            else:
-                pygame.draw.circle(self.screen, BLACK,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
-
-
 
     def force_calibration(self, force_lvl, zone,  color=stim_color):
         '''
@@ -650,10 +599,6 @@ class Motor_reproduction_task(object):
 
         # which level of force to use
         # if Trial_nr == 0:
-        if not Only_visual:
-            # Force calibration end
-            self.force_calibration(force_lvl, 2)
-
         if force_lvl == force_level[0]:
             self.display_text_on_screen(text_str='LOW')
         # elif force_lvl == force_level[1]:
@@ -665,7 +610,8 @@ class Motor_reproduction_task(object):
         if Pr == 1:
             if force_lvl == force_level[0]:
                 self.display_text_on_screen(text_str='LOW')
-
+            # elif force_lvl == force_level[1]:
+            #     self.display_text_on_screen(text_str='MEDIUM')
             else:
                 self.display_text_on_screen(text_str='HIGH')
 
@@ -690,21 +636,12 @@ class Motor_reproduction_task(object):
         # second jitter
         self.wait_code(PreStim)
         self.stimuli_display(3)
-        self.stimuli_display_continuous(force_lvl,Pr)
-        if self.redo_trial == True:
-            self.redo_trial = False
-            self.trigg_outlet.push_sample(['trial_end'])
-            send_trigger(TRIAL_END)
-            self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
-            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
-            self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
-
-        else:
-            self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
-            send_trigger(TRIAL_END)
-            self.trigg_outlet.push_sample(['trial_end'])
-            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
-
+        if not Only_visual:
+            # Force calibration end
+            self.force_calibration(force_lvl, 2)
+        self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
+        self.trigg_outlet.push_sample(['trial_end'])
+        send_trigger(TRIAL_END)
 
 if __name__ == '__main__':
 
@@ -782,8 +719,7 @@ if __name__ == '__main__':
 
     if not Only_visual:
         # use the socket function to interact with the lsl
-        if EEGlab_var == 1:
-            s = socket.create_connection(("localhost", 22345))
+        s = socket.create_connection(("localhost", 22345))
         # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
         # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
 
