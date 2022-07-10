@@ -129,7 +129,7 @@ LIGHT_BLUE = (0, 255, 255)
 # Position
 stim_color = BLACK
 Screen_Col = SCREEN_GREY
-Cal_color = DIRTY_WHITE
+Cal_color = LIGHT_BLUE
 # Screen_Col_response_window = DARK_DARK_DARK_GREY
 stim_circle_size = 30
 fixation_size = 3
