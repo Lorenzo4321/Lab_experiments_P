@@ -5,6 +5,7 @@ import os
 
 name = []
 number = []
+EEGlab_var = []
 class App:
     def __init__(self, LabRecorder_path, Keybord_path, EEG_path, impedence_path, proccess):
         #setting title
@@ -19,7 +20,7 @@ class App:
         alignstr = '%dx%d+%d+%d' % (width, height, (screenwidth - width) / 2, (screenheight - height) / 2)
         root.geometry(alignstr)
         root.resizable(width=False, height=False)
-        self.EEG_var = 0
+        self.EEGlab_var = 0
         self.Keyboard_var = 0
         self.LabRecorder_var = 0
         self.Ni_var = 0
@@ -153,8 +154,10 @@ class App:
         self.name = self.name.get()
         global name
         global number
+        global EEGlab_var
         name.append(self.name)
         number.append(self.num)
+        EEGlab_var.append(self.EEGlab_var)
         self.root.destroy()
 
     def cancel(self):
@@ -162,7 +165,7 @@ class App:
         quit()
 
     def startEEG(self):
-        self.EEG_var = 1
+        self.EEGlab_var = 1
         os.startfile(self.EEG_path)
 
     def impedence_button_command(self):

@@ -48,7 +48,7 @@ Only_visual = False
 
 if not Only_visual:
     Ni_card = True
-    from GUI2 import App, name, number
+    from GUI2 import App, name, number, EEGlab_var
 
 # Choose the modality
 Random_foreperiods = False
@@ -145,6 +145,9 @@ after_response_time = 0.8
 Exp_start_time = pylsl.local_clock()
 # Choose the force levels
 force_level = [1, 3.5]
+# choose the margin for too high and too low for practice and experiment. example: force level 5, margin 2 so >7 or <3 is too high or low.
+force_margin_experiment = 1
+force_margin_pratice = 2
 # Choose the force levels
 Feedback = [1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -267,6 +270,7 @@ class Motor_reproduction_task(object):
         self.total_trial_num = 0
         self.cur_key = ''
         self.trigg_outlet = ''
+        self.redo_trial = False
 
         # experiments parameters
         self.screen_centery = self.screen.get_rect().centery
@@ -458,8 +462,9 @@ class Motor_reproduction_task(object):
         self.trigg_outlet.push_sample(['fix_end'])
         send_trigger(FIX_OFF)
 
-    def stimuli_display(self, stim_nr, color=stim_color):
+    def stimuli_display(self, stim_nr):
         '''
+        ### NAV
         Displays the stimuli on screen.
         :param color: tuple, color of stimuli
         :return:
@@ -502,6 +507,50 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_offs'])
             send_trigger(STIM2_OFF)
+
+
+    def stimuli_display_continuous(self, force_level, pr):
+        ### NAV
+        timeout_start = time.time()
+
+        while time.time() < timeout_start + after_response_time:
+
+            if between_process_force_list[-1] <= force_level - force_margin_pratice:
+                pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size)
+                clip =   pygame.Rect((0,0,self.screen.get_width(),self.screen.get_height()//2))
+                self.screen.set_clip(clip)
+                pygame.draw.circle(self.screen, RED, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size)
+                self.screen.set_clip(None)
+                pygame.display.flip()
+                if pr == 0:
+                    pygame.time.delay(500)
+                    self.redo_trial = True
+                    break
+
+            elif between_process_force_list[-1] >= force_level + force_margin_pratice:
+                pygame.draw.circle(self.screen, BLACK,
+                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size)
+                clip = pygame.Rect((0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
+                self.screen.set_clip(clip)
+                pygame.draw.circle(self.screen, RED,
+                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size)
+                self.screen.set_clip(None)
+                pygame.display.flip()
+                if pr == 0:
+                    pygame.time.delay(500)
+                    self.redo_trial = True
+                    break
+
+            else:
+                pygame.draw.circle(self.screen, BLACK,
+                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size)
+
+
 
     def force_calibration(self, force_lvl, zone,  color=stim_color):
         '''
@@ -601,6 +650,10 @@ class Motor_reproduction_task(object):
 
         # which level of force to use
         # if Trial_nr == 0:
+        if not Only_visual:
+            # Force calibration end
+            self.force_calibration(force_lvl, 2)
+
         if force_lvl == force_level[0]:
             self.display_text_on_screen(text_str='LOW')
         # elif force_lvl == force_level[1]:
@@ -612,8 +665,7 @@ class Motor_reproduction_task(object):
         if Pr == 1:
             if force_lvl == force_level[0]:
                 self.display_text_on_screen(text_str='LOW')
-            # elif force_lvl == force_level[1]:
-            #     self.display_text_on_screen(text_str='MEDIUM')
+
             else:
                 self.display_text_on_screen(text_str='HIGH')
 
@@ -638,12 +690,21 @@ class Motor_reproduction_task(object):
         # second jitter
         self.wait_code(PreStim)
         self.stimuli_display(3)
-        if not Only_visual:
-            # Force calibration end
-            self.force_calibration(force_lvl, 2)
-        self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['trial_end'])
-        send_trigger(TRIAL_END)
+        self.stimuli_display_continuous(force_lvl,Pr)
+        if self.redo_trial == True:
+            self.redo_trial = False
+            self.trigg_outlet.push_sample(['trial_end'])
+            send_trigger(TRIAL_END)
+            self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
+            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
+            self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
+
+        else:
+            self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
+            send_trigger(TRIAL_END)
+            self.trigg_outlet.push_sample(['trial_end'])
+            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
+
 
 if __name__ == '__main__':
 
@@ -682,7 +743,7 @@ if __name__ == '__main__':
         if app.Quit_var == 0:
 
             # message if EEG is not activated
-            if app.EEG_var == 0:
+            if app.EEGlab_var == 0:
                 root2 = tk.Tk()
                 root2.withdraw()
                 result = tk.messagebox.askokcancel(title=None,
@@ -721,7 +782,8 @@ if __name__ == '__main__':
 
     if not Only_visual:
         # use the socket function to interact with the lsl
-        s = socket.create_connection(("localhost", 22345))
+        if EEGlab_var == 1:
+            s = socket.create_connection(("localhost", 22345))
         # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
         # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
 
