@@ -173,7 +173,7 @@ for n in range(2):
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
         nr_foreperiods_block = 10  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 8      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_blocks = 20      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # practice
