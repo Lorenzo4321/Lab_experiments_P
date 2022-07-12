@@ -187,17 +187,15 @@ for n in range(2):
         force_pool_1 = np.full((nr_blocks//2,nr_foreperiods_block), force_level[0])
         force_pool_2 = np.full((nr_blocks//2,nr_foreperiods_block), force_level[1])
         force_pool = np.vstack((force_pool_1, force_pool_2))
+        np.random.shuffle(force_pool)
         foreperiod_pool_1 = np.full((nr_blocks//2,nr_foreperiods_block), foreperiods[0])
         foreperiod_pool_2 = np.full((nr_blocks//2,nr_foreperiods_block), foreperiods[1])
         foreperiod_pool_3 = np.full((nr_blocks // 2, nr_foreperiods_block), foreperiods[2])
         foreperiods_pool = np.vstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
-
-        np.random.shuffle(foreperiods_pool)
-        np.random.shuffle(foreperiods_pool)
         foreperiods_pool = np.transpose(foreperiods_pool)
         rng = np.random.default_rng()
         foreperiods_pool = rng.permuted(foreperiods_pool, axis=1)
-        
+
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):
