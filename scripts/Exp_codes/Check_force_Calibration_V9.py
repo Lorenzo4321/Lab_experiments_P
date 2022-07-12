@@ -171,7 +171,7 @@ for n in range(2):
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
         nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 4      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_blocks = 20      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # practice
@@ -183,18 +183,18 @@ for n in range(2):
         # experiment
         # foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         # force_pool  = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
-        Pre_stim_ITI = np.full((nr_blocks, nr_foreperiods_block), 1.5)
-        force_pool_1 = np.full((nr_blocks//2,nr_foreperiods_block), force_level[0])
-        force_pool_2 = np.full((nr_blocks//2,nr_foreperiods_block), force_level[1])
-        force_pool = np.vstack((force_pool_1, force_pool_2))
-        np.random.shuffle(force_pool)
-        foreperiod_pool_1 = np.full((nr_blocks//2,nr_foreperiods_block), foreperiods[0])
-        foreperiod_pool_2 = np.full((nr_blocks//2,nr_foreperiods_block), foreperiods[1])
-        foreperiod_pool_3 = np.full((nr_blocks // 2, nr_foreperiods_block), foreperiods[2])
-        foreperiods_pool = np.vstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
-        foreperiods_pool = np.transpose(foreperiods_pool)
+        foreperiod_pool_1 = np.full((1,nr_foreperiods_block), foreperiods[0])
+        foreperiod_pool_2 = np.full((1,nr_foreperiods_block), foreperiods[1])
+        foreperiod_pool_3 = np.full((1, nr_foreperiods_block), foreperiods[2])
+        foreperiods_pool = np.hstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
+        foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
         rng = np.random.default_rng()
         foreperiods_pool = rng.permuted(foreperiods_pool, axis=1)
+        force_pool_1 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[0])
+        force_pool_2 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[1])
+        force_pool = np.vstack((force_pool_1, force_pool_2))
+        np.random.shuffle(force_pool)
+        Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
 
 
 if not Only_visual:
