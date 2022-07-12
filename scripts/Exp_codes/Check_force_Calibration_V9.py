@@ -23,8 +23,8 @@ from ctypes import windll # for the parallel drivers
 
 # Choose the computer
 at_lab = True
-Display2_pc = False
-EEG_laptop = False
+Display2_pc = True
+EEG_laptop = True
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
@@ -51,7 +51,7 @@ if not Only_visual:
     from GUI2 import App, name, number
 
 # Choose the modality
-Random_foreperiods = True
+Random_foreperiods = False
 Random_force = False
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
@@ -121,13 +121,14 @@ YELLOW = (255, 255, 0)
 GREEN = (69, 229, 33)
 GREY = (167, 167, 167)
 LIGHT_GREY = (120, 120, 120)
+LIGHT_LIGHT_GREY = (140, 140, 140)
 DARK_GREY = (50, 50, 50)
 LIGHT_BLUE = (0, 255, 255)
 
 # Position
 stim_color = BLACK
 Screen_Col = LIGHT_GREY
-Cal_color = DARK_GREY
+Cal_color = LIGHT_LIGHT_GREY
 # Screen_Col_response_window = DARK_DARK_DARK_GREY
 stim_circle_size = 30
 fixation_size = 3
@@ -468,7 +469,7 @@ class Motor_reproduction_task(object):
             pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                stim_circle_size)
         else:
-            pygame.draw.circle(self.screen, DARK_GREY, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                stim_circle_size)
 
         pygame.display.flip()
