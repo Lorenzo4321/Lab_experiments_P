@@ -146,7 +146,7 @@ after_response_time = 0.8
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the force levels
-force_level = [0, 3]
+force_level = [0, 2]
 # Choose the force levels
 Feedback = [1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -168,11 +168,11 @@ for n in range(2):
         nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
-        foreperiods = [1, 2.5, 4]
+        foreperiods = [1, 3, 6]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 20      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 3  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 8      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # experiment
