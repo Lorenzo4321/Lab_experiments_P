@@ -150,7 +150,7 @@ force_level = [1, 4]
 # Choose the force levels
 Feedback = [1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
-force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
+# force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 time_in_range = 0.1
 # Choose the jitter between the fixation and the stimulus start
 jit_low = 1
