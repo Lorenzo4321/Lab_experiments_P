@@ -53,7 +53,7 @@ if not Only_visual:
 # Choose the modality
 Random_foreperiods = False
 Random_force = False
-Practice_mood = False  # False = Skip the practice
+Practice_mood = True  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
@@ -164,15 +164,15 @@ for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = [2.5]
-        nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [1, 3, 6]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 3  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 8      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 2      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # experiment
@@ -314,20 +314,30 @@ class Motor_reproduction_task(object):
     def ExpEmpty_instruction(self, Pr):
 
         self.display_text_on_screen(
-            text_str='In this part you will see two dot appearing on the screen, inside an empty circle',
+            text_str='This is a motor reproduction experiment',
+            text_str_2='To complete the experiment you will have to use different force level',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='In the first part of each task you will see a word "FORCE", "NO FORCE" on the screen',
             text_str_2='The two dots will always appear in the center of the screen and are separated by a certain amount of time',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='After the second dot has disappeared, you will have a certain amount of time to make your response',
-            text_str_2='WHAT YOU HAVE TO DO: Reproduce the time between the two dots, using the force sensor',
+            text_str='Specifically, you will see two black dots appearing on the screen, inside an empty circle',
+            text_str_2='The two dots will always appear in the center of the screen and are separated by a certain amount of time',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='After the second black dot has disappeared, you will will see a third dot of a different colour',
+            text_str_2='WHAT YOU HAVE TO DO: Reproduce the time between the two dots. ',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='HOW TO DO THAT: after the second dot has disappeared, start pressing on the force sensor',
-            text_str_2='Press the sensor until a new black dot will appear . This signify that you have reached the required level of force',
-            text_str_3='After you see this black dot, you should try to maintain the force more stable as possible',
-            text_str_4='IMPORTANT: your task is to reproduce the same period of time, described by the first two dots',
+            text_str_2='',
+            text_str_3='',
+            text_str_4='',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
