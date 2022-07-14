@@ -53,7 +53,7 @@ if not Only_visual:
 # Choose the modality
 Random_foreperiods = False
 Random_force = False
-Practice_mood = True  # False = Skip the practice
+Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
@@ -171,8 +171,8 @@ for n in range(2):
         foreperiods = [1, 3, 6]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 2      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 20      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # experiment
@@ -528,20 +528,6 @@ class Motor_reproduction_task(object):
             while calibration:
                 if zone == 1:
                     self.Does_he_want_out()
-                    # force recording
-                    # force = between_process_force_list[-1]
-                    # force_reference_color = 170
-                    # force_gradient_color = round(Screen_Col[0] - force * ((force_reference_color - Screen_Col[0]) / force_lvl))
-                    # if force_gradient_color > force_reference_color:
-                    #     force_gradient_color = force_reference_color
-                    # pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                    #                    stim_circle_size, width=1)
-                    # pygame.draw.circle(self.screen, [force_gradient_color, force_gradient_color ,force_gradient_color],
-                    #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                    #                    stim_circle_size-1)
-                    # pygame.display.flip()
-                    # self.Does_he_want_out()
-                    # if force > force_lvl: #+ force_range[0]
                     self.wait_code(0.4)
                     self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
@@ -656,20 +642,20 @@ class Motor_reproduction_task(object):
         # which level of force to use
         # if Trial_nr == 0:
         if force_lvl == force_level[0]:
-            self.display_text_on_screen(text_str='LOW')
+            self.display_text_on_screen(text_str='NO FORCE')
         # elif force_lvl == force_level[1]:
         #     self.display_text_on_screen(text_str='MEDIUM')
         else:
-            self.display_text_on_screen(text_str='HIGH')
+            self.display_text_on_screen(text_str='FORCE')
 
         # which level of force to use (SHOWS IN EVERY TRIAL!!!)
         if Pr == 1:
             if force_lvl == force_level[0]:
-                self.display_text_on_screen(text_str='LOW')
+                self.display_text_on_screen(text_str='NO FORCE')
             # elif force_lvl == force_level[1]:
             #     self.display_text_on_screen(text_str='MEDIUM')
             else:
-                self.display_text_on_screen(text_str='HIGH')
+                self.display_text_on_screen(text_str='FORCE')
 
         self.wait_code(0.8)
         self.display_text_on_screen(text_str='PRESS!')
