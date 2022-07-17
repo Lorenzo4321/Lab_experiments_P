@@ -315,28 +315,27 @@ class Motor_reproduction_task(object):
 
         self.display_text_on_screen(
             text_str='This is a motor reproduction experiment',
-            text_str_2='To complete the experiment you will have to use different force level',
+            text_str_2='To complete the experiment you will have to use different force levels',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='In the first part of each task you will see a word "FORCE", "NO FORCE" on the screen',
+            text_str='In the first trial of each block you will see a word "FORCE", "NO FORCE" on the screen',
+            text_str_2='This will instruct you to either use or not the force in that specific block',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='In each task you will see two black dots appearing in sequence on the screen, inside an empty circle',
             text_str_2='The two dots will always appear in the center of the screen and are separated by a certain amount of time',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='Specifically, you will see two black dots appearing on the screen, inside an empty circle',
-            text_str_2='The two dots will always appear in the center of the screen and are separated by a certain amount of time',
+            text_str='After the second black dot has disappeared, you will will see a third dot of a different colour (a light grey)',
+            text_str_2='WHAT YOU HAVE TO DO: Reproduce the time interval between the first 2 blocks',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='After the second black dot has disappeared, you will will see a third dot of a different colour',
-            text_str_2='WHAT YOU HAVE TO DO: Reproduce the time between the two dots. ',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='HOW TO DO THAT: after the second dot has disappeared, start pressing on the force sensor',
-            text_str_2='',
-            text_str_3='',
+            text_str_2='HOW TO DO THAT',
+            text_str_3='1) in the case of NO FORCE, press the sensor only when the you judge that the time  ',
             text_str_4='',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()

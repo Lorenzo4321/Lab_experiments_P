@@ -30,7 +30,7 @@ data = []
 # terminal_config=TerminalConfiguration.RSE
 #def Ni_data_collection(between_process_force_list):
 with nidaqmx.Task() as task:
-    task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config = TerminalConfiguration.RSE)
+    task.ai_channels.add_ai_voltage_chan("Dev1/ai1", terminal_config = TerminalConfiguration.RSE)
     #task.read(number_of_samples_per_channel=1)
     # print("looking for an EEG stream...")
     #DAQmxGetReadAttribute()
