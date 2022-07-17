@@ -171,8 +171,8 @@ for n in range(2):
         foreperiods = [1, 3, 6]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 20      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 2      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # experiment
@@ -351,6 +351,11 @@ class Motor_reproduction_task(object):
             text_str_2='The empty circle will remain on the screen for all the experiment period',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='At the end of each trial there will be asked a simple judgement question',
+            text_str_2='You have to press the button "A" if you think was longer and "D" if you think was shorter',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
 
         if Pr == 1:
             self.display_text_on_screen(text_str='We will start with a small practice',
@@ -360,6 +365,13 @@ class Motor_reproduction_task(object):
     def Exp_start_screen(self):
 
         self.display_text_on_screen(text_str='Ready?',
+                                    text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+
+    def question_screen(self):
+
+        self.display_text_on_screen(text_str='Was the second interval longer or shorter?',
+                                    text_str_2='A = shorter                D = longer',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
@@ -401,8 +413,20 @@ class Motor_reproduction_task(object):
                         self.cur_key = "SPACE"
                         continue_flag = False
                         pygame.event.clear()
+                        # return cur_key
                         break
-
+                    if event.key == pygame.K_d:
+                        self.CSV_df_local.loc[self.total_trial_num, 'Time_judg'] = "Long"
+                        continue_flag = False
+                        pygame.event.clear()
+                        # return cur_key
+                        break
+                    if event.key == pygame.K_a:
+                        self.CSV_df_local.loc[self.total_trial_num, 'Time_judg'] = "Short"
+                        continue_flag = False
+                        pygame.event.clear()
+                        # return cur_key
+                        break
                     if event.key == pygame.K_ESCAPE:
                         # create CSV
                         Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
@@ -461,7 +485,7 @@ class Motor_reproduction_task(object):
         self.trigg_outlet.push_sample(['fix_end'])
         send_trigger(FIX_OFF)
 
-    def stimuli_display(self, stim_nr, color=stim_color):
+    def stimuli_display(self, stim_nr):
         '''
         Displays the stimuli on screen.
         :param color: tuple, color of stimuli
@@ -681,6 +705,9 @@ class Motor_reproduction_task(object):
         if not Only_visual:
             # Force calibration end
             self.force_calibration(force_lvl, 2)
+        self.CSV_df_local.loc[self.total_trial_num, 'Question_screen'] = pylsl.local_clock()
+        self.trigg_outlet.push_sample(['Question_screen'])
+        self.question_screen()
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_end'])
         send_trigger(TRIAL_END)
