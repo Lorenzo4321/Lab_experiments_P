@@ -23,8 +23,8 @@ from ctypes import windll # for the parallel drivers
 
 # Choose the computer
 at_lab = True
-Display2_pc = True
-EEG_laptop = True
+Display2_pc = False
+EEG_laptop = False
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
@@ -37,21 +37,24 @@ if at_lab is True and Display2_pc is True:
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
-    csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
+    csv_output_local = r"c:\Users\lorenzog\Documents\MATLAB\My_Projects\Force_Experiments_MAT\Data\Tests\CSV\\"
 else:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     csv_output_local = r"c:\Users\loren\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 
 
 # Choose if using force or not
-Only_visual = False
+Only_visual = True
 
 if not Only_visual:
     Ni_card = True
     from GUI2 import App, name, number
+else:
+    name = "Prova"
+    number = "1"
 
 # Choose the modality
-Random_foreperiods = True
+Random_foreperiods = False
 Random_force = False
 Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
@@ -166,50 +169,44 @@ for n in range(2):
         ###### PRACTICE #######
         foreperiods = [3]
         nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 1  # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
-        foreperiods = [2, 4]
+        foreperiods = [0.5, 1.5, 3.5]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 10  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 20    # nr blocks. Each force level is separated per condition (separated by breaks)
-
+        nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 2    # nr blocks. Each force level is separated per condition (separated by breaks)
     if n == 0:
-        # practice
-        force_pool_PR  = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        foreperiods_pool_PR = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, (nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
-        Reproduction_ITI_PR = np.random.uniform(rep_jit_low, rep_jit_high, (nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
-        for i in range(nr_blocks):
-            Cond_Foreperiod = np.array([])
-            Cond_Force = np.array([])
-            for c in range(len(foreperiods)):
-                force_rep = np.repeat(force_level[c], len(foreperiods))
-                foreperiods = np.array(foreperiods)
-                Pair_cond = np.vstack((foreperiods, force_rep))
-                Cond_Foreperiod = np.append(Cond_Foreperiod, Pair_cond[0,:])
-                Cond_Force = np.append(Cond_Force, Pair_cond[1,:])
-            Cond_Block = np.vstack((Cond_Foreperiod, Cond_Force))
-            Cond_Block = np.repeat(Cond_Block, nr_foreperiods_block, axis=1)
-            if not Random_force:
-                foreperiods_pool_PR[i, :] = Cond_Block[0, :]
-                force_pool_PR[i, :] = Cond_Block[1, :]
-            else:
-                np.random.shuffle(np.transpose(Cond_Block))
-                foreperiods_pool_PR[i, :] = Cond_Block[0, :]
-                force_pool_PR[i, :] = Cond_Block[1, :]
+        # experiment
+        # foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        # force_pool  = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
+        foreperiods_pool = foreperiod_pool_1
+        foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
+        rng = np.random.default_rng()
+        foreperiods_pool_PR = rng.permuted(foreperiods_pool, axis=1)
+        force_pool_1 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[0])
+        force_pool_2 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[1])
+        force_pool_PR = np.vstack((force_pool_1, force_pool_2))
+        np.random.shuffle(force_pool_PR)
+        Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
     else:
         # experiment
-        foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        # foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         # force_pool  = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
-        # Pre_stim_ITI = np.random.uniform(jit_low, jit_high, (nr_blocks, nr_foreperiods_block))
-        Pre_stim_ITI = np.full((nr_blocks, nr_foreperiods_block), 1.5)
-        Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, (nr_blocks, nr_foreperiods_block))
-        force_pool_f1 = np.full((nr_blocks//2,nr_foreperiods_block), force_level[0])
-        force_pool_f2 = np.full((nr_blocks//2,nr_foreperiods_block), force_level[1])
-        force_pool = np.vstack((force_pool_f1, force_pool_f2))
+        foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
+        foreperiod_pool_2 = np.full((1, nr_foreperiods_block), foreperiods[1])
+        foreperiod_pool_3 = np.full((1, nr_foreperiods_block), foreperiods[2])
+        foreperiods_pool = np.hstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
+        foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
+        rng = np.random.default_rng()
+        foreperiods_pool = rng.permuted(foreperiods_pool, axis=1)
+        force_pool_1 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[0])
+        force_pool_2 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[1])
+        force_pool = np.vstack((force_pool_1, force_pool_2))
         np.random.shuffle(force_pool)
+        Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):
@@ -642,6 +639,7 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_end'])
         send_trigger(TRIAL_END)
+        # self.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
 
 if __name__ == '__main__':
 
@@ -753,6 +751,8 @@ if __name__ == '__main__':
                     Trial_force = force_pool_PR[Active_Block, Active_trial]
                     Trial_feed = Feedback[0]
                     Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+                    Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                                   index=False)
 
     send_trigger(TRAINING_OFF)
     Practice = 0
@@ -761,8 +761,8 @@ if __name__ == '__main__':
     Experiment.Exp_start_screen()
     trigg_outlet.push_sample(['Exp_start'])
     send_trigger(EXPERIMENT_START)
-    for Active_Block in range(len(Reproduction_ITI)):
-        for Active_trial in range(len(Reproduction_ITI[0])):
+    for Active_Block in range(len(foreperiods_pool)):
+        for Active_trial in range(len(foreperiods_pool[0])):
             if Random_foreperiods:
                 trial_SOA = Reproduction_ITI[Active_Block, Active_trial]
             else:
@@ -771,6 +771,7 @@ if __name__ == '__main__':
             Trial_force = force_pool[Active_Block, Active_trial]
             Trial_feed = Feedback
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+            Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
 
         if Active_Block == len(foreperiods_pool) - 1:
             trigg_outlet.push_sample(['Exp_end'])
