@@ -164,15 +164,15 @@ for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = [2.5]
-        nr_foreperiods_block = 2  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 3  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [1, 3, 6]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 2      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 16      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # experiment
@@ -187,7 +187,7 @@ for n in range(2):
         force_pool_2 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[1])
         force_pool_PR = np.vstack((force_pool_1, force_pool_2))
         np.random.shuffle(force_pool_PR)
-        Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
+        Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
     else:
         # experiment
         # foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
@@ -335,13 +335,20 @@ class Motor_reproduction_task(object):
         self.wait_for_press()
         self.display_text_on_screen(
             text_str_2='HOW TO DO THAT',
-            text_str_3='1) in the case of NO FORCE, press the sensor only when the you judge that the time  ',
-            text_str_4='',
+            text_str_3='1) in the case of FORCE, you will have to press the sensor from the start of the task',
+            text_str_4="When you think that you reproduce the right amount of time, you just need to release the sensor",
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
+            text_str_2='HOW TO DO THAT',
+            text_str_3="2) in the case of NO FORCE, you won't have to press the sensor from the start of the task",
+            text_str_4="When you think that you reproduce the right amount of time, you have to press the sensor as you would press a button",
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+
+        self.display_text_on_screen(
             text_str='The trial is divided in blocks',
-            text_str_2='At the start of each block you will see which level of force to use in that specific block (low/high)',
+            text_str_2='At the start of each block you will see if you will have to use the force or not',
             text_str_3='This will help you to reach the correct level of force',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
@@ -597,6 +604,10 @@ class Motor_reproduction_task(object):
                             force_gradient_color = force_reference_color
                         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size, width=1)
+                        if force_gradient_color > 255:
+                            force_gradient_color = 255
+                        elif force_gradient_color < 0:
+                            force_gradient_color = 0
                         pygame.draw.circle(self.screen, [force_gradient_color, force_gradient_color ,force_gradient_color],
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size-1)
@@ -681,8 +692,9 @@ class Motor_reproduction_task(object):
                 self.display_text_on_screen(text_str='FORCE')
 
         self.wait_code(0.8)
-        self.display_text_on_screen(text_str='PRESS!')
-        self.wait_code(0.6)
+        if force_lvl == force_level[0]:
+            self.display_text_on_screen(text_str='PRESS')
+            self.wait_code(0.6)
         # permanent display
         self.permanent_display()
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
@@ -704,9 +716,9 @@ class Motor_reproduction_task(object):
         if not Only_visual:
             # Force calibration end
             self.force_calibration(force_lvl, 2)
-        self.CSV_df_local.loc[self.total_trial_num, 'Question_screen'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['Question_screen'])
-        self.question_screen()
+        # self.CSV_df_local.loc[self.total_trial_num, 'Question_screen'] = pylsl.local_clock()
+        # self.trigg_outlet.push_sample(['Question_screen'])
+        # self.question_screen()
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_end'])
         send_trigger(TRIAL_END)
@@ -814,9 +826,12 @@ if __name__ == '__main__':
         send_trigger(INSTR_OFF)
         trigg_outlet.push_sample(['Practice_start'])
         send_trigger(TRAINING_ONS)
-        for Active_Block in range(len(Reproduction_ITI_PR)):
-            for Active_trial in range(len(Reproduction_ITI_PR[0])):
-                    trial_SOA = Reproduction_ITI_PR[Active_Block, Active_trial]
+        for Active_Block in range(len(foreperiods_pool)):
+            for Active_trial in range(len(foreperiods_pool[0])):
+                if Random_foreperiods:
+                    trial_SOA = Reproduction_ITI[Active_Block, Active_trial]
+                else:
+                    trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
                     Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
                     Trial_force = force_pool_PR[Active_Block, Active_trial]
                     Trial_feed = Feedback[0]
