@@ -910,9 +910,9 @@ if __name__ == '__main__':
     if Practice_mood is True:
         # send_trigger(PR_INSTR_ONS)
         Experiment.force_instruction_practice()
-        trigg_outlet.push_sample(['Exp_instr_practice'])
+        # trigg_outlet.push_sample(['Exp_instr_practice'])
         # send_trigger(INSTR_OFF)
-        trigg_outlet.push_sample(['Practice_start'])
+        # trigg_outlet.push_sample(['Practice_start'])
         # send_trigger(TRAINING_ONS)
         for Active_Block in range(len(foreperiods_pool_PR)):
             for Active_trial in range(len(foreperiods_pool_PR[0])):
@@ -926,12 +926,24 @@ if __name__ == '__main__':
                     Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
+            if Active_Block == len(foreperiods_pool_PR) - 1:
+                trigg_outlet.push_sample(['Exp_end'])
+                send_trigger(EXPERIMENT_END)
+                Experiment.display_text_on_screen(text_str='Good! You finished the practice',
+                                                  text_str_2='to continue, Press SPACE key')
+                Experiment.wait_for_press()
+            else:
+                Experiment.no_force_instruction_practice()
+                # trigg_outlet.push_sample(['Break_start'])
+                # send_trigger(BREAK_ONSET)
+                # trigg_outlet.push_sample(['Break_end'])
+                # send_trigger(BREAK_OFFSET)
 
     send_trigger(TRAINING_OFF)
     Practice = 0
     if Instructions is True:
         Experiment.real_exp_instructions()
-    trigg_outlet.push_sample(['Exp_start'])
+    # trigg_outlet.push_sample(['Exp_start'])
     # send_trigger(EXPERIMENT_START)
     for Active_Block in range(len(foreperiods_pool)):
         for Active_trial in range(len(foreperiods_pool[0])):
