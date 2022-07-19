@@ -321,15 +321,15 @@ class Motor_reproduction_task(object):
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='We will start with a small practice',
-            text_str_2='The practice is divided in 2 parts, this will help you to understand how to use the force correctly throughout the experiment',
-            text_str_3='We will start now with the first one',
+            text_str_2='This will help you to understand how to use the force correctly throughout the experiment',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
     def force_instruction_practice(self):
 
         self.display_text_on_screen(
-            text_str='In this part, before the start of each trial you will see a screen with the word FORCE followed by a screen with the word PRESS',
-            text_str_2='After these screens, a static black empty circle will appear in the center of the screen',
+            text_str='In this part, before the start of each trial you will see a screen with the word FORCE',
+            text_str_2='This screen will be followed by another screen with the word PRESS',
+            text_str_3='After these screens, a static black empty circle will appear in the center of the screen',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
@@ -341,7 +341,7 @@ class Motor_reproduction_task(object):
         self.display_text_on_screen(
             text_str='At a certain moment you will see a small red dot appearing inside the empty circle',
             text_str_2='This means that you have reached the RIGHT AMOUNT OF FORCE',
-            text_str_3='IMPORTANT: from this moment, what you have to do is to MAINTAIN THE FORCE AS STABLE AS POSSIBLE TILL THE END OF THE TRIAL',
+            text_str_3='IMPORTANT: from this moment, what you have to do is to MAINTAIN THE FORCE AS STABLE AS POSSIBLE',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
@@ -395,6 +395,10 @@ class Motor_reproduction_task(object):
             text_str_2='in this case, when you think that the reproduction period is finished, you will have to press the the force transducer',
             text_str_3='IMPORTANT: the force transducer is sensible enough, you do not need a big pressure!',
             text_str_4='Press it like you would press a key in the keyboard',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='As before, your response (end of the reproduction) will be marked by a black dot.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(text_str='If the instruction are clear, you can start with the second part of the practice',
@@ -771,22 +775,11 @@ class Motor_reproduction_task(object):
         # if Trial_nr == 0:
         if force_lvl == force_level[0]:
             self.display_text_on_screen(text_str='NO FORCE')
-        # elif force_lvl == force_level[1]:
-        #     self.display_text_on_screen(text_str='MEDIUM')
         else:
             self.display_text_on_screen(text_str='FORCE')
 
-        # which level of force to use (SHOWS IN EVERY TRIAL!!!)
-        if Pr == 1:
-            if force_lvl == force_level[0]:
-                self.display_text_on_screen(text_str='NO FORCE')
-            # elif force_lvl == force_level[1]:
-            #     self.display_text_on_screen(text_str='MEDIUM')
-            else:
-                self.display_text_on_screen(text_str='FORCE')
-
         self.wait_code(0.8)
-        if force_lvl == force_level[0]:
+        if force_lvl == force_level[1]:
             self.display_text_on_screen(text_str='PRESS')
             self.wait_code(0.6)
         # permanent display
