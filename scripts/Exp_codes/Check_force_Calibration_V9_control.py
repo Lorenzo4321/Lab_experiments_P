@@ -188,7 +188,6 @@ for n in range(2):
         force_pool_1 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[0])
         force_pool_2 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[1])
         force_pool_PR = np.vstack((force_pool_2, force_pool_1))
-        np.random.shuffle(force_pool_PR)
         Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
     else:
         ###### REAL EXPERIMENT #######
@@ -722,12 +721,11 @@ class Motor_reproduction_task(object):
                                        stim_circle_size)
                     self.screen.set_clip(None)
                     pygame.display.flip()
-                    if pr == 0:
-                        pygame.time.delay(200)
-                        self.redo_trial = True
-                        self.display_text_on_screen('Redo tiral')
-                        pygame.time.delay(1000)
-                        break
+                    pygame.time.delay(200)
+                    self.redo_trial = True
+                    self.display_text_on_screen('Redo tiral')
+                    pygame.time.delay(1000)
+                    break
 
                 elif between_process_force_list[-1] <= force_level[1] - force_margin[pr]:
                     pygame.draw.circle(self.screen, BLACK,
@@ -740,13 +738,12 @@ class Motor_reproduction_task(object):
                                        stim_circle_size)
                     self.screen.set_clip(None)
                     pygame.display.flip()
-                    if pr == 0:
-                        pygame.time.delay(200)
-                        self.redo_trial = True
-                        self.redo_trial = True
-                        self.display_text_on_screen('Redo tiral')
-                        pygame.time.delay(1000)
-                        break
+                    pygame.time.delay(200)
+                    self.redo_trial = True
+                    self.redo_trial = True
+                    self.display_text_on_screen('Redo tiral')
+                    pygame.time.delay(1000)
+                    break
 
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
@@ -982,10 +979,6 @@ if __name__ == '__main__':
 
     time.sleep(3)
 
-    # create CSV
-    # if not Only_visual:
-    #     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-    # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
     # End of the experiment
     pygame.display.quit()
     pygame.quit()
