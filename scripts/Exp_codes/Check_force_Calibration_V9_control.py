@@ -168,15 +168,15 @@ for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = [2.5]
-        nr_foreperiods_block = 3  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [0.5, 1.5, 2.5]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 16      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 2      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         # experiment
@@ -557,8 +557,6 @@ class Motor_reproduction_task(object):
         self.permanent_display()
         # if zone == 1:
         calibration = True
-        # else:
-        #     contraction = True
         if force_lvl == force_level[0]:
             while calibration:
                 if zone == 1:
@@ -576,7 +574,6 @@ class Motor_reproduction_task(object):
                     send_trigger(STIM_CAL_START_OFFS)
                     self.permanent_display()
                     pygame.display.flip()
-                    # Start_isometric_time = pylsl.local_clock()
                     break
                 else:
                     self.Does_he_want_out()
@@ -757,19 +754,16 @@ class Motor_reproduction_task(object):
         # Fix to stim delay
         self.stimuli_display(1)
         self.wait_code(trial_SOA, indicator=True, force_condition=force_lvl, pr=Pr)
-        if self.redo_trial == False:
+        if not self.redo_trial:
             self.stimuli_display(2)
             # second jitter
             self.wait_code(PreStim, indicator=True, force_condition=force_lvl, pr=Pr)
-            if self.redo_trial == False:
+            if not self.redo_trial:
                 self.stimuli_display(3)
                 if not Only_visual:
                     # Force calibration end
                     self.force_calibration(force_lvl, 2,  indicator=True, pr=Pr, foreperiod=Foreperiod)
-                # self.CSV_df_local.loc[self.total_trial_num, 'Question_screen'] = pylsl.local_clock()
-                # self.trigg_outlet.push_sample(['Question_screen'])
-                # self.question_screen()
-        if self.redo_trial == True:
+        if self.redo_trial:
             self.redo_trial = False
             self.trigg_outlet.push_sample(['trial_end'])
             send_trigger(TRIAL_END)
@@ -897,6 +891,8 @@ if __name__ == '__main__':
                     Trial_force = force_pool_PR[Active_Block, Active_trial]
                     Trial_feed = Feedback[0]
                     Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+                    Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                                   index=False)
 
     send_trigger(TRAINING_OFF)
     Practice = 0
@@ -915,6 +911,8 @@ if __name__ == '__main__':
             Trial_force = force_pool[Active_Block, Active_trial]
             Trial_feed = Feedback
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+            Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+
 
         if Active_Block == len(foreperiods_pool) - 1:
             trigg_outlet.push_sample(['Exp_end'])
@@ -939,8 +937,8 @@ if __name__ == '__main__':
     time.sleep(3)
 
     # create CSV
-    if not Only_visual:
-        Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+    # if not Only_visual:
+    #     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
     # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
     # End of the experiment
     pygame.display.quit()
