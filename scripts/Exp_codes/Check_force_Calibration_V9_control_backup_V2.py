@@ -322,7 +322,7 @@ class Motor_reproduction_task(object):
             text_str_2='The practice is divided in 2 parts, this will help you to understand how to use the force correctly throughout the experiment',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
-    def force_instruction(self, Pr):
+    def force_instruction_practice(self):
 
         self.display_text_on_screen(
             text_str='In this part, before the start of each trial you will see a screen with the word FORCE followed by a screen with the word PRESS',
@@ -360,13 +360,11 @@ class Motor_reproduction_task(object):
             text_str_3='In both the cases, the trial will be wrong and you will have to repeat it',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
+        self.display_text_on_screen(text_str='If the instruction are clear, you can start with the first part of the practice',
+                                       text_str_5='To continue, press SPACE')
+        self.wait_for_press()
 
-        if Pr == 1:
-            self.display_text_on_screen(text_str='If the instruction are clear, you can start with the first part of the practice',
-                                           text_str_5='To continue, press SPACE')
-            self.wait_for_press()
-
-    def no_force_instruction(self, Pr):
+    def no_force_instruction_practice(self):
 
         self.display_text_on_screen(
             text_str='AMAZING!',
@@ -397,17 +395,35 @@ class Motor_reproduction_task(object):
             text_str_4="When you think that you reproduce the right amount of time, you just need to release the sensor",
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
-
-        if Pr == 1:
-            self.display_text_on_screen(text_str='If the instruction are clear, you can start with the first part of the practice',
-                                           text_str_5='To continue, press SPACE')
-            self.wait_for_press()
-
-    def Exp_start_screen(self):
-
-        self.display_text_on_screen(text_str='Ready?',
-                                    text_str_5='To continue, press SPACE')
+        self.display_text_on_screen(text_str='If the instruction are clear, you can start with the second part of the practice',
+                                       text_str_5='To continue, press SPACE')
         self.wait_for_press()
+
+    def real_exp_instructions(self):
+            self.display_text_on_screen(
+                text_str='WONDERFUL!',
+                text_str_2='Now you are ready for the real experiment!',
+                text_str_5='To continue, press SPACE')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='In the real experiment you will play with both the force conditions',
+                text_str_5='To continue, press SPACE')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='throughout the experiment you will have brakes after a certain amount of trials',
+                text_str_2='During this period you can relax a bit',
+                text_str_3='You can restart automatically a new trial pressing SPACE',
+                text_str_5='To continue, press SPACE')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='You can call the experimenter in every moment during the experiment',
+                text_str_5='To continue, press SPACE')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='After this screen you will start with the real experiment',
+                text_str_2='Ready?',
+                text_str_5='To continue, press SPACE')
+            self.wait_for_press()
 
     def question_screen(self):
 
@@ -892,13 +908,12 @@ if __name__ == '__main__':
     if Instructions is True:
         Experiment.Exp1_intro()
     if Practice_mood is True:
-        Experiment.ExpEmpty_instruction(Practice)
+        # send_trigger(PR_INSTR_ONS)
+        Experiment.force_instruction_practice()
         trigg_outlet.push_sample(['Exp_instr_practice'])
-        send_trigger(INSTR_ONS)
-        Experiment.Exp_start_screen()
-        send_trigger(INSTR_OFF)
+        # send_trigger(INSTR_OFF)
         trigg_outlet.push_sample(['Practice_start'])
-        send_trigger(TRAINING_ONS)
+        # send_trigger(TRAINING_ONS)
         for Active_Block in range(len(foreperiods_pool_PR)):
             for Active_trial in range(len(foreperiods_pool_PR[0])):
                 if Random_foreperiods:
@@ -915,10 +930,9 @@ if __name__ == '__main__':
     send_trigger(TRAINING_OFF)
     Practice = 0
     if Instructions is True:
-        Experiment.ExpEmpty_instruction(Practice)
-    Experiment.Exp_start_screen()
+        Experiment.real_exp_instructions()
     trigg_outlet.push_sample(['Exp_start'])
-    send_trigger(EXPERIMENT_START)
+    # send_trigger(EXPERIMENT_START)
     for Active_Block in range(len(foreperiods_pool)):
         for Active_trial in range(len(foreperiods_pool[0])):
             if Random_foreperiods:
