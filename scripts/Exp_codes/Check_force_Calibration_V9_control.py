@@ -163,6 +163,7 @@ rep_jit_high = 5
 #scond value = margine in experiment mode
 force_margin = [2,1]
 
+
 for n in range(2):
     if n == 0:
         ###### PRACTICE #######
@@ -179,6 +180,8 @@ for n in range(2):
 
     if n == 0:
         # experiment
+        # foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        # force_pool  = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         foreperiod_pool_1 = np.full((1,nr_foreperiods_block), foreperiods[0])
         foreperiods_pool = foreperiod_pool_1
         foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
@@ -187,11 +190,12 @@ for n in range(2):
         force_pool_1 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[0])
         force_pool_2 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[1])
         force_pool_PR = np.vstack((force_pool_1, force_pool_2))
-        # np.random.shuffle(force_pool_PR)
-        force_pool_PR = rng.permuted(force_pool_PR, axis=0)
+        np.random.shuffle(force_pool_PR)
         Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
     else:
         # experiment
+        # foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        # force_pool  = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         foreperiod_pool_1 = np.full((1,nr_foreperiods_block), foreperiods[0])
         foreperiod_pool_2 = np.full((1,nr_foreperiods_block), foreperiods[1])
         foreperiod_pool_3 = np.full((1, nr_foreperiods_block), foreperiods[2])
@@ -202,9 +206,7 @@ for n in range(2):
         force_pool_1 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[0])
         force_pool_2 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[1])
         force_pool = np.vstack((force_pool_1, force_pool_2))
-        # Cond_1 = np.vstack((force_pool_1, force_pool_2))
-        # np.random.shuffle(force_pool)
-        force_pool = rng.permuted(force_pool, axis=0)
+        np.random.shuffle(force_pool)
         Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
 
 
@@ -485,8 +487,8 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Fix_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['fix_start'])
         send_trigger(FIX_ONS)
-        # pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size)
-        # pygame.display.flip()
+        pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size)
+        pygame.display.flip()
         self.wait_code(fixation_time)
         # self.screen.fill(Screen_Col)
         # pygame.display.flip()
@@ -673,13 +675,13 @@ class Motor_reproduction_task(object):
                     pygame.draw.circle(self.screen, RED, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size)
                     self.screen.set_clip(None)
-                    # pygame.display.flip()
-                    # if pr == 0:
-                    #     pygame.time.delay(200)
-                    #     self.redo_trial = True
-                    #     self.display_text_on_screen('WARNING: Your force was too high!')
-                    #     pygame.time.delay(800)
-                    break
+                    pygame.display.flip()
+                    if pr == 0:
+                        pygame.time.delay(200)
+                        self.redo_trial = True
+                        self.display_text_on_screen('Redo tiral')
+                        pygame.time.delay(1000)
+                        break
 
                 elif between_process_force_list[-1] <= force_level[1] - force_margin[pr]:
                     pygame.draw.circle(self.screen, BLACK,
@@ -692,13 +694,13 @@ class Motor_reproduction_task(object):
                                        stim_circle_size)
                     self.screen.set_clip(None)
                     pygame.display.flip()
-                    # if pr == 0:
-                    #     pygame.time.delay(800)
-                    #     self.redo_trial = True
-                    #     self.redo_trial = True
-                    #     self.display_text_on_screen('WARNING: Your force was too high!')
-                    #     pygame.time.delay(1000)
-                    break
+                    if pr == 0:
+                        pygame.time.delay(200)
+                        self.redo_trial = True
+                        self.redo_trial = True
+                        self.display_text_on_screen('Redo tiral')
+                        pygame.time.delay(1000)
+                        break
 
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
@@ -713,7 +715,6 @@ class Motor_reproduction_task(object):
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
 
-        self.CSV_df_local.loc[self.total_trial_num, 'Condition'] = 'Empty rep'
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
@@ -849,16 +850,15 @@ if __name__ == '__main__':
                 if result is False:
                     quit()
 
-        if not Only_visual:
-            # use the socket function to interact with the lsl
-            if app.LabRecorder_var != 0:
-                s = socket.create_connection(("localhost", 22345))
-            # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
-            # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
-
         else:
             quit()
 
+    if not Only_visual:
+        # use the socket function to interact with the lsl
+        if EEGlab_var == 1:
+            s = socket.create_connection(("localhost", 22345))
+        # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
+        # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
 
     ''' 
     @@@@@@@@@@@@@@@@@@@@@@@@
@@ -882,8 +882,8 @@ if __name__ == '__main__':
         send_trigger(INSTR_OFF)
         trigg_outlet.push_sample(['Practice_start'])
         send_trigger(TRAINING_ONS)
-        for Active_Block in range(len(foreperiods_pool_PR)):
-            for Active_trial in range(len(foreperiods_pool_PR[0])):
+        for Active_Block in range(len(foreperiods_pool)):
+            for Active_trial in range(len(foreperiods_pool[0])):
                 if Random_foreperiods:
                     trial_SOA = Reproduction_ITI[Active_Block, Active_trial]
                 else:
@@ -947,12 +947,11 @@ if __name__ == '__main__':
     # close the stream
     if not Only_visual:
         # close the process
-        if app.LabRecorder_var != 0:
-            Ni_collect_process.terminate()
-            s.sendall(b"stop\n")
-            os.system("taskkill /f /im LabRecorder.exe")
-            if app.Keyboard_var != 0:
-                os.system("taskkill /f /im Keyboard.exe")
+        Ni_collect_process.terminate()
+        s.sendall(b"stop\n")
+        os.system("taskkill /f /im LabRecorder.exe")
+        if app.Keyboard_var != 0:
+            os.system("taskkill /f /im Keyboard.exe")
 
     exit()
     quit()

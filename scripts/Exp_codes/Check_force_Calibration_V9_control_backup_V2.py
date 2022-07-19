@@ -146,7 +146,7 @@ after_response_time = 0.8
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the force levels
-force_level = [0, 2]
+force_level = [0, 2.5]
 # Choose the force levels
 Feedback = [1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -161,7 +161,7 @@ rep_jit_high = 5
 # choose the margin for too high and too low for practice and experiment. example: force level 5, margin 2 so >7 or <3 is too high or low.
 #first value = margin in practice mode
 #scond value = margine in experiment mode
-force_margin = [2,1]
+force_margin = [0.7,0.2]
 
 for n in range(2):
     if n == 0:
@@ -186,9 +186,9 @@ for n in range(2):
         foreperiods_pool_PR = rng.permuted(foreperiods_pool, axis=1)
         force_pool_1 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[0])
         force_pool_2 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[1])
-        force_pool_PR = np.vstack((force_pool_1, force_pool_2))
+        force_pool_PR = np.vstack((force_pool_2, force_pool_1))
         # np.random.shuffle(force_pool_PR)
-        force_pool_PR = rng.permuted(force_pool_PR, axis=0)
+        # force_pool_PR = rng.permuted(force_pool_PR, axis=0)
         Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
     else:
         # experiment
@@ -311,29 +311,84 @@ class Motor_reproduction_task(object):
 
     def Exp1_intro(self):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
-                                    text_str_3='To continue, press SPACE')
+                                    text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='To complete the experiment you will have to use different force levels',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='We will start with a small practice',
+            text_str_2='The practice is divided in 2 parts, this will help you to understand how to use the force correctly throughout the experiment',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+    def force_instruction(self, Pr):
+
+        self.display_text_on_screen(
+            text_str='In this part, before the start of each trial you will see a screen with the word FORCE followed by a screen with the word PRESS',
+            text_str_2='After these screen, you will see a black empty in the center of the screen',
+            text_str_3='At this point you will must start to press the force transducer with you index finger',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='While you are pressing, you will see the colour gradient inside the empty circle changing consequently',
+            text_str_2='At a certain moment you will see a small red dot inside the circle, this means that you have reached the right amount of force',
+            text_str_3='From this moment, what you have to do is to maintain the force as stable as possible until the end of the trial',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='While maintaining teh force, you will see two black dots appearing in sequence inside the empty circle',
+            text_str_2='the two black dots are separated by a specific interval of time',
+            text_str_3='This is the interval of time that you have to memorize',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='After the second black dot has disappeared, you will will see a third dot of a different colour (a light grey), after a gap period',
+            text_str_2='At this point what you have to do is to reproduce the previous interval (between the black dots)',
+            text_str_3='HOW TO DO THAT: when you think that the same amount of time is passed, release the finger from the sensor',
+            text_str_4='The removal of the finger will be indicated by the appearance of a black dot',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='IMPORTANT: the maintenance of a constant force is required',
+            text_str_2='Big variations in force before the right time of response (at the end of reproduction period) will determine a wrong trial',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='In case your force will be to high, you will see the half-superior part of the circle become red',
+            text_str_2='In case your force will be to low, you will see the half-inferior part of the circle become red',
+            text_str_3='In both the cases, the trial will be wrong and you will have to repeat it',
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
-    def ExpEmpty_instruction(self, Pr):
+        if Pr == 1:
+            self.display_text_on_screen(text_str='If the instruction are clear, you can start with the first part of the practice',
+                                           text_str_5='To continue, press SPACE')
+            self.wait_for_press()
+
+    def no_force_instruction(self, Pr):
 
         self.display_text_on_screen(
-            text_str='This is a motor reproduction experiment',
-            text_str_2='To complete the experiment you will have to use different force levels',
+            text_str='AMAZING!',
+            text_str_2='Now we will pass to the second part of the practice',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='In the first trial of each block you will see a word "FORCE", "NO FORCE" on the screen',
-            text_str_2='This will instruct you to either use or not the force in that specific block',
+            text_str='In this case you will see a screen with the word no force "NO FORCE"',
+            text_str_2='Conversely from the first part, in this case you must not press the sensor till the end of the trial',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='In each task you will see two black dots appearing in sequence on the screen, inside an empty circle',
-            text_str_2='The two dots will always appear in the center of the screen and are separated by a certain amount of time',
+            text_str='The trials will be the same of the ones you met before',
+            text_str_2='There will be the same two 2 black dots separate by an amount of time that you have to memorize',
+            text_str_3='After these, a gap time and the light grey dots(that tells you the start of the reproduction period)',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='After the second black dot has disappeared, you will will see a third dot of a different colour (a light grey)',
-            text_str_2='WHAT YOU HAVE TO DO: Reproduce the time interval between the first 2 blocks',
+            text_str='WHAT IS DIFFERENT?',
+            text_str_2='in this case, when you think that the reproduction period is finished, you will have to press the the force transducer',
+            text_str_3='IMPORTANT: the force transducer is sensible enough, you do not need a big pressure',
+            text_str_4='Press it like you would press a key in the keyboard',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
@@ -342,32 +397,9 @@ class Motor_reproduction_task(object):
             text_str_4="When you think that you reproduce the right amount of time, you just need to release the sensor",
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(
-            text_str_2='HOW TO DO THAT',
-            text_str_3="2) in the case of NO FORCE, you won't have to press the sensor from the start of the task",
-            text_str_4="When you think that you reproduce the right amount of time, you have to press the sensor as you would press a button",
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-
-        self.display_text_on_screen(
-            text_str='The trial is divided in blocks',
-            text_str_2='At the start of each block you will see if you will have to use the force or not',
-            text_str_3='This will help you to reach the correct level of force',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='The beginning of each trial will be represented by a red dot sign appearing on the screen',
-            text_str_2='The empty circle will remain on the screen for all the experiment period',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='At the end of each trial there will be asked a simple judgement question',
-            text_str_2='You have to press the button "A" if you think was longer and "D" if you think was shorter',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
 
         if Pr == 1:
-            self.display_text_on_screen(text_str='We will start with a small practice',
+            self.display_text_on_screen(text_str='If the instruction are clear, you can start with the first part of the practice',
                                            text_str_5='To continue, press SPACE')
             self.wait_for_press()
 
@@ -439,7 +471,6 @@ class Motor_reproduction_task(object):
                     if event.key == pygame.K_ESCAPE:
                         # create CSV
                         Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                        # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -722,22 +753,11 @@ class Motor_reproduction_task(object):
         # if Trial_nr == 0:
         if force_lvl == force_level[0]:
             self.display_text_on_screen(text_str='NO FORCE')
-        # elif force_lvl == force_level[1]:
-        #     self.display_text_on_screen(text_str='MEDIUM')
         else:
             self.display_text_on_screen(text_str='FORCE')
 
-        # which level of force to use (SHOWS IN EVERY TRIAL!!!)
-        if Pr == 1:
-            if force_lvl == force_level[0]:
-                self.display_text_on_screen(text_str='NO FORCE')
-            # elif force_lvl == force_level[1]:
-            #     self.display_text_on_screen(text_str='MEDIUM')
-            else:
-                self.display_text_on_screen(text_str='FORCE')
-
         self.wait_code(0.8)
-        if force_lvl == force_level[0]:
+        if force_lvl == force_level[1]:
             self.display_text_on_screen(text_str='PRESS')
             self.wait_code(0.6)
         # permanent display
@@ -859,11 +879,8 @@ if __name__ == '__main__':
         else:
             quit()
 
-
     ''' 
-    @@@@@@@@@@@@@@@@@@@@@@@@
     EXPERIMENT START
-    @@@@@@@@@@@@@@@@@@@@@@@@
     '''
     Experiment = Motor_reproduction_task()
     Experiment.trigg_outlet = trigg_outlet
@@ -945,14 +962,14 @@ if __name__ == '__main__':
     pygame.display.quit()
     pygame.quit()
     # close the stream
-    if not Only_visual:
-        # close the process
-        if app.LabRecorder_var != 0:
-            Ni_collect_process.terminate()
-            s.sendall(b"stop\n")
-            os.system("taskkill /f /im LabRecorder.exe")
-            if app.Keyboard_var != 0:
-                os.system("taskkill /f /im Keyboard.exe")
+    # if not Only_visual:
+    #     # close the process
+    #     if app.LabRecorder_var != 0:
+    #         Ni_collect_process.terminate()
+    #         s.sendall(b"stop\n")
+    #         os.system("taskkill /f /im LabRecorder.exe")
+    #     if app.Keyboard_var != 0:
+    #         os.system("taskkill /f /im Keyboard.exe")
 
     exit()
     quit()
