@@ -179,9 +179,7 @@ for n in range(2):
         nr_blocks = 2      # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
-        # experiment
-        # foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
-        # force_pool  = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        ###### PRACTICE #######
         foreperiod_pool_1 = np.full((1,nr_foreperiods_block), foreperiods[0])
         foreperiods_pool = foreperiod_pool_1
         foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
@@ -193,9 +191,7 @@ for n in range(2):
         np.random.shuffle(force_pool_PR)
         Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
     else:
-        # experiment
-        # foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
-        # force_pool  = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        ###### REAL EXPERIMENT #######
         foreperiod_pool_1 = np.full((1,nr_foreperiods_block), foreperiods[0])
         foreperiod_pool_2 = np.full((1,nr_foreperiods_block), foreperiods[1])
         foreperiod_pool_3 = np.full((1, nr_foreperiods_block), foreperiods[2])
@@ -208,7 +204,6 @@ for n in range(2):
         force_pool = np.vstack((force_pool_1, force_pool_2))
         np.random.shuffle(force_pool)
         Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
-
 
 if not Only_visual:
     def Ni_data_collection(between_process_force_list):
@@ -493,7 +488,6 @@ class Motor_reproduction_task(object):
                     if event.key == pygame.K_ESCAPE:
                         # create CSV
                         Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                        # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
