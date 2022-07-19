@@ -659,8 +659,10 @@ class Motor_reproduction_task(object):
                 break
 
             ### in case it is the response of the participant, we don't want to give him a notice that the force was too low and make him redo the trial.
-            ### the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid response, and eliminates the warning and redoing of the trial.
-            ### The response_flag is False by defalut. only when it is the response window, which means there is a value in the foreperiod (foreperiod != False) this will happen.
+            ### the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid response,
+            ### and eliminates the warning and redoing of the trial.
+            ### The response_flag is False by defalut. only when it is the response window, which means there is a value in the foreperiod
+            ### (foreperiod != False) this will happen.
             if foreperiod != False and abs(pylsl.local_clock() - timeout_end) >= foreperiod*0.25:
                 response_flag = True
 
