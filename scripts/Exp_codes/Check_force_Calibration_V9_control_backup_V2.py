@@ -49,9 +49,6 @@ Only_visual = False
 if not Only_visual:
     Ni_card = True
     from GUI2 import App, name, number, EEGlab_var
-else:
-    name = "P"
-    number = "1"
 
 # Choose the modality
 Random_foreperiods = False
@@ -365,11 +362,11 @@ class Motor_reproduction_task(object):
             text_str_2='The empty circle will remain on the screen for all the experiment period',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        # self.display_text_on_screen(
-        #     text_str='At the end of each trial there will be asked a simple judgement question',
-        #     text_str_2='You have to press the button "A" if you think was longer and "D" if you think was shorter',
-        #     text_str_5='To continue, press SPACE')
-        # self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='At the end of each trial there will be asked a simple judgement question',
+            text_str_2='You have to press the button "A" if you think was longer and "D" if you think was shorter',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
 
         if Pr == 1:
             self.display_text_on_screen(text_str='We will start with a small practice',
@@ -483,12 +480,18 @@ class Motor_reproduction_task(object):
         :return:
         '''
         pygame.event.clear()
+        # self.permanent_display()
+        # self.wait_code(0.05)
+        # self.screen.fill(Screen_Col)
+        # pygame.display.flip()
         self.CSV_df_local.loc[self.total_trial_num, 'Fix_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['fix_start'])
         send_trigger(FIX_ONS)
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size)
         pygame.display.flip()
         self.wait_code(fixation_time)
+        # self.screen.fill(Screen_Col)
+        # pygame.display.flip()
         self.CSV_df_local.loc[self.total_trial_num, 'Fix_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['fix_end'])
         send_trigger(FIX_OFF)
@@ -554,7 +557,7 @@ class Motor_reproduction_task(object):
         self.permanent_display()
         # if zone == 1:
         calibration = True
-        if force_lvl == force_level[0]: # NO FORCE CONDITION
+        if force_lvl == force_level[0]:
             while calibration:
                 if zone == 1:
                     self.Does_he_want_out()
@@ -562,9 +565,9 @@ class Motor_reproduction_task(object):
                     self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
                     send_trigger(STIM_CAL_START_ONS)
-                    # pygame.draw.circle(self.screen, RED, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                    #                    fixation_size)
-                    # pygame.display.flip()
+                    pygame.draw.circle(self.screen, RED, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       fixation_size)
+                    pygame.display.flip()
                     self.wait_code(Stimulus_length)
                     self.trigg_outlet.push_sample(['stim_cal_start_offs'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
@@ -589,9 +592,9 @@ class Motor_reproduction_task(object):
                         self.permanent_display()
                         pygame.display.flip()
                         # response window
-                        self.force_control(after_response_time, indicator=True, force_condition=force_lvl, pr=pr, foreperiod=foreperiod)
+                        self.wait_code(after_response_time, indicator=True, force_condition=force_lvl, pr=pr, foreperiod=foreperiod)
                         break
-        else: # FORCE CONDITION
+        else:
             while calibration:
                     if zone == 1:
                         self.Does_he_want_out()
@@ -626,6 +629,7 @@ class Motor_reproduction_task(object):
                                 send_trigger(STIM_CAL_START_OFFS)
                                 self.permanent_display()
                                 pygame.display.flip()
+                                # Start_isometric_time = pylsl.local_clock()
                                 break
                     else:
                         self.Does_he_want_out()
@@ -644,59 +648,60 @@ class Motor_reproduction_task(object):
                             self.permanent_display()
                             pygame.display.flip()
                             # response window
-                            self.force_control(after_response_time, indicator=True, force_condition=force_lvl, pr=pr, foreperiod=foreperiod)
+                            self.wait_code(after_response_time, indicator=True, force_condition=force_lvl, pr=pr, foreperiod=foreperiod)
                             break
 
-
-    def force_control(self, timing_period, indicator=False, force_condition=0, pr=1, foreperiod=False):
-
-        ### in case it is the response of the participant, we don't want to give him a notice that the force was too low and make him redo the trial.
-        ### the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid response, and eliminates the warning and redoing of the trial.
-        ### The response_flag is False by default. only when it is the response window, which means there is a value in the foreperiod (foreperiod != False) this will happen.
+    def wait_code(self, wait_period, indicator=False, force_condition=0, pr=1, foreperiod=False):
         response_flag = False
-        if foreperiod != False and abs(pylsl.local_clock() - timing_period) >= foreperiod * 0.25:
-            response_flag = True
-        if indicator == True and force_condition > 0 and response_flag == False:
-            ## force over the range
-            if between_process_force_list[-1] >= force_level[1] + force_margin[pr]:
-                pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=1)
-                clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
-                self.screen.set_clip(clip)
-                pygame.draw.circle(self.screen, RED, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
-                self.screen.set_clip(None)
-                pygame.display.flip()
-                if pr == 0:
-                    self.wait_code(0.2)
-                    self.redo_trial = True
-                    self.display_text_on_screen(
-                        text_str='WARNING: Your force was too high!')
-                    self.wait_code(1)
-            ## force under the range
-            elif between_process_force_list[-1] <= force_level[1] - force_margin[pr]:
-                pygame.draw.circle(self.screen, BLACK,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=1)
-                clip = pygame.Rect((0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
-                self.screen.set_clip(clip)
-                pygame.draw.circle(self.screen, RED,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
-                self.screen.set_clip(None)
-                pygame.display.flip()
-                if pr == 0:
-                    self.wait_code(0.2)
-                    self.redo_trial = True
-                    self.display_text_on_screen(
-                        text_str='WARNING: Your force was too low!')
-                    self.wait_code(1)
-
-    def wait_code(self, wait_period):
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
             if pylsl.local_clock() > timeout_end:
                 break
+
+            ### in case it is the response of the participant, we don't want to give him a notice that the force was too low and make him redo the trial.
+            ### the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid response,
+            ### and eliminates the warning and redoing of the trial.
+            ### The response_flag is False by defalut. only when it is the response window, which means there is a value in the foreperiod
+            ### (foreperiod != False) this will happen.
+            if foreperiod != False and abs(pylsl.local_clock() - timeout_end) >= foreperiod*0.25:
+                response_flag = True
+
+            if indicator == True and force_condition > 0 and response_flag == False:
+                if between_process_force_list[-1] >= force_level[1] + force_margin[pr]:
+                    pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size, width=1)
+                    clip = pygame.Rect((0,0,self.screen.get_width(),self.screen.get_height()//2))
+                    self.screen.set_clip(clip)
+                    pygame.draw.circle(self.screen, RED, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size)
+                    self.screen.set_clip(None)
+                    pygame.display.flip()
+                    if pr == 0:
+                        pygame.time.delay(200)
+                        self.redo_trial = True
+                        self.display_text_on_screen('Redo tiral')
+                        pygame.time.delay(1000)
+                        break
+
+                elif between_process_force_list[-1] <= force_level[1] - force_margin[pr]:
+                    pygame.draw.circle(self.screen, BLACK,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size, width=1)
+                    clip = pygame.Rect((0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
+                    self.screen.set_clip(clip)
+                    pygame.draw.circle(self.screen, RED,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size)
+                    self.screen.set_clip(None)
+                    pygame.display.flip()
+                    if pr == 0:
+                        pygame.time.delay(200)
+                        self.redo_trial = True
+                        self.redo_trial = True
+                        self.display_text_on_screen('Redo tiral')
+                        pygame.time.delay(1000)
+                        break
+
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
@@ -719,8 +724,19 @@ class Motor_reproduction_task(object):
         # if Trial_nr == 0:
         if force_lvl == force_level[0]:
             self.display_text_on_screen(text_str='NO FORCE')
+        # elif force_lvl == force_level[1]:
+        #     self.display_text_on_screen(text_str='MEDIUM')
         else:
             self.display_text_on_screen(text_str='FORCE')
+
+        # which level of force to use (SHOWS IN EVERY TRIAL!!!)
+        if Pr == 1:
+            if force_lvl == force_level[0]:
+                self.display_text_on_screen(text_str='NO FORCE')
+            # elif force_lvl == force_level[1]:
+            #     self.display_text_on_screen(text_str='MEDIUM')
+            else:
+                self.display_text_on_screen(text_str='FORCE')
 
         self.wait_code(0.8)
         if force_lvl == force_level[0]:
@@ -739,11 +755,11 @@ class Motor_reproduction_task(object):
         # self.permanent_display()
         # Fix to stim delay
         self.stimuli_display(1)
-        self.force_control(trial_SOA, indicator=True, force_condition=force_lvl, pr=Pr)
+        self.wait_code(trial_SOA, indicator=True, force_condition=force_lvl, pr=Pr)
         if not self.redo_trial:
             self.stimuli_display(2)
             # second jitter
-            self.force_control(PreStim, indicator=True, force_condition=force_lvl, pr=Pr)
+            self.wait_code(PreStim, indicator=True, force_condition=force_lvl, pr=Pr)
             if not self.redo_trial:
                 self.stimuli_display(3)
                 if not Only_visual:
@@ -840,10 +856,10 @@ if __name__ == '__main__':
 
     if not Only_visual:
         # use the socket function to interact with the lsl
-        if app.LabRecorder_var == 1:
+        if EEGlab_var == 1:
             s = socket.create_connection(("localhost", 22345))
-            # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
-            # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
+        # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
+        # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
 
     ''' 
     @@@@@@@@@@@@@@@@@@@@@@@@
@@ -932,12 +948,11 @@ if __name__ == '__main__':
     # close the stream
     if not Only_visual:
         # close the process
-        if EEGlab_var == 1:
-            Ni_collect_process.terminate()
-            s.sendall(b"stop\n")
-            os.system("taskkill /f /im LabRecorder.exe")
-            if app.Keyboard_var != 0:
-                os.system("taskkill /f /im Keyboard.exe")
+        Ni_collect_process.terminate()
+        s.sendall(b"stop\n")
+        os.system("taskkill /f /im LabRecorder.exe")
+        if app.Keyboard_var != 0:
+            os.system("taskkill /f /im Keyboard.exe")
 
     exit()
     quit()
