@@ -53,8 +53,8 @@ if not Only_visual:
 # Choose the modality
 Random_foreperiods = False
 Random_force = False
-Practice_mood = False  # False = Skip the practice
-Instructions = False  # False = skip the instructions
+Practice_mood = True  # False = Skip the practice
+Instructions = True  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
 # Screen
@@ -189,7 +189,7 @@ for n in range(2):
         foreperiods_pool_PR = rng.permuted(foreperiods_pool, axis=1)
         force_pool_1 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[0])
         force_pool_2 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[1])
-        force_pool_PR = np.vstack((force_pool_1, force_pool_2))
+        force_pool_PR = np.vstack((force_pool_2, force_pool_1))
         np.random.shuffle(force_pool_PR)
         Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
     else:
@@ -322,30 +322,36 @@ class Motor_reproduction_task(object):
         self.display_text_on_screen(
             text_str='We will start with a small practice',
             text_str_2='The practice is divided in 2 parts, this will help you to understand how to use the force correctly throughout the experiment',
+            text_str_3='We will start now with the first one',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
     def force_instruction_practice(self):
 
         self.display_text_on_screen(
             text_str='In this part, before the start of each trial you will see a screen with the word FORCE followed by a screen with the word PRESS',
-            text_str_2='After these screen, you will see a black empty in the center of the screen',
-            text_str_3='At this point you will must start to press the force transducer with you index finger',
+            text_str_2='After these screens, a static black empty circle will appear in the center of the screen',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='While you are pressing, you will see the colour gradient inside the empty circle changing consequently',
-            text_str_2='At a certain moment you will see a small red dot inside the circle, this means that you have reached the right amount of force',
-            text_str_3='From this moment, what you have to do is to maintain the force as stable as possible until the end of the trial',
+            text_str='At this point you will must start to press the force transducer with you index finger',
+            text_str_2='Press gradually the sensor (do not put an exaggerated amount of force)',
+            text_str_3='While you are pressing, you will see a colour gradient inside the empty circle changing accordingly',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='While maintaining teh force, you will see two black dots appearing in sequence inside the empty circle',
-            text_str_2='the two black dots are separated by a specific interval of time',
-            text_str_3='This is the interval of time that you have to memorize',
+            text_str='At a certain moment you will see a small red dot appearing inside the empty circle',
+            text_str_2='This means that you have reached the RIGHT AMOUNT OF FORCE',
+            text_str_3='IMPORTANT: from this moment, what you have to do is to MAINTAIN THE FORCE AS STABLE AS POSSIBLE TILL THE END OF THE TRIAL',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='After the second black dot has disappeared, you will will see a third dot of a different colour (a light grey), after a gap period',
+            text_str='While maintaining the force, you will see two black dots appearing in sequence inside the empty circle',
+            text_str_2='these two black dots are separated by a specific interval of time',
+            text_str_3='IMPORTANT: This is the interval of time that you have to memorize',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='After the second black dot has disappeared, a third dot of a different colour (a light grey), will appear',
             text_str_2='At this point what you have to do is to reproduce the previous interval (between the black dots)',
             text_str_3='HOW TO DO THAT: when you think that the same amount of time is passed, release the finger from the sensor',
             text_str_4='The removal of the finger will be indicated by the appearance of a black dot',
