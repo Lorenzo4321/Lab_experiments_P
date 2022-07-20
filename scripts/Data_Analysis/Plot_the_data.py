@@ -6,8 +6,8 @@ import sys
 
 University = 0
 Exp_PC = False
-Exp = 'Tests'
-Name_data = 'Prova_2'
+Exp = 'HBFS'
+Name_data = 'P_6'
 
 if University == 1 & Exp_PC is False:
     Xdf_path = r"c:\Users\lorenzog\Documents\PYTHON\Force_Experiments_P\data\Data_Display2\XDF_FILES\\"
@@ -16,8 +16,8 @@ elif University == 0 & Exp_PC is False:
     Xdf_path = r'c:\Users\loren\Documents\PYTHON\Force_Experiments_P\data\Data_Display2\\'+ Exp +'\XDF\\'
     Csv_path = r'c:\Users\loren\Documents\PYTHON\Force_Experiments_P\data\Data_Display2\\'+ Exp +'\CSV\\'
 else:
-    Xdf_path = r'c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2\\'+ Exp +'\XDF\\'
-    Csv_path = r'c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2\\'+ Exp +'\CSV\\'
+    Xdf_path = r'r:\Experiments\TIMECODE_WP1p3\Force_experiments_P\data\Data_Display2\\'+ Exp +'\XDF\\'
+    # Csv_path = r'c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2\\'+ Exp +'\CSV\\'
 
 data, header = pyxdf.load_xdf(Xdf_path + Name_data + '.xdf')
 

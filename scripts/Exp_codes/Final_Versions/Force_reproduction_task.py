@@ -28,11 +28,11 @@ EEG_laptop = True
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
-    LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Disp2_Tests.lnk"
+    LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Disp2_HBFS.lnk"
     Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
-    csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2\Tests\CSV\\"
+    csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2\HBFS\CSV\\"
     csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
@@ -53,8 +53,8 @@ if not Only_visual:
 # Choose the modality
 Random_foreperiods = False
 Random_force = False
-Practice_mood = True  # False = Skip the practice
-Instructions = True  # False = skip the instructions
+Practice_mood = False  # False = Skip the practice
+Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
 # Screen
@@ -92,28 +92,28 @@ else:
 Exp_start = 1
 instr_pr_force_start = 70
 instr_pr_force_end = 71
-pr_force_start = 80
-pr_force_end = 81
-instr_pr_noforce_start = 70
-instr_pr_noforce_end = 71
-pr_noforce_start = 80
-pr_noforce_end = 81
+pr_force_start = 72
+pr_force_end = 73
+instr_pr_noforce_start = 80
+instr_pr_noforce_end = 81
+pr_noforce_start = 82
+pr_noforce_end = 83
 trial_start = 5
 fix_start = 100
 fix_end = 101
 stim1_ons = 20
 stim1_offs = 21
-stim2_ons = 30
-stim2_offs = 31
-stim3_ons = 30
-stim4_offs = 31
+stim2_ons = 22
+stim2_offs = 23
+stim3_ons = 25
+stim3_offs = 26
 stim_cal_start_ons = 40
 stim_cal_start_offs = 41
-stim_cal_end_ons = 50
-stim_cal_end_offs = 51
+stim_cal_end_ons = 42
+stim_cal_end_offs = 43
 trial_end = 6
-Break_start = 30
-Break_end = 31
+Break_start = 50
+Break_end = 51
 Exp_end = 2
 
 # Stimuli parameters
@@ -445,7 +445,7 @@ class Motor_reproduction_task(object):
         for event in pygame.event.get():
             if event.key == pygame.K_ESCAPE:
                 # create CSV
-                # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                 # End of the experiment
                 pygame.display.quit()
@@ -710,7 +710,7 @@ class Motor_reproduction_task(object):
             ### and eliminates the warning and redoing of the trial.
             ### The response_flag is False by defalut. only when it is the response window, which means there is a value in the foreperiod
             ### (foreperiod != False) this will happen.
-            if foreperiod != False and abs(pylsl.local_clock() - timeout_end) >= foreperiod*0.25:
+            if foreperiod != False and abs(pylsl.local_clock() - timeout_end) >= foreperiod*0.10:
                 response_flag = True
 
             if indicator == True and force_condition > 0 and response_flag == False:
@@ -927,6 +927,9 @@ if __name__ == '__main__':
                     Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
+                    Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                                   index=False)
+
             if Active_Block == len(foreperiods_pool_PR) - 1:
                 trigg_outlet.push_sample(['pr_noforce_end'])
                 send_trigger(pr_noforce_end)
@@ -942,7 +945,7 @@ if __name__ == '__main__':
                 trigg_outlet.push_sample(['pr_noforce_start'])
                 send_trigger(pr_noforce_start)
 
-    send_trigger(TRAINING_OFF)
+
     Practice = 0
     if Instructions is True:
         Experiment.real_exp_instructions()
@@ -956,10 +959,11 @@ if __name__ == '__main__':
                 trial_SOA = foreperiods_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
             Trial_force = force_pool[Active_Block, Active_trial]
-            Trial_feed = Feedback
+            Trial_feed = Feedback[0]
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
             Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-
+            Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                       index=False)
 
         if Active_Block == len(foreperiods_pool) - 1:
             trigg_outlet.push_sample(['Exp_end'])
@@ -986,14 +990,14 @@ if __name__ == '__main__':
     # End of the experiment
     pygame.display.quit()
     pygame.quit()
-    # close the stream
-    if not Only_visual:
-        # close the process
-        Ni_collect_process.terminate()
-        s.sendall(b"stop\n")
-        os.system("taskkill /f /im LabRecorder.exe")
-        if app.Keyboard_var != 0:
-            os.system("taskkill /f /im Keyboard.exe")
+    # # close the stream
+    # if not Only_visual:
+    #     # close the process
+    #     Ni_collect_process.terminate()
+    #     s.sendall(b"stop\n")
+    #     os.system("taskkill /f /im LabRecorder.exe")
+    #     if app.Keyboard_var != 0:
+    #         os.system("taskkill /f /im Keyboard.exe")
 
     exit()
     quit()
