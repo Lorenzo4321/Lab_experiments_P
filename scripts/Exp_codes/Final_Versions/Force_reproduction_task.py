@@ -53,8 +53,8 @@ if not Only_visual:
 # Choose the modality
 Random_foreperiods = False
 Random_force = False
-Practice_mood = False  # False = Skip the practice
-Instructions = False  # False = skip the instructions
+Practice_mood = True  # False = Skip the practice
+Instructions = True  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
 # Screen
@@ -166,22 +166,22 @@ rep_jit_high = 5
 # choose the margin for too high and too low for practice and experiment. example: force level 5, margin 2 so >7 or <3 is too high or low.
 #first value = margin in practice mode
 #scond value = margine in experiment mode
-force_margin = [2,1]
+force_margin = [1,0.7]
 
 
 for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = [2.5]
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [2, 3, 4]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 2      # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 14 # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         ###### PRACTICE #######
@@ -991,13 +991,13 @@ if __name__ == '__main__':
     pygame.display.quit()
     pygame.quit()
     # # close the stream
-    # if not Only_visual:
-    #     # close the process
-    #     Ni_collect_process.terminate()
-    #     s.sendall(b"stop\n")
-    #     os.system("taskkill /f /im LabRecorder.exe")
-    #     if app.Keyboard_var != 0:
-    #         os.system("taskkill /f /im Keyboard.exe")
+    if not Only_visual:
+        # close the process
+        Ni_collect_process.terminate()
+        s.sendall(b"stop\n")
+        os.system("taskkill /f /im LabRecorder.exe")
+        if app.Keyboard_var != 0:
+            os.system("taskkill /f /im Keyboard.exe")
 
     exit()
     quit()
