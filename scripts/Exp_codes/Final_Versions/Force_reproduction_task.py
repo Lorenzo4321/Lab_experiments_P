@@ -267,7 +267,6 @@ class Motor_reproduction_task(object):
         self.CSV_df_local = pd.DataFrame()
         self.redo_trial = False
 
-
     def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
 
         self.screen.fill(Screen_Col)
@@ -276,31 +275,31 @@ class Motor_reproduction_task(object):
         text = self.font.render(text_str, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery
+        textrect.centery = self.screen.get_rect().centery - 50
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_2, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 40
+        textrect.centery = self.screen.get_rect().centery
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_3, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 80
+        textrect.centery = self.screen.get_rect().centery + 50
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_4, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 120
+        textrect.centery = self.screen.get_rect().centery + 100
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_5, True, WHITE)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 200
+        textrect.centery = self.screen.get_rect().centery + 150
         self.screen.blit(text, textrect)
 
         pygame.display.flip()
@@ -600,7 +599,6 @@ class Motor_reproduction_task(object):
     :return:
         '''
         self.permanent_display()
-        # if zone == 1:
         calibration = True
         if force_lvl == force_level[0]:
             while calibration:
@@ -763,7 +761,6 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
 
         # which level of force to use
-        # if Trial_nr == 0:
         if force_lvl == force_level[0]:
             self.display_text_on_screen(text_str='NO FORCE')
         else:
@@ -907,12 +904,13 @@ if __name__ == '__main__':
     if Instructions is True:
         Experiment.Exp1_intro()
     if Practice_mood is True:
-        # send_trigger(PR_INSTR_ONS)
+        trigg_outlet.push_sample(['instr_pr_force_start'])
+        send_trigger(instr_pr_force_start)
         Experiment.force_instruction_practice()
-        # trigg_outlet.push_sample(['Exp_instr_practice'])
-        # send_trigger(INSTR_OFF)
-        # trigg_outlet.push_sample(['Practice_start'])
-        # send_trigger(TRAINING_ONS)
+        trigg_outlet.push_sample(['instr_pr_force_end'])
+        send_trigger(instr_pr_force_end)
+        trigg_outlet.push_sample(['pr_force_start'])
+        send_trigger(pr_force_start)
         for Active_Block in range(len(foreperiods_pool_PR)):
             for Active_trial in range(len(foreperiods_pool_PR[0])):
                 if Random_foreperiods:
@@ -926,24 +924,26 @@ if __name__ == '__main__':
                     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
             if Active_Block == len(foreperiods_pool_PR) - 1:
-                trigg_outlet.push_sample(['Exp_end'])
-                send_trigger(EXPERIMENT_END)
+                trigg_outlet.push_sample(['pr_noforce_end'])
+                send_trigger(pr_noforce_end)
                 Experiment.display_text_on_screen(text_str='Good! You finished the practice',
                                                   text_str_2='to continue, Press SPACE key')
                 Experiment.wait_for_press()
             else:
+                trigg_outlet.push_sample(['instr_pr_noforce_start'])
+                send_trigger(instr_pr_noforce_start)
                 Experiment.no_force_instruction_practice()
-                # trigg_outlet.push_sample(['Break_start'])
-                # send_trigger(BREAK_ONSET)
-                # trigg_outlet.push_sample(['Break_end'])
-                # send_trigger(BREAK_OFFSET)
+                trigg_outlet.push_sample(['instr_pr_noforce_end'])
+                send_trigger(instr_pr_noforce_end)
+                trigg_outlet.push_sample(['pr_noforce_start'])
+                send_trigger(pr_noforce_start)
 
     send_trigger(TRAINING_OFF)
     Practice = 0
     if Instructions is True:
         Experiment.real_exp_instructions()
-    # trigg_outlet.push_sample(['Exp_start'])
-    # send_trigger(EXPERIMENT_START)
+    trigg_outlet.push_sample(['Exp_start'])
+    send_trigger(Exp_start)
     for Active_Block in range(len(foreperiods_pool)):
         for Active_trial in range(len(foreperiods_pool[0])):
             if Random_foreperiods:
@@ -959,18 +959,18 @@ if __name__ == '__main__':
 
         if Active_Block == len(foreperiods_pool) - 1:
             trigg_outlet.push_sample(['Exp_end'])
-            send_trigger(EXPERIMENT_END)
+            send_trigger(Exp_end)
             Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
                                               text_str_2='to continue, Press SPACE key')
             Experiment.wait_for_press()
         else:
             trigg_outlet.push_sample(['Break_start'])
-            send_trigger(BREAK_ONSET)
+            send_trigger(Break_start)
             Experiment.display_text_on_screen(text_str='Good! Take a break',
                                               text_str_2='to continue, Press SPACE key')
             Experiment.wait_for_press()
             trigg_outlet.push_sample(['Break_end'])
-            send_trigger(BREAK_OFFSET)
+            send_trigger(Break_end)
 
 
     Experiment.display_text_on_screen(text_str='Thanks for the participation',
