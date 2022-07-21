@@ -715,6 +715,9 @@ class Motor_reproduction_task(object):
 
             if indicator == True and force_condition > 0 and response_flag == False:
                 if between_process_force_list[-1] >= force_level[1] + force_margin[pr]:
+                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                    send_trigger(stim_cal_end_ons)
                     pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=1)
                     clip = pygame.Rect((0,0,self.screen.get_width(),self.screen.get_height()//2))
@@ -723,6 +726,9 @@ class Motor_reproduction_task(object):
                                        stim_circle_size)
                     self.screen.set_clip(None)
                     pygame.display.flip()
+                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                    send_trigger(stim_cal_end_offs)
                     pygame.time.delay(200)
                     self.redo_trial = True
                     self.display_text_on_screen('Redo tiral')
@@ -730,6 +736,9 @@ class Motor_reproduction_task(object):
                     break
 
                 elif between_process_force_list[-1] <= force_level[1] - force_margin[pr]:
+                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                    send_trigger(stim_cal_end_ons)
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=1)
@@ -740,6 +749,9 @@ class Motor_reproduction_task(object):
                                        stim_circle_size)
                     self.screen.set_clip(None)
                     pygame.display.flip()
+                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                    send_trigger(stim_cal_end_offs)
                     pygame.time.delay(200)
                     self.redo_trial = True
                     self.redo_trial = True
