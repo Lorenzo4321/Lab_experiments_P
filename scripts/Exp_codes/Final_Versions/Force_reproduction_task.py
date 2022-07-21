@@ -681,7 +681,7 @@ class Motor_reproduction_task(object):
                     else:
                         self.Does_he_want_out()
                         force = between_process_force_list[-1]
-                        if force < 0.1:  # and FeedB == 1
+                        if force < 1:  # and FeedB == 1
                             self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                             send_trigger(stim_cal_end_ons)
