@@ -53,7 +53,7 @@ if not Only_visual:
 # Choose the modality
 Random_foreperiods = False
 Random_force = False
-Practice_mood = True  # False = Skip the practice
+Practice_mood = False  # False = Skip the practice
 Instructions = True  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
@@ -795,20 +795,19 @@ class Motor_reproduction_task(object):
             # Force calibration start
             self.force_calibration(force_lvl, 1,  indicator=True, pr=Pr,foreperiod=Foreperiod)
         # first jitter
-        self.wait_code(PreStim)
-        # self.permanent_display()
-        # Fix to stim delay
-        self.stimuli_display(1)
-        self.wait_code(trial_SOA, indicator=True, force_condition=force_lvl, pr=Pr)
+        self.wait_code(PreStim, indicator=True, force_condition=force_lvl, pr=Pr)
         if not self.redo_trial:
-            self.stimuli_display(2)
-            # second jitter
-            self.wait_code(PreStim, indicator=True, force_condition=force_lvl, pr=Pr)
+            self.stimuli_display(1)
+            self.wait_code(trial_SOA, indicator=True, force_condition=force_lvl, pr=Pr)
             if not self.redo_trial:
-                self.stimuli_display(3)
-                if not Only_visual:
-                    # Force calibration end
-                    self.force_calibration(force_lvl, 2,  indicator=True, pr=Pr, foreperiod=Foreperiod)
+                self.stimuli_display(2)
+                # second jitter
+                self.wait_code(PreStim, indicator=True, force_condition=force_lvl, pr=Pr)
+                if not self.redo_trial:
+                    self.stimuli_display(3)
+                    if not Only_visual:
+                        # Force calibration end
+                        self.force_calibration(force_lvl, 2,  indicator=True, pr=Pr, foreperiod=Foreperiod)
         if self.redo_trial:
             self.redo_trial = False
             self.trigg_outlet.push_sample(['trial_end'])
