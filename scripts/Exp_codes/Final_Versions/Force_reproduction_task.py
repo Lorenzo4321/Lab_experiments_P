@@ -22,9 +22,9 @@ from ctypes import windll # for the parallel drivers
 # import psychopy
 
 # Choose the computer
-at_lab = True
-Display2_pc = True
-EEG_laptop = True
+at_lab = False
+Display2_pc = False
+EEG_laptop = False
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
@@ -44,7 +44,7 @@ else:
 
 
 # Choose if using force or not
-Only_visual = False
+Only_visual = True
 
 if not Only_visual:
     Ni_card = True
@@ -576,7 +576,6 @@ class Motor_reproduction_task(object):
 
         pygame.display.flip()
         self.wait_code(Stimulus_length)
-        self.permanent_display()
         if stim_nr == 1:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_offs'])
@@ -589,6 +588,11 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_offs'])
             send_trigger(stim3_offs)
+
+        if stim_nr == 1 or stim_nr == 3:
+            self.permanent_display()
+        else:
+            self.screen.fill(Screen_Col)
 
     def force_calibration(self, force_lvl, zone,  color=stim_color, indicator=False, pr=False, foreperiod=0):
         '''
@@ -928,18 +932,15 @@ if __name__ == '__main__':
         send_trigger(pr_force_start)
         for Active_Block in range(len(foreperiods_pool_PR)):
             for Active_trial in range(len(foreperiods_pool_PR[0])):
-                if Random_foreperiods:
-                    trial_SOA = Reproduction_ITI[Active_Block, Active_trial]
-                else:
-                    trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
-                    Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
-                    Trial_force = force_pool_PR[Active_Block, Active_trial]
-                    Trial_feed = Feedback[0]
-                    Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-                    Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                                   index=False)
-                    Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                                   index=False)
+                trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
+                Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
+                Trial_force = force_pool_PR[Active_Block, Active_trial]
+                Trial_feed = Feedback[0]
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                               index=False)
+                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                               index=False)
 
             if Active_Block == len(foreperiods_pool_PR) - 1:
                 trigg_outlet.push_sample(['pr_noforce_end'])
@@ -964,10 +965,7 @@ if __name__ == '__main__':
     send_trigger(Exp_start)
     for Active_Block in range(len(foreperiods_pool)):
         for Active_trial in range(len(foreperiods_pool[0])):
-            if Random_foreperiods:
-                trial_SOA = Reproduction_ITI[Active_Block, Active_trial]
-            else:
-                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
             Trial_force = force_pool[Active_Block, Active_trial]
             Trial_feed = Feedback[0]
