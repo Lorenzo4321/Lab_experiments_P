@@ -593,6 +593,7 @@ class Motor_reproduction_task(object):
             self.permanent_display()
         else:
             self.screen.fill(Screen_Col)
+        pygame.display.flip()
 
     def force_calibration(self, force_lvl, zone,  color=stim_color, indicator=False, pr=False, foreperiod=0):
         '''
@@ -970,9 +971,10 @@ if __name__ == '__main__':
             Trial_force = force_pool[Active_Block, Active_trial]
             Trial_feed = Feedback[0]
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-            Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-            Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                       index=False)
+            if not Only_visual:
+                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                           index=False)
 
         if Active_Block == len(foreperiods_pool) - 1:
             trigg_outlet.push_sample(['Exp_end'])
