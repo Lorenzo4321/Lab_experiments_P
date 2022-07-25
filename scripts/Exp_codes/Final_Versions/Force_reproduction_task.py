@@ -77,7 +77,9 @@ if EEG_laptop == True and Only_visual == False:
         try:
             io.DlPortWritePortUchar(port, code)  # activate pins
             time.sleep(0.005)  # wait
-            io.DlPortWritePortUchar(port, 0)  # deactivate pins
+            # io.DlPortWritePortUchar(port, 0)  # deactivate pins
+            trig_time = pylsl.local_clock()
+            io.DlPortWritePortUchar(port, trig_time)  # deactivate pins
         except Exception as e:
             print(e)
             raise Exception('failed to write to parallel port', e)
