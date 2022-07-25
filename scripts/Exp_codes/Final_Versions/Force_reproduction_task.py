@@ -51,7 +51,8 @@ if not Only_visual:
     from GUI2 import App, name, number
 
 # Choose the modality
-Practice_mood = False  # False = Skip the practice
+Practice_mood = True  # False = Skip the practice
+Experiment_mood = False
 Instructions = False  # False = skip the instructions
 
 # Screen
@@ -174,11 +175,11 @@ for n in range(2):
         nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
-        foreperiods = [2, 3, 4]
+        foreperiods = [0.3, 0.4, 0.5]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 16 # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 2 # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         ###### PRACTICE #######
@@ -214,14 +215,15 @@ if not Only_visual:
         :return:
         '''
 
-        sample_rate = 520
+        sample_rate = 1024
         # Defining stream info:
         info_force = pylsl.stream_info('Force','EEG',1,sample_rate,'double64','01A04310')
         force_outlet = pylsl.stream_outlet(info_force)
 
         with nidaqmx.Task() as task:
             task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
-            task.timing.cfg_samp_clk_timing(rate=sample_rate, sample_mode=constants.AcquisitionType.CONTINUOUS)
+            task.timing.cfg_samp_clk_timing(sample_rate,  sample_mode=AcquisitionType.CONTINUOUS,
+                                            samps_per_chan=10)
             while True:
                 between_process_force_list.append(task.read())
                 sample = pylsl.vectorf([task.read()])
@@ -934,42 +936,43 @@ if __name__ == '__main__':
 
 
     Practice = 0
-    if Instructions is True:
-        Experiment.real_exp_instructions()
-    Experiment.ready_screen()
-    trigg_outlet.push_sample(['Exp_start'])
-    send_trigger(Exp_start)
-    for Active_Block in range(len(foreperiods_pool)):
-        for Active_trial in range(len(foreperiods_pool[0])):
-            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
-            Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
-            Trial_force = force_pool[Active_Block, Active_trial]
-            Trial_feed = Feedback[0]
-            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-            if not Only_visual:
-                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                           index=False)
+    if Experiment_mood is True:
+        if Instructions is True:
+            Experiment.real_exp_instructions()
+        Experiment.ready_screen()
+        trigg_outlet.push_sample(['Exp_start'])
+        send_trigger(Exp_start)
+        for Active_Block in range(len(foreperiods_pool)):
+            for Active_trial in range(len(foreperiods_pool[0])):
+                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+                Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
+                Trial_force = force_pool[Active_Block, Active_trial]
+                Trial_feed = Feedback[0]
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+                if not Only_visual:
+                    Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                    Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                               index=False)
 
-        if Active_Block == len(foreperiods_pool) - 1:
-            trigg_outlet.push_sample(['Exp_end'])
-            send_trigger(Exp_end)
-            Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
-                                              text_str_2='to continue, Press SPACE key')
-            Experiment.wait_for_press()
-        else:
-            trigg_outlet.push_sample(['Break_start'])
-            send_trigger(Break_start)
-            Experiment.display_text_on_screen(text_str='Good! Take a break',
-                                              text_str_2='to continue, Press SPACE key')
-            Experiment.wait_for_press()
-            trigg_outlet.push_sample(['Break_end'])
-            send_trigger(Break_end)
+            if Active_Block == len(foreperiods_pool) - 1:
+                trigg_outlet.push_sample(['Exp_end'])
+                send_trigger(Exp_end)
+                Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
+                                                  text_str_2='to continue, Press SPACE key')
+                Experiment.wait_for_press()
+            else:
+                trigg_outlet.push_sample(['Break_start'])
+                send_trigger(Break_start)
+                Experiment.display_text_on_screen(text_str='Good! Take a break',
+                                                  text_str_2='to continue, Press SPACE key')
+                Experiment.wait_for_press()
+                trigg_outlet.push_sample(['Break_end'])
+                send_trigger(Break_end)
 
 
-    Experiment.display_text_on_screen(text_str='Thanks for the participation',
-                                      text_str_2='To finish, Press SPACE key')
-    Experiment.wait_for_press()
+        Experiment.display_text_on_screen(text_str='Thanks for the participation',
+                                          text_str_2='To finish, Press SPACE key')
+        Experiment.wait_for_press()
 
     time.sleep(3)
 
