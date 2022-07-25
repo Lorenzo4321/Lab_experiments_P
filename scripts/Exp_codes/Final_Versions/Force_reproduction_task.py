@@ -22,9 +22,9 @@ from ctypes import windll # for the parallel drivers
 # import psychopy
 
 # Choose the computer
-at_lab = False
-Display2_pc = False
-EEG_laptop = False
+at_lab = True
+Display2_pc = True
+EEG_laptop = True
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
@@ -44,17 +44,15 @@ else:
 
 
 # Choose if using force or not
-Only_visual = True
+Only_visual = False
 
 if not Only_visual:
     Ni_card = True
     from GUI2 import App, name, number, EEGlab_var
 
 # Choose the modality
-Random_foreperiods = False
-Random_force = False
-Practice_mood = False  # False = Skip the practice
-Instructions = True  # False = skip the instructions
+Practice_mood = True  # False = Skip the practice
+Instructions = False  # False = skip the instructions
 Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
 # Screen
@@ -173,7 +171,7 @@ for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = [2.5]
-        nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
@@ -181,7 +179,7 @@ for n in range(2):
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
         nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 14 # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_blocks = 2 # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         ###### PRACTICE #######
@@ -322,8 +320,8 @@ class Motor_reproduction_task(object):
             text_str_2='This will help you to understand how to use the force correctly throughout the experiment',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
-    def force_instruction_practice(self):
 
+    def force_instruction_practice(self):
         self.display_text_on_screen(
             text_str='In this part, before the start of each trial you will see a screen with the word FORCE',
             text_str_2='This screen will be followed by another screen with the word PRESS',
@@ -423,11 +421,11 @@ class Motor_reproduction_task(object):
                 text_str='You can call the experimenter in every moment during the experiment',
                 text_str_5='To continue, press SPACE')
             self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='After this screen you will start with the real experiment',
-                text_str_2='Ready?',
-                text_str_5='To continue, press SPACE')
-            self.wait_for_press()
+
+    def ready_screen(self):
+        self.display_text_on_screen(text_str='Ready?',
+                                    text_str_5='To continue, press SPACE')
+        self.wait_for_press()
 
     def question_screen(self):
 
@@ -490,7 +488,8 @@ class Motor_reproduction_task(object):
                         break
                     if event.key == pygame.K_ESCAPE:
                         # create CSV
-                        Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                        if not Only_visual:
+                            Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -889,6 +888,8 @@ if __name__ == '__main__':
                                                    message='LabRecorder not active. \n Do you wish to proceed?', )
                 if result is False:
                     quit()
+            else:
+                s = socket.create_connection(("localhost", 22345))
 
             # message if Keyboard is not activated
             if app.Keyboard_var == 0:
@@ -902,12 +903,12 @@ if __name__ == '__main__':
         else:
             quit()
 
-    if not Only_visual:
-        # use the socket function to interact with the lsl
-        if EEGlab_var == 1:
-            s = socket.create_connection(("localhost", 22345))
-        # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
-        # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
+    # if not Only_visual:
+    #     # use the socket function to interact with the lsl
+    #     if EEGlab_var == 1:
+    #         s = socket.create_connection(("localhost", 22345))
+    #     # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
+    #     # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
 
     ''' 
     @@@@@@@@@@@@@@@@@@@@@@@@
@@ -924,11 +925,13 @@ if __name__ == '__main__':
     if Instructions is True:
         Experiment.Exp1_intro()
     if Practice_mood is True:
-        trigg_outlet.push_sample(['instr_pr_force_start'])
-        send_trigger(instr_pr_force_start)
-        Experiment.force_instruction_practice()
-        trigg_outlet.push_sample(['instr_pr_force_end'])
-        send_trigger(instr_pr_force_end)
+        if Instructions is True:
+            trigg_outlet.push_sample(['instr_pr_force_start'])
+            send_trigger(instr_pr_force_start)
+            Experiment.force_instruction_practice()
+            trigg_outlet.push_sample(['instr_pr_force_end'])
+            send_trigger(instr_pr_force_end)
+        ready_screen()
         trigg_outlet.push_sample(['pr_force_start'])
         send_trigger(pr_force_start)
         for Active_Block in range(len(foreperiods_pool_PR)):
@@ -950,11 +953,13 @@ if __name__ == '__main__':
                                                   text_str_2='to continue, Press SPACE key')
                 Experiment.wait_for_press()
             else:
-                trigg_outlet.push_sample(['instr_pr_noforce_start'])
-                send_trigger(instr_pr_noforce_start)
-                Experiment.no_force_instruction_practice()
-                trigg_outlet.push_sample(['instr_pr_noforce_end'])
-                send_trigger(instr_pr_noforce_end)
+                if Instructions is True:
+                    trigg_outlet.push_sample(['instr_pr_noforce_start'])
+                    send_trigger(instr_pr_noforce_start)
+                    Experiment.no_force_instruction_practice()
+                    trigg_outlet.push_sample(['instr_pr_noforce_end'])
+                    send_trigger(instr_pr_noforce_end)
+                ready_screen()
                 trigg_outlet.push_sample(['pr_noforce_start'])
                 send_trigger(pr_noforce_start)
 
@@ -962,6 +967,7 @@ if __name__ == '__main__':
     Practice = 0
     if Instructions is True:
         Experiment.real_exp_instructions()
+    ready_screen()
     trigg_outlet.push_sample(['Exp_start'])
     send_trigger(Exp_start)
     for Active_Block in range(len(foreperiods_pool)):
@@ -1005,8 +1011,9 @@ if __name__ == '__main__':
     if not Only_visual:
         # close the process
         Ni_collect_process.terminate()
-        s.sendall(b"stop\n")
-        os.system("taskkill /f /im LabRecorder.exe")
+        if app.LabRecorder_var != 0:
+            s.sendall(b"stop\n")
+            os.system("taskkill /f /im LabRecorder.exe")
         if app.Keyboard_var != 0:
             os.system("taskkill /f /im Keyboard.exe")
 

@@ -87,7 +87,7 @@ class App:
         LabRecorder_button["fg"] = "#000000"
         LabRecorder_button["justify"] = "center"
         LabRecorder_button["text"] = "Lab Recorder"
-        LabRecorder_button.place(x=90,y=350,width=95,height=35)
+        LabRecorder_button.place(x=90,y=180,width=95,height=35)
         LabRecorder_button["command"] = self.LabRecorder_button
 
         startEEG_button=tk.Button(root)
