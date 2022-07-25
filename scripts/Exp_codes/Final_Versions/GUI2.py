@@ -80,16 +80,6 @@ class App:
         Ni_button.place(x=100,y=140,width=70,height=35)
         Ni_button["command"] = self.Ni_button
 
-        LabRecorder_button = tk.Button(root)
-        LabRecorder_button["bg"] = "#efefef"
-        ft = tkFont.Font(family='Times', size=12)
-        LabRecorder_button["font"] = ft
-        LabRecorder_button["fg"] = "#000000"
-        LabRecorder_button["justify"] = "center"
-        LabRecorder_button["text"] = "Lab Recorder"
-        LabRecorder_button.place(x=90,y=350,width=95,height=35)
-        LabRecorder_button["command"] = self.LabRecorder_button
-
         startEEG_button=tk.Button(root)
         startEEG_button["bg"] = "#efefef"
         ft = tkFont.Font(family='Times',size=12)
@@ -119,6 +109,16 @@ class App:
         impedence_Button["text"] = "Impedence check"
         impedence_Button.place(x=80,y=300,width=120,height=35)
         impedence_Button["command"] = self.impedence_button_command
+
+        LabRecorder_button = tk.Button(root)
+        LabRecorder_button["bg"] = "#efefef"
+        ft = tkFont.Font(family='Times', size=12)
+        LabRecorder_button["font"] = ft
+        LabRecorder_button["fg"] = "#000000"
+        LabRecorder_button["justify"] = "center"
+        LabRecorder_button["text"] = "Lab Recorder"
+        LabRecorder_button.place(x=90,y=350,width=95,height=35)
+        LabRecorder_button["command"] = self.LabRecorder_button
 
         ok_button=tk.Button(root)
         ok_button["bg"] = "#efefef"

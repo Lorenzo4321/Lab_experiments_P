@@ -48,12 +48,11 @@ Only_visual = False
 
 if not Only_visual:
     Ni_card = True
-    from GUI2 import App, name, number, EEGlab_var
+    from GUI2 import App, name, number
 
 # Choose the modality
-Practice_mood = True  # False = Skip the practice
+Practice_mood = False  # False = Skip the practice
 Instructions = False  # False = skip the instructions
-Order_exp = 2  # if Order = 1 -> first full, second empty; if Order = 2 -> first empty, second full
 
 # Screen
 Full_screen = True
@@ -163,8 +162,8 @@ rep_jit_low = 2
 rep_jit_high = 5
 # choose the margin for too high and too low for practice and experiment. example: force level 5, margin 2 so >7 or <3 is too high or low.
 #first value = margin in practice mode
-#scond value = margine in experiment mode
-force_margin = [1,0.7]
+#scond value = margin in experiment mode
+force_margin = [0.9,0.6]
 
 
 for n in range(2):
@@ -178,7 +177,7 @@ for n in range(2):
         foreperiods = [2, 3, 4]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2 # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
@@ -452,8 +451,9 @@ class Motor_reproduction_task(object):
                 if not Only_visual:
                     # close the process
                     Ni_collect_process.terminate()
-                    s.sendall(b"stop\n")
-                    os.system("taskkill /f /im LabRecorder.exe")
+                    if app.LabRecorder_var != 0:
+                        s.sendall(b"stop\n")
+                        os.system("taskkill /f /im LabRecorder.exe")
                     if app.Keyboard_var != 0:
                         os.system("taskkill /f /im Keyboard.exe")
                 exit()
@@ -493,16 +493,16 @@ class Motor_reproduction_task(object):
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
+                        exit()
                         # close the stream
                         if not Only_visual:
                             # close the process
                             Ni_collect_process.terminate()
-                            s.sendall(b"stop\n")
-                            os.system("taskkill /f /im LabRecorder.exe")
+                            if app.LabRecorder_var != 0:
+                                s.sendall(b"stop\n")
+                                os.system("taskkill /f /im LabRecorder.exe")
                             if app.Keyboard_var != 0:
                                 os.system("taskkill /f /im Keyboard.exe")
-
-                        exit()
                         quit()
 
     def permanent_display(self, color=Permanent_color, size=Permanent_size):
@@ -519,30 +519,30 @@ class Motor_reproduction_task(object):
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size, width=1)
         pygame.display.flip()
 
-    def Fixation_display(self, color=fixation_color, size=fixation_size):
-        '''
-        Displays a fixation dot.
-        :param color: tuple, color (default defined in the beggining of the code)
-        :param size: int, size (default defined in the beggining of the code)
-        :param time: int, time of display (default defined in the beggining of the code).
-        :return:
-        '''
-        pygame.event.clear()
-        # self.permanent_display()
-        # self.wait_code(0.05)
-        # self.screen.fill(Screen_Col)
-        # pygame.display.flip()
-        self.CSV_df_local.loc[self.total_trial_num, 'Fix_start'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['fix_start'])
-        send_trigger(fix_start)
-        pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size)
-        pygame.display.flip()
-        self.wait_code(fixation_time)
-        # self.screen.fill(Screen_Col)
-        # pygame.display.flip()
-        self.CSV_df_local.loc[self.total_trial_num, 'Fix_end'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['fix_end'])
-        send_trigger(fix_end)
+    # def Fixation_display(self, color=fixation_color, size=fixation_size):
+    #     '''
+    #     Displays a fixation dot.
+    #     :param color: tuple, color (default defined in the beggining of the code)
+    #     :param size: int, size (default defined in the beggining of the code)
+    #     :param time: int, time of display (default defined in the beggining of the code).
+    #     :return:
+    #     '''
+    #     pygame.event.clear()
+    #     # self.permanent_display()
+    #     # self.wait_code(0.05)
+    #     # self.screen.fill(Screen_Col)
+    #     # pygame.display.flip()
+    #     self.CSV_df_local.loc[self.total_trial_num, 'Fix_start'] = pylsl.local_clock()
+    #     self.trigg_outlet.push_sample(['fix_start'])
+    #     send_trigger(fix_start)
+    #     pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size)
+    #     pygame.display.flip()
+    #     self.wait_code(fixation_time)
+    #     # self.screen.fill(Screen_Col)
+    #     # pygame.display.flip()
+    #     self.CSV_df_local.loc[self.total_trial_num, 'Fix_end'] = pylsl.local_clock()
+    #     self.trigg_outlet.push_sample(['fix_end'])
+    #     send_trigger(fix_end)
 
     def stimuli_display(self, stim_nr):
         '''
@@ -594,7 +594,7 @@ class Motor_reproduction_task(object):
             self.screen.fill(Screen_Col)
         pygame.display.flip()
 
-    def force_calibration(self, force_lvl, zone,  color=stim_color, indicator=False, pr=False, foreperiod=0):
+    def force_calibration(self, force_lvl, zone,  color=stim_color, col_cal_start=LIGHT_LIGHT_GREY, indicator=True, pr=False, foreperiod=0):
         '''
         Shows a force calibration bar.
         Recieves data from the NI_data_collection proccess.
@@ -617,7 +617,7 @@ class Motor_reproduction_task(object):
                     self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
                     send_trigger(stim_cal_start_ons)
-                    pygame.draw.circle(self.screen, RED, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                    pygame.draw.circle(self.screen, col_cal_start, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        fixation_size)
                     pygame.display.flip()
                     self.wait_code(Stimulus_length)
@@ -641,7 +641,7 @@ class Motor_reproduction_task(object):
                         self.trigg_outlet.push_sample(['stim_cal_end_offs'])
                         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
                         send_trigger(stim_cal_end_offs)
-                        self.permanent_display()
+                        self.screen.fill(Screen_Col)
                         pygame.display.flip()
                         # response window
                         self.wait_code(after_response_time, indicator=True, force_condition=force_lvl, pr=pr, foreperiod=foreperiod)
@@ -672,7 +672,7 @@ class Motor_reproduction_task(object):
                                 self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                                 self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
                                 send_trigger(stim_cal_start_ons)
-                                pygame.draw.circle(self.screen, RED, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                pygame.draw.circle(self.screen, col_cal_start, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                                    fixation_size)
                                 pygame.display.flip()
                                 self.wait_code(Stimulus_length)
@@ -685,7 +685,7 @@ class Motor_reproduction_task(object):
                     else:
                         self.Does_he_want_out()
                         force = between_process_force_list[-1]
-                        if force < 1:  # and FeedB == 1
+                        if force <= force_level[1] - force_margin[pr]:  # and FeedB == 1
                             self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                             send_trigger(stim_cal_end_ons)
@@ -696,7 +696,7 @@ class Motor_reproduction_task(object):
                             self.trigg_outlet.push_sample(['stim_cal_end_offs'])
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
                             send_trigger(stim_cal_end_offs)
-                            self.permanent_display()
+                            self.screen.fill(Screen_Col)
                             pygame.display.flip()
                             # response window
                             self.wait_code(after_response_time, indicator=True, force_condition=force_lvl, pr=pr, foreperiod=foreperiod)
@@ -718,7 +718,8 @@ class Motor_reproduction_task(object):
                 response_flag = True
 
             if indicator == True and force_condition > 0 and response_flag == False:
-                if between_process_force_list[-1] >= force_level[1] + force_margin[pr]:
+                force = between_process_force_list[-1]
+                if force >= force_level[1] + force_margin[pr]:
                     self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                     send_trigger(stim_cal_end_ons)
@@ -735,11 +736,11 @@ class Motor_reproduction_task(object):
                     send_trigger(stim_cal_end_offs)
                     pygame.time.delay(200)
                     self.redo_trial = True
-                    self.display_text_on_screen('Redo tiral')
+                    self.display_text_on_screen('Redo trial')
                     pygame.time.delay(1000)
                     break
 
-                elif between_process_force_list[-1] <= force_level[1] - force_margin[pr]:
+                elif force <= force_level[1] - force_margin[pr]:
                     self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                     send_trigger(stim_cal_end_ons)
@@ -759,7 +760,7 @@ class Motor_reproduction_task(object):
                     pygame.time.delay(200)
                     self.redo_trial = True
                     self.redo_trial = True
-                    self.display_text_on_screen('Redo tiral')
+                    self.display_text_on_screen('Redo trial')
                     pygame.time.delay(1000)
                     break
 
@@ -903,13 +904,6 @@ if __name__ == '__main__':
         else:
             quit()
 
-    # if not Only_visual:
-    #     # use the socket function to interact with the lsl
-    #     if EEGlab_var == 1:
-    #         s = socket.create_connection(("localhost", 22345))
-    #     # s.sendall(b"filename {root:C:\\Users\Disply2\Documents\Experiments\Lorenzo_Exp\ButtonVsSensor\Data_Display2
-    #     # \XDF_files\\} " b"{template:exp%n\\%p_block_%b.xdf} {run:} {participant:} {task:}\n") s.sendall(b"start\n")
-
     ''' 
     @@@@@@@@@@@@@@@@@@@@@@@@
     EXPERIMENT START
@@ -931,7 +925,7 @@ if __name__ == '__main__':
             Experiment.force_instruction_practice()
             trigg_outlet.push_sample(['instr_pr_force_end'])
             send_trigger(instr_pr_force_end)
-        ready_screen()
+        Experiment.ready_screen()
         trigg_outlet.push_sample(['pr_force_start'])
         send_trigger(pr_force_start)
         for Active_Block in range(len(foreperiods_pool_PR)):
@@ -959,7 +953,7 @@ if __name__ == '__main__':
                     Experiment.no_force_instruction_practice()
                     trigg_outlet.push_sample(['instr_pr_noforce_end'])
                     send_trigger(instr_pr_noforce_end)
-                ready_screen()
+                Experiment.ready_screen()
                 trigg_outlet.push_sample(['pr_noforce_start'])
                 send_trigger(pr_noforce_start)
 
@@ -967,7 +961,7 @@ if __name__ == '__main__':
     Practice = 0
     if Instructions is True:
         Experiment.real_exp_instructions()
-    ready_screen()
+    Experiment.ready_screen()
     trigg_outlet.push_sample(['Exp_start'])
     send_trigger(Exp_start)
     for Active_Block in range(len(foreperiods_pool)):
