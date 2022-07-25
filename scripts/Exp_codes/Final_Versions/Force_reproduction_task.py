@@ -177,8 +177,8 @@ for n in range(2):
         foreperiods = [2, 3, 4]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 2 # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 16 # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         ###### PRACTICE #######
@@ -518,31 +518,6 @@ class Motor_reproduction_task(object):
         pygame.display.flip()
         pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size, width=1)
         pygame.display.flip()
-
-    # def Fixation_display(self, color=fixation_color, size=fixation_size):
-    #     '''
-    #     Displays a fixation dot.
-    #     :param color: tuple, color (default defined in the beggining of the code)
-    #     :param size: int, size (default defined in the beggining of the code)
-    #     :param time: int, time of display (default defined in the beggining of the code).
-    #     :return:
-    #     '''
-    #     pygame.event.clear()
-    #     # self.permanent_display()
-    #     # self.wait_code(0.05)
-    #     # self.screen.fill(Screen_Col)
-    #     # pygame.display.flip()
-    #     self.CSV_df_local.loc[self.total_trial_num, 'Fix_start'] = pylsl.local_clock()
-    #     self.trigg_outlet.push_sample(['fix_start'])
-    #     send_trigger(fix_start)
-    #     pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size)
-    #     pygame.display.flip()
-    #     self.wait_code(fixation_time)
-    #     # self.screen.fill(Screen_Col)
-    #     # pygame.display.flip()
-    #     self.CSV_df_local.loc[self.total_trial_num, 'Fix_end'] = pylsl.local_clock()
-    #     self.trigg_outlet.push_sample(['fix_end'])
-    #     send_trigger(fix_end)
 
     def stimuli_display(self, stim_nr):
         '''
