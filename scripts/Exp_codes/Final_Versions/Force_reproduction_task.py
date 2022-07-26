@@ -52,8 +52,8 @@ if not Only_visual:
 
 # Choose the modality
 Practice_mood = True  # False = Skip the practice
-Experiment_mood = False
-Instructions = False  # False = skip the instructions
+Experiment_mood = True
+Instructions = True  # False = skip the instructions
 
 # Screen
 Full_screen = True
@@ -77,9 +77,9 @@ if EEG_laptop == True and Only_visual == False:
         try:
             io.DlPortWritePortUchar(port, code)  # activate pins
             time.sleep(0.005)  # wait
-            # io.DlPortWritePortUchar(port, 0)  # deactivate pins
-            trig_time = pylsl.local_clock()
-            io.DlPortWritePortUchar(port, trig_time)  # deactivate pins
+            io.DlPortWritePortUchar(port, 0)  # deactivate pins
+            # trig_time = pylsl.local_clock()
+            # io.DlPortWritePortUchar(port, trig_time)  # deactivate pins
         except Exception as e:
             print(e)
             raise Exception('failed to write to parallel port', e)
@@ -151,7 +151,7 @@ after_response_time = 0.8
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Choose the force levels
-force_level = [0, 2]
+force_level = [0, 2.5]
 # Choose the force levels
 Feedback = [1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
@@ -166,22 +166,22 @@ rep_jit_high = 5
 # choose the margin for too high and too low for practice and experiment. example: force level 5, margin 2 so >7 or <3 is too high or low.
 #first value = margin in practice mode
 #scond value = margin in experiment mode
-force_margin = [0.9,0.6]
+force_margin = [1.5,1.2]
 
 
 for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = [2.5]
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 10  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
-        foreperiods = [0.3, 0.4, 0.5]
+        foreperiods = [2, 3, 4]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 2 # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 14 # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         ###### PRACTICE #######
