@@ -50,8 +50,8 @@ if not Only_visual:
     from GUI2 import App, name, number
 
 # Choose the modality
-Practice_f = False # False = Skip the practice
-Practice_nf = False # False = Skip the practice
+Practice_f = True # False = Skip the practice
+Practice_nf = True # False = Skip the practice
 Experiment_mood = True
 Instructions = True  # False = skip the instructions
 
