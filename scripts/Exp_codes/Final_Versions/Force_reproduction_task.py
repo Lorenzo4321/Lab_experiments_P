@@ -51,7 +51,8 @@ if not Only_visual:
     from GUI2 import App, name, number
 
 # Choose the modality
-Practice_mood = True  # False = Skip the practice
+Practice_f = True # False = Skip the practice
+Practice_nf = True # False = Skip the practice
 Experiment_mood = True
 Instructions = True  # False = skip the instructions
 
@@ -166,7 +167,8 @@ rep_jit_high = 5
 # choose the margin for too high and too low for practice and experiment. example: force level 5, margin 2 so >7 or <3 is too high or low.
 #first value = margin in practice mode
 #scond value = margin in experiment mode
-force_margin = [1.5,1.2]
+force_margin_f = [1.5,1.2]
+force_margin_nf = [0.1,0.1]
 
 
 for n in range(2):
@@ -180,8 +182,8 @@ for n in range(2):
         foreperiods = [2, 3, 4]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 14 # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 14  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 2 # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         ###### PRACTICE #######
@@ -609,7 +611,7 @@ class Motor_reproduction_task(object):
                 else:
                     self.Does_he_want_out()
                     force = between_process_force_list[-1]
-                    if force > 0.1:  # and FeedB == 1
+                    if force > force_margin_nf[pr]:  # and FeedB == 1
                         self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                         send_trigger(stim_cal_end_ons)
@@ -664,7 +666,7 @@ class Motor_reproduction_task(object):
                     else:
                         self.Does_he_want_out()
                         force = between_process_force_list[-1]
-                        if force <= force_level[1] - force_margin[pr]:  # and FeedB == 1
+                        if force <= force_level[1] - force_margin_f[pr]:  # and FeedB == 1
                             self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                             send_trigger(stim_cal_end_ons)
@@ -698,7 +700,7 @@ class Motor_reproduction_task(object):
 
             if indicator == True and force_condition > 0 and response_flag == False:
                 force = between_process_force_list[-1]
-                if force >= force_level[1] + force_margin[pr]:
+                if force >= force_level[1] + force_margin_f[pr]:
                     self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                     send_trigger(stim_cal_end_ons)
@@ -719,7 +721,7 @@ class Motor_reproduction_task(object):
                     pygame.time.delay(1000)
                     break
 
-                elif force <= force_level[1] - force_margin[pr]:
+                elif force <= force_level[1] - force_margin_f[pr]:
                     self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                     send_trigger(stim_cal_end_ons)
@@ -743,6 +745,52 @@ class Motor_reproduction_task(object):
                     pygame.time.delay(1000)
                     break
 
+            if indicator == True and force_condition == 0 and response_flag == False:
+                force = between_process_force_list[-1]
+                if force >= force_level[0] + force_margin_nf[pr]:
+                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                    send_trigger(stim_cal_end_ons)
+                    pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size, width=1)
+                    clip = pygame.Rect((0,0,self.screen.get_width(),self.screen.get_height()//2))
+                    self.screen.set_clip(clip)
+                    pygame.draw.circle(self.screen, RED, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size)
+                    self.screen.set_clip(None)
+                    pygame.display.flip()
+                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                    send_trigger(stim_cal_end_offs)
+                    pygame.time.delay(200)
+                    self.redo_trial = True
+                    self.display_text_on_screen('Redo trial')
+                    pygame.time.delay(1000)
+                    break
+
+                elif force <= force_level[0] - force_margin_nf[pr]:
+                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                    send_trigger(stim_cal_end_ons)
+                    pygame.draw.circle(self.screen, BLACK,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size, width=1)
+                    clip = pygame.Rect((0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
+                    self.screen.set_clip(clip)
+                    pygame.draw.circle(self.screen, RED,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size)
+                    self.screen.set_clip(None)
+                    pygame.display.flip()
+                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                    send_trigger(stim_cal_end_offs)
+                    pygame.time.delay(200)
+                    self.redo_trial = True
+                    self.redo_trial = True
+                    self.display_text_on_screen('Redo trial')
+                    pygame.time.delay(1000)
+                    break
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
@@ -890,14 +938,11 @@ if __name__ == '__main__':
     '''
     Experiment = Motor_reproduction_task()
     Experiment.trigg_outlet = trigg_outlet
-    if Practice_mood is True:
-        Practice = 1
-    else:
-        Practice = 0
     pygame.mouse.set_visible(False)
     if Instructions is True:
         Experiment.Exp1_intro()
-    if Practice_mood is True:
+    if Practice_f is True:
+        Practice = 1
         if Instructions is True:
             trigg_outlet.push_sample(['instr_pr_force_start'])
             send_trigger(instr_pr_force_start)
@@ -926,15 +971,17 @@ if __name__ == '__main__':
                                                   text_str_2='to continue, Press SPACE key')
                 Experiment.wait_for_press()
             else:
-                if Instructions is True:
-                    trigg_outlet.push_sample(['instr_pr_noforce_start'])
-                    send_trigger(instr_pr_noforce_start)
-                    Experiment.no_force_instruction_practice()
-                    trigg_outlet.push_sample(['instr_pr_noforce_end'])
-                    send_trigger(instr_pr_noforce_end)
-                Experiment.ready_screen()
-                trigg_outlet.push_sample(['pr_noforce_start'])
-                send_trigger(pr_noforce_start)
+                if Practice_nf is True:
+                    Practice = 1
+                    if Instructions is True:
+                        trigg_outlet.push_sample(['instr_pr_noforce_start'])
+                        send_trigger(instr_pr_noforce_start)
+                        Experiment.no_force_instruction_practice()
+                        trigg_outlet.push_sample(['instr_pr_noforce_end'])
+                        send_trigger(instr_pr_noforce_end)
+                    Experiment.ready_screen()
+                    trigg_outlet.push_sample(['pr_noforce_start'])
+                    send_trigger(pr_noforce_start)
 
 
     Practice = 0
