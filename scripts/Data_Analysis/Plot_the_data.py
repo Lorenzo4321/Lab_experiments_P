@@ -7,7 +7,7 @@ import sys
 University = 0
 Exp_PC = False
 Exp = 'HBFS'
-Name_data = 'P_5'
+Name_data = 'Pilot_DR_4'
 
 if University == 1 & Exp_PC is False:
     Xdf_path = r"c:\Users\lorenzog\Documents\PYTHON\Force_Experiments_P\data\Data_Display2\XDF_FILES\\"

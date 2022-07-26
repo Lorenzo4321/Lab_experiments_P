@@ -50,8 +50,8 @@ if not Only_visual:
     from GUI2 import App, name, number
 
 # Choose the modality
-Practice_f = True # False = Skip the practice
-Practice_nf = True # False = Skip the practice
+Practice_f = False # False = Skip the practice
+Practice_nf = False # False = Skip the practice
 Experiment_mood = True
 Instructions = True  # False = skip the instructions
 
@@ -174,15 +174,15 @@ for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = [2.5]
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 7  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [2, 3, 4]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
-        nr_blocks = 2 # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_foreperiods_block = 4  # nr trials each block. IMPORTANT: it must be an even number
+        nr_blocks = 14 # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         ###### PRACTICE #######
@@ -572,11 +572,11 @@ class Motor_reproduction_task(object):
             self.trigg_outlet.push_sample(['stim3_offs'])
             send_trigger(stim3_offs)
 
-        if stim_nr == 1 or stim_nr == 3:
-            self.permanent_display()
-        else:
-            self.screen.fill(Screen_Col)
-        pygame.display.flip()
+        # if stim_nr == 1 or stim_nr == 3:
+        self.permanent_display()
+        # else:
+        #     self.screen.fill(Screen_Col)
+        # pygame.display.flip()
 
     def force_calibration(self, force_lvl, zone,  color=stim_color, col_cal_start=LIGHT_LIGHT_GREY, indicator=True, pr=False, foreperiod=0):
         '''
@@ -618,7 +618,7 @@ class Motor_reproduction_task(object):
                         self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                         send_trigger(stim_cal_end_ons)
-                        pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                        pygame.draw.circle(self.screen, col_cal_start, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size)
                         pygame.display.flip()
                         self.wait_code(Stimulus_length)
@@ -673,7 +673,7 @@ class Motor_reproduction_task(object):
                             self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
                             send_trigger(stim_cal_end_ons)
-                            pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                            pygame.draw.circle(self.screen, col_cal_start, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                                stim_circle_size)
                             pygame.display.flip()
                             self.wait_code(Stimulus_length)
