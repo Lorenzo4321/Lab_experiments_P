@@ -42,7 +42,6 @@ else:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     csv_output_local = r"c:\Users\loren\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 
-
 # Choose if using force or not
 Only_visual = False
 
@@ -175,25 +174,29 @@ for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = [2.5]
-        nr_foreperiods_block = 10  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [2, 3, 4]
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_foreperiods_block = 14  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2 # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         ###### PRACTICE #######
-        foreperiod_pool_1 = np.full((1,nr_foreperiods_block), foreperiods[0])
-        foreperiods_pool = foreperiod_pool_1
+        foreperiods_pool = np.full((1,nr_foreperiods_block), foreperiods[0])
         foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
         rng = np.random.default_rng()
         foreperiods_pool_PR = rng.permuted(foreperiods_pool, axis=1)
         force_pool_1 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[0])
         force_pool_2 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[1])
+        # if Practice_f is True and Practice_nf is False:
+        #     force_pool_PR = force_pool_2
+        # if Practice_f is False and Practice_nf is True:
+        #     force_pool_PR = force_pool_1
+        # if Practice_f is True and Practice_nf is False:
         force_pool_PR = np.vstack((force_pool_2, force_pool_1))
         Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
     else:
