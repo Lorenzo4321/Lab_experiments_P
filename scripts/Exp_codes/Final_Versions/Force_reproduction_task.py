@@ -50,10 +50,11 @@ if not Only_visual:
     from GUI2 import App, name, number
 
 # Choose the modality
-Practice_f = True # False = Skip the practice
-Practice_nf = True # False = Skip the practice
+
+Practice_f = False # False = Skip the practice
+Practice_nf = False # False = Skip the practice
 Experiment_mood = True
-Instructions = True  # False = skip the instructions
+Instructions = False  # False = skip the instructions
 
 # Screen
 Full_screen = True
@@ -78,8 +79,6 @@ if EEG_laptop == True and Only_visual == False:
             io.DlPortWritePortUchar(port, code)  # activate pins
             time.sleep(0.005)  # wait
             io.DlPortWritePortUchar(port, 0)  # deactivate pins
-            # trig_time = pylsl.local_clock()
-            # io.DlPortWritePortUchar(port, trig_time)  # deactivate pins
         except Exception as e:
             print(e)
             raise Exception('failed to write to parallel port', e)
@@ -174,15 +173,15 @@ for n in range(2):
     if n == 0:
         ###### PRACTICE #######
         foreperiods = [2.5]
-        nr_foreperiods_block = 5  # nr trials each block. IMPORTANT: it must be an even number
+        nr_foreperiods_block = 1  # nr trials each block. IMPORTANT: it must be an even number
         nr_blocks = 2  # nr blocks. Each force level is separated per condition (separated by breaks)
     else:
         ###### REAL EXPERIMENT #######
         foreperiods = [2, 3, 4]
-        nr_foreperiods_block = 4  # DO NOT CHANGE IT
+        nr_foreperiods_block = 1  # DO NOT CHANGE IT
         ## IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         ## IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_blocks = 14 # nr blocks. Each force level is separated per condition (separated by breaks)
+        nr_blocks = 2 # nr blocks. Each force level is separated per condition (separated by breaks)
 
     if n == 0:
         ###### PRACTICE #######
