@@ -27,18 +27,21 @@ EEG_laptop = False
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
-    LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Disp2_HBFS.lnk"
+    LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
+                       r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
     Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
-    csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2\HBFS\CSV\\"
+    csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
+                       r"\HBFS\CSV\\ "
     csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 else:
-    LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
+    LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
+                       r"\LabRecorder_Tests.lnk "
     csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
 
 # Choose if using force or not
@@ -48,7 +51,7 @@ Ni_card = False
 if not Only_visual:
     from GUI2 import App, name, number
     # from GUI_ID import Gui_ID, name, number
-from GUI_Tools import Gui_Tools
+    # from GUI_Tools import Gui_Tools
 
 # Screen
 Full_screen = True
@@ -68,6 +71,7 @@ if EEG_laptop == True and Only_visual == False:
     except Exception as e:
         print(e)
         raise Exception('failed to import parallel port driver', e)
+
 
     def send_trigger(code):
         try:
@@ -141,8 +145,6 @@ if not Only_visual and Ni_card is False:
         Fake_force = int, in voltage.
         :return:
         '''
-        i = 0
-        streams = pylsl.resolve_stream()
         info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
         outlet = pylsl.stream_outlet(info)
         while True:
@@ -152,15 +154,9 @@ if not Only_visual and Ni_card is False:
 
 def markers_collection(marker):
     # Defining markers stream info:
-    name_stream = 'My_Markers'
-    ID = '1367D1'
-    channels = 1
-    sample_rate = 0
-    datatype = 'string'
-    streamType = 'Markers'
-
-    trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
-    trigg_outlet = pylsl.stream_outlet(trigg_info)
+    trigg_info = pylsl.stream_info('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
+    trigg_outlet = pylsl.resolve_stream(trigg_info)
+    # trigg_outlet = pylsl.stream_outlet(trigg_info)
     trigg_outlet.push_sample(marker)
 
 
@@ -330,13 +326,13 @@ class Motor_reproduction_task(object):
         self.display_text_on_screen(text_str='Ready?')
         self.wait_code(0.8)
         self.CSV_df_local.loc[self.total_trial_num, 'Press_start'] = pylsl.local_clock()
-        markers_collection(['Press_start'])
-        # self.trigg_outlet.push_sample(['Press_start'])
+        # markers_collection('Press_start')
+        self.trigg_outlet.push_sample(['Press_start'])
         send_trigger(Press_start)
         self.display_text_on_screen(text_str='PRESS!')
         self.force_exertion()
-        markers_collection(['Press_end'])
-        # self.trigg_outlet.push_sample(['Press_end'])
+        # markers_collection('Press_end')
+        self.trigg_outlet.push_sample(['Press_end'])
         send_trigger(Press_end)
         # calculate the force average
         self.CSV_df_local.loc[self.total_trial_num, 'Press_end'] = pylsl.local_clock()
@@ -346,17 +342,8 @@ class Motor_reproduction_task(object):
 
 if __name__ == '__main__':
 
-    # # Defining markers stream info:
-    # name_stream = 'My_Markers'
-    # ID = '1367D1'
-    # channels = 1
-    # sample_rate = 0
-    # datatype = 'string'
-    # streamType = 'Markers'
-    #
-    # trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
-    # trigg_outlet = pylsl.stream_outlet(trigg_info)
-
+    trigg_info = pylsl.stream_info('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
+    trigg_outlet = pylsl.stream_outlet(trigg_info)
 
     ''' RECORDING PROCEDURE'''
     mgr = multiprocessing.Manager()
@@ -366,6 +353,7 @@ if __name__ == '__main__':
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
     elif not Only_visual and Ni_card is False:
         Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
+        markers_collect_process = multiprocessing.Process(target=markers_collection)
 
         if Display2_pc is True:
             app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
@@ -417,21 +405,22 @@ if __name__ == '__main__':
             quit()
 
     Experiment = Motor_reproduction_task()
-    # Experiment.trigg_outlet = trigg_outlet
     pygame.mouse.set_visible(False)
-    markers_collection(['Exp_start'])
-    # trigg_outlet.push_sample(['Exp_start'])
+    Experiment.trigg_outlet = trigg_outlet
+    trigg_outlet.push_sample(['Exp_start'])
     Experiment.force_instruction_practice()
     for Active_Block in range(nr_MVC):
         Experiment.run_trial()
         if not Only_visual and Ni_card is True:
-            Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                       index=False)
+            Experiment.CSV_df_local.to_csv(
+                csv_output_DataAyelet + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv',
+                index=False)
         if not Only_visual and Ni_card is False:
             Experiment.CSV_df_local.to_csv(csv_output_local + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                       index=False)
+                                           index=False)
 
-    markers_collection(['Exp_end'])
+    trigg_outlet.push_sample(['Exp_end'])
+    # markers_collection(['Exp_end'])
     time.sleep(3)  #
     # End of the experiment
     pygame.display.quit()

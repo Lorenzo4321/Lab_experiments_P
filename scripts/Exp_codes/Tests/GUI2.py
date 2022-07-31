@@ -7,7 +7,7 @@ name = []
 number = []
 EEGlab_var = []
 class App:
-    def __init__(self, LabRecorder_path, Keybord_path, EEG_path, impedence_path, proccess):
+    def __init__(self, LabRecorder_path, Keybord_path, EEG_path, impedence_path, Ni_proccess):
         #setting title
         root = tk.Tk()
         root.title("GUI_Button_VS_Sensor")
@@ -30,7 +30,7 @@ class App:
         self.Keybord_path = Keybord_path
         self.EEG_path = EEG_path
         self.impedence_path = impedence_path
-        self.proccess = proccess
+        self.Ni_proccess = Ni_proccess
 
         GLabel_118=tk.Label(root)
         ft = tkFont.Font(family='Times',size=14)
@@ -172,10 +172,9 @@ class App:
         self.impedence_var = 1
         os.startfile(self.impedence_path)
 
-
     def Ni_button(self):
         self.Ni_var = 1
-        self.proccess.start()
+        self.Ni_proccess.start()
 
     def num(self):
         return self.num()
