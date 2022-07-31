@@ -20,8 +20,6 @@ import matplotlib.pyplot as plt
 import ctypes
 from ctypes import windll  # for the parallel drivers
 
-# import psychopy
-
 # Choose the computer
 at_lab = True
 Display2_pc = True
@@ -48,7 +46,8 @@ Only_visual = False
 
 if not Only_visual:
     Ni_card = True
-    from GUI2 import App, name, number
+    from GUI_ID import name, number
+    from GUI_Tools import App
 
 # Screen
 Full_screen = True

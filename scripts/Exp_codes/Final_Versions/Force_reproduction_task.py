@@ -46,8 +46,7 @@ Only_visual = False
 
 if not Only_visual:
     Ni_card = True
-    from GUI_ID import name, number
-    from GUI_Tools import App
+    from GUI2 import App,name,number
 
 # Choose the modality
 Practice_f = False  # False = Skip the practice
@@ -151,10 +150,6 @@ after_response_time = 0.8
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
 # Calibrate the force range for each subject
-# download the csv file with the force
-MVC_csv = pd.read_csv(csv_output_DataAyelet + 'MVC' + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-subj_mean_exertion = np.mean(MVC_csv["mean_trial_force"])
-# The force level is the 10 % of the subject's maximal exertion
 force_level = [0, 2.5]
 
 # Choose if having the feedback on the response

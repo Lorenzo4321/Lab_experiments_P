@@ -5,6 +5,7 @@ import os
 
 name = []
 number = []
+Nr_blocks = []
 EEGlab_var = []
 class App:
     def __init__(self):
@@ -37,6 +38,14 @@ class App:
         GLabel_370["text"] = "Number:"
         GLabel_370.place(x=40,y=80,width=70,height=25)
 
+        GLabel_400=tk.Label(root)
+        ft = tkFont.Font(family='Times',size=14)
+        GLabel_400["font"] = ft
+        GLabel_400["fg"] = "#333333"
+        GLabel_400["justify"] = "center"
+        GLabel_400["text"] = "Nr_blocks:"
+        GLabel_400.place(x=40,y=80,width=70,height=25)
+
         name = tk.StringVar()
         par_name=tk.Entry(root, textvariable=name)
         par_name["borderwidth"] = "1px"
@@ -58,6 +67,18 @@ class App:
         par_num["text"] = ""
         par_num.place(x=120, y=80, width=70, height=25)
         self.num = par_num
+
+        Nr_blocks = tk.StringVar
+        par_Nr_blocks=tk.Entry(root, textvariable=num)
+        par_Nr_blocks["borderwidth"] = "1px"
+        ft = tkFont.Font(family='Times', size=10)
+        par_Nr_blocks["font"] = ft
+        par_Nr_blocks["fg"] = "#333333"
+        par_Nr_blocks["justify"] = "left"
+        par_Nr_blocks["text"] = ""
+        par_Nr_blocks.place(x=120, y=120, width=70, height=25)
+        self.Nr_blocks = Nr_blocks
+
 
         ok_button=tk.Button(root)
         ok_button["bg"] = "#efefef"
@@ -84,9 +105,11 @@ class App:
         self.name = self.name.get()
         global name
         global number
+        global Nr_blocks
         global EEGlab_var
         name.append(self.name)
         number.append(self.num)
+        Nr_blocks.append(self.Nr_blocks)
         self.root.destroy()
 
     def cancel(self):
