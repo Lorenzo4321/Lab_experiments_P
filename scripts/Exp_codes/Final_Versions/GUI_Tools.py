@@ -3,14 +3,12 @@ import tkinter.font as tkFont
 import os
 
 
-name = []
-number = []
 EEGlab_var = []
 class App:
     def __init__(self, LabRecorder_path, Keybord_path, EEG_path, impedence_path, proccess):
         #setting title
         root = tk.Tk()
-        root.title("GUI_Button_VS_Sensor")
+        root.title("GUI_Tool")
         self.root = root
         #setting window size
         width=270
@@ -31,44 +29,6 @@ class App:
         self.EEG_path = EEG_path
         self.impedence_path = impedence_path
         self.proccess = proccess
-
-        GLabel_118=tk.Label(root)
-        ft = tkFont.Font(family='Times',size=14)
-        GLabel_118["font"] = ft
-        GLabel_118["fg"] = "#333333"
-        GLabel_118["justify"] = "center"
-        GLabel_118["text"] = "Name:"
-        GLabel_118.place(x=30,y=40,width=70,height=25)
-
-        GLabel_370=tk.Label(root)
-        ft = tkFont.Font(family='Times',size=14)
-        GLabel_370["font"] = ft
-        GLabel_370["fg"] = "#333333"
-        GLabel_370["justify"] = "center"
-        GLabel_370["text"] = "Number:"
-        GLabel_370.place(x=40,y=80,width=70,height=25)
-
-        name = tk.StringVar()
-        par_name=tk.Entry(root, textvariable=name)
-        par_name["borderwidth"] = "1px"
-        ft = tkFont.Font(family='Times',size=10)
-        par_name["font"] = ft
-        par_name["fg"] = "#333333"
-        par_name["justify"] = "left"
-        par_name["text"] = ""
-        par_name.place(x=120, y=40, width=70, height=25)
-        self.name = par_name
-
-        num = tk.StringVar
-        par_num=tk.Entry(root, textvariable=num)
-        par_num["borderwidth"] = "1px"
-        ft = tkFont.Font(family='Times', size=10)
-        par_num["font"] = ft
-        par_num["fg"] = "#333333"
-        par_num["justify"] = "left"
-        par_num["text"] = ""
-        par_num.place(x=120, y=80, width=70, height=25)
-        self.num = par_num
 
         Ni_button=tk.Button(root)
         Ni_button["bg"] = "#efefef"
@@ -149,17 +109,6 @@ class App:
         self.Keyboard_var = 1
         os.startfile(self.Keybord_path)
 
-    def ok_command(self):
-        self.num = self.num.get()
-        self.name = self.name.get()
-        global name
-        global number
-        global EEGlab_var
-        name.append(self.name)
-        number.append(self.num)
-        EEGlab_var.append(self.EEGlab_var)
-        self.root.destroy()
-
     def cancel(self):
         self.Quit_var = 1
         quit()
@@ -172,12 +121,8 @@ class App:
         self.impedence_var = 1
         os.startfile(self.impedence_path)
 
-
     def Ni_button(self):
         self.Ni_var = 1
         self.proccess.start()
-
-    def num(self):
-        return self.num()
 
 
