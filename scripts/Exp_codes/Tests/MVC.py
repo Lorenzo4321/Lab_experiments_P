@@ -97,15 +97,10 @@ BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 BLUE = (0, 0, 255)
 RED = (255, 0, 0)
-YELLOW = (255, 255, 0)
-GREEN = (69, 229, 33)
-GREY = (167, 167, 167)
 LIGHT_GREY = (120, 120, 120)
 LIGHT_LIGHT_GREY = (140, 140, 140)
 DARK_GREY = (50, 50, 50)
-LIGHT_BLUE = (0, 255, 255)
 
-# Position
 stim_color = BLACK
 text_color = WHITE
 Screen_Col = LIGHT_GREY
@@ -118,29 +113,41 @@ inter_trial_delay = 0.4  # delay between end of trial and fixation of the next t
 after_response_time = 0.8
 
 
-
-if not Only_visual:
-    def Ni_data_collection(between_process_force_list):
-        '''
+def Ni_data_collection(between_process_force_list):
+    '''
         Acquisition of the NI card signal
         :param between_process_force_list:
         :return:
         '''
 
-        sample_rate = 1024
-        # Defining stream info:
-        info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
-        force_outlet = pylsl.stream_outlet(info_force)
+    sample_rate = 1024
+    # Defining stream info:
+    info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
+    force_outlet = pylsl.stream_outlet(info_force)
 
-        with nidaqmx.Task() as task:
-            task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
-            task.timing.cfg_samp_clk_timing(sample_rate, sample_mode=AcquisitionType.CONTINUOUS,
-                                            samps_per_chan=10)
-            while True:
-                between_process_force_list.append(task.read())
-                sample = pylsl.vectorf([task.read()])
-                timestamps = pylsl.local_clock()
-                force_outlet.push_sample(sample, timestamps)
+    with nidaqmx.Task() as task:
+        task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
+        task.timing.cfg_samp_clk_timing(sample_rate, sample_mode=AcquisitionType.CONTINUOUS,
+                                        samps_per_chan=10)
+        while True:
+            between_process_force_list.append(task.read())
+            sample = pylsl.vectorf([task.read()])
+            timestamps = pylsl.local_clock()
+            force_outlet.push_sample(sample, timestamps)
+
+
+def markers_collection(marker):
+    # Defining markers stream info:
+    name_stream = 'My_Markers'
+    ID = '1367D1'
+    channels = 1
+    sample_rate = 0
+    datatype = 'string'
+    streamType = 'Markers'
+
+    trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
+    trigg_outlet = pylsl.stream_outlet(trigg_info)
+    trigg_outlet.push_sample(marker)
 
 
 class Motor_reproduction_task(object):
@@ -217,11 +224,6 @@ class Motor_reproduction_task(object):
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
-    def ready_screen(self):
-        self.display_text_on_screen(text_str='Ready?',
-                                    text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-
     def Does_he_want_out(self):
         '''
         Checks last pygame events to see if ESCAPE button was presses.
@@ -269,7 +271,8 @@ class Motor_reproduction_task(object):
                         # create CSV
                         if not Only_visual:
                             Experiment.CSV_df_local.to_csv(
-                                csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                                csv_output_DataAyelet + 'MVC' + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -292,42 +295,55 @@ class Motor_reproduction_task(object):
             if pylsl.local_clock() > timeout_end:
                 break
 
-    def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
+    def force_exertion(self):
+        '''
+        '''
+        calibration = True
+        force_exertion_trial = []
+        while calibration:
+            self.Does_he_want_out()
+            force = between_process_force_list[-1]
+            force_exertion_trial.append(force)
+            self.wait_code(4)
+            break
+        self.CSV_df_local.loc[self.total_trial_num, 'mean_trial_force'] = np.mean(force_exertion_trial)
+
+    def run_trial(self):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
         self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
+        self.display_text_on_screen(text_str='Ready?')
         self.wait_code(0.8)
-        # permanent display
-        self.permanent_display()
         self.CSV_df_local.loc[self.total_trial_num, 'Press_start'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['Press_start'])
+        markers_collection(['Press_start'])
+        # self.trigg_outlet.push_sample(['Press_start'])
         send_trigger(Press_start)
         self.display_text_on_screen(text_str='PRESS!')
         self.wait_code(4)
-        self.trigg_outlet.push_sample(['Press_end'])
+        markers_collection(['Press_end'])
+        # self.trigg_outlet.push_sample(['Press_end'])
         send_trigger(Press_end)
+        # calculate the force average
+
         self.CSV_df_local.loc[self.total_trial_num, 'Press_end'] = pylsl.local_clock()
+        self.display_text_on_screen(text_str='RELAX!')
+        self.wait_code(10)
 
 
 if __name__ == '__main__':
 
-    ''' 
-    @@@@@@@@@@@@@@@@@@@@@@@@
-    EXPERIMENT START
-    @@@@@@@@@@@@@@@@@@@@@@@@
-    '''
-    # Defining markers stream info:
-    name_stream = 'My_Markers'
-    ID = '1367D1'
-    channels = 1
-    sample_rate = 0
-    datatype = 'string'
-    streamType = 'Markers'
-
-    trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
-    trigg_outlet = pylsl.stream_outlet(trigg_info)
+    # # Defining markers stream info:
+    # name_stream = 'My_Markers'
+    # ID = '1367D1'
+    # channels = 1
+    # sample_rate = 0
+    # datatype = 'string'
+    # streamType = 'Markers'
+    #
+    # trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
+    # trigg_outlet = pylsl.stream_outlet(trigg_info)
 
     ''' RECORDING PROCEDURE'''
     mgr = multiprocessing.Manager()
@@ -385,24 +401,18 @@ if __name__ == '__main__':
         else:
             quit()
 
-    ''' 
-    @@@@@@@@@@@@@@@@@@@@@@@@
-    EXPERIMENT START
-    @@@@@@@@@@@@@@@@@@@@@@@@
-    '''
     Experiment = Motor_reproduction_task()
-    Experiment.trigg_outlet = trigg_outlet
+    # Experiment.trigg_outlet = trigg_outlet
     pygame.mouse.set_visible(False)
-    trigg_outlet.push_sample(['Exp_start'])
-    Experiment.real_exp_instructions()
-    Experiment.ready_screen()
-    trigg_outlet.push_sample(['Exp_start'])
-    for Active_Block in range(len(nr_MVC)):
+    markers_collection(['Exp_start'])
+    # trigg_outlet.push_sample(['Exp_start'])
+    Experiment.force_instruction_practice()
+    for Active_Block in range(nr_MVC):
         Experiment.run_trial()
-        Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                           index=False)
-    time.sleep(3)
-
+        Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + 'MVC' + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                       index=False)
+    markers_collection(['Exp_end'])
+    time.sleep(3)  #
     # End of the experiment
     pygame.display.quit()
     pygame.quit()

@@ -148,9 +148,15 @@ inter_trial_delay = 0.4  # delay between end of trial and fixation of the next t
 after_response_time = 0.8
 # IMPORTANT! Activate the local clock
 Exp_start_time = pylsl.local_clock()
+
+# Calibrate the force range for each subject
+# download the csv file with the force
+MVC_csv = pd.read_csv()
 # Choose the force levels
 force_level = [0, 2.5]
-# Choose the force levels
+
+
+# Choose if having the feedback on the response
 Feedback = [1]
 # nr_force_block = 2  # nr force levels each block. IMPORTANT: it must be an even number
 # force_range = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
