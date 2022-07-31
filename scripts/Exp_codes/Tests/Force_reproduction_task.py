@@ -46,7 +46,7 @@ Only_visual = False
 
 if not Only_visual:
     Ni_card = True
-    from GUI_ID import name, number, Nr_blocks
+    from GUI_ID import name, number, blocks
     from GUI_Tools import App
 
 # Choose the modality
@@ -157,7 +157,6 @@ subj_mean_exertion = np.mean(MVC_csv["mean_trial_force"])
 # The force level is the 10 % of the subject's maximal exertion
 force_level = [0, (subj_mean_exertion*10)/100]
 # force_level = [0, 2.5]
-
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
@@ -169,7 +168,7 @@ rep_jit_high = 5
 # choose the force range
 # first value = margin in practice mode
 # sEcond value = margin in experiment mode
-force_margin_f = [1.5, 1.2]
+force_margin_f = [1.3, 1]
 force_margin_nf = [0.1, 0.1]
 
 for n in range(2):
@@ -184,7 +183,7 @@ for n in range(2):
         nr_foreperiods_block = 4  # DO NOT CHANGE IT
         # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_blocks = 2  # ONLY ODD NUMBERS
+        nr_blocks = blocks  # ONLY ODD NUMBERS
 
     if n == 0:
         ###### PRACTICE #######

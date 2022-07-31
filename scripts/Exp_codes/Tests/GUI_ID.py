@@ -1,11 +1,9 @@
 import tkinter as tk
 import tkinter.font as tkFont
-import os
-
 
 name = []
 number = []
-Nr_blocks = []
+blocks = []
 EEGlab_var = []
 class App:
     def __init__(self):
@@ -105,11 +103,11 @@ class App:
         self.name = self.name.get()
         global name
         global number
-        global Nr_blocks
+        global blocks
         global EEGlab_var
         name.append(self.name)
         number.append(self.num)
-        Nr_blocks.append(self.Nr_blocks)
+        blocks.append(self.blocks)
         self.root.destroy()
 
     def cancel(self):
