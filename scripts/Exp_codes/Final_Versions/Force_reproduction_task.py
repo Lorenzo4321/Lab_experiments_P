@@ -19,7 +19,6 @@ import subprocess
 import matplotlib.pyplot as plt
 import ctypes
 from ctypes import windll # for the parallel drivers
-# import psychopy
 
 # Choose the computer
 at_lab = True
@@ -581,6 +580,7 @@ class Motor_reproduction_task(object):
         '''
         Shows a force calibration bar.
         Recieves data from the NI_data_collection proccess.
+
         Runs on a continuos loop. Everytime the loop runs and the force is in the green area,
         adds 1 to a list. If the force is outside the greeen area - clears list.
         After a set ammout of repetitions (defined in time_delay) in which the force is in the green,
