@@ -137,7 +137,7 @@ if not Only_visual and Ni_card is True:
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
-if not Only_visual and Ni_card is False:
+elif not Only_visual and Ni_card is False:
     def fake_data(between_process_force_list):
         '''
         Fake data instead of NI card collection proccess.
@@ -353,7 +353,7 @@ if __name__ == '__main__':
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
     elif not Only_visual and Ni_card is False:
         Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
-        markers_collect_process = multiprocessing.Process(target=markers_collection)
+        # markers_collect_process = multiprocessing.Process(target=markers_collection)
 
         if Display2_pc is True:
             app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)

@@ -21,33 +21,37 @@ import ctypes
 from ctypes import windll  # for the parallel drivers
 
 # Choose the computer
-at_lab = True
-Display2_pc = True
-EEG_laptop = True
+at_lab = False
+Display2_pc = False
+EEG_laptop = False
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
-    LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Disp2_HBFS.lnk"
+    LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
+                       r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
     Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
-    csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2\HBFS\CSV\\"
+    csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
+                       r"\HBFS\CSV\\ "
     csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 else:
-    LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
-    csv_output_local = r"c:\Users\loren\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
+    LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
+                       r"\LabRecorder_Tests.lnk "
+    csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
 
 # Choose if using force or not
 Only_visual = False
+Ni_card = False
 
 if not Only_visual:
-    Ni_card = True
-    from GUI_ID import Gui_ID, name, number, blocks
-    from GUI_Tools import Gui_Tools
+    from GUI2 import App, name, number, Nr_blocks
+    # from GUI_ID import Gui_ID, name, number
+    # from GUI_Tools import Gui_Tools
 
 # Choose the modality
 Practice_f = False  # False = Skip the practice
@@ -152,7 +156,11 @@ after_response_time = 0.8
 Exp_start_time = pylsl.local_clock()
 # Calibrate the force range for each subject
 # download the csv file with the force
-MVC_csv = pd.read_csv(csv_output_DataAyelet + 'MVC' + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+if not Only_visual and Ni_card is True:
+    MVC_csv = pd.read_csv(csv_output_DataAyelet + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+elif Only_visual is False and Ni_card is False:
+    MVC_csv = pd.read_csv(csv_output_local + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+
 subj_mean_exertion = np.mean(MVC_csv["mean_trial_force"])
 # The force level is the 10 % of the subject's maximal exertion
 force_level = [0, (subj_mean_exertion*10)/100]
@@ -183,7 +191,7 @@ for n in range(2):
         nr_foreperiods_block = 4  # DO NOT CHANGE IT
         # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_blocks = blocks  # ONLY ODD NUMBERS
+        nr_blocks = Nr_blocks  # ONLY ODD NUMBERS
 
     if n == 0:
         ###### PRACTICE #######
@@ -215,7 +223,7 @@ for n in range(2):
         np.random.shuffle(force_pool)
         Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
 
-if not Only_visual:
+if not Only_visual and Ni_card is True:
     def Ni_data_collection(between_process_force_list):
         '''
         Acquisition of the NI card signal
@@ -238,7 +246,7 @@ if not Only_visual:
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
 
-else:
+elif not Only_visual and Ni_card is False:
     def fake_data(between_process_force_list):
         '''
         Fake data instead of NI card collection proccess.
@@ -883,39 +891,22 @@ class Motor_reproduction_task(object):
 
 if __name__ == '__main__':
 
-    ''' 
-    @@@@@@@@@@@@@@@@@@@@@@@@
-    EXPERIMENT START
-    @@@@@@@@@@@@@@@@@@@@@@@@
-    '''
-
-
-    # Defining markers stream info:
-    name_stream = 'My_Markers'
-    ID = '1367D1'
-    channels = 1
-    sample_rate = 0
-    datatype = 'string'
-    streamType = 'Markers'
-
-    trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
+    trigg_info = pylsl.stream_info('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
     trigg_outlet = pylsl.stream_outlet(trigg_info)
-
-    app = Gui_ID()
 
     ''' RECORDING PROCEDURE'''
     mgr = multiprocessing.Manager()
     between_process_force_list = mgr.list()
 
-    if Only_visual:
-        Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
-    if not Only_visual:
+    if not Only_visual and Ni_card is True:
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
+    elif not Only_visual and Ni_card is False:
+        Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
 
         if Display2_pc is True:
-            app = Gui_Tools(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
+            app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
         else:
-            app = Gui_Tools(LabRecorder_path, Keyboard_path, "", "", "")
+            app = App(LabRecorder_path, "", "", "", Ni_collect_process)
 
         app.root.mainloop()
 
