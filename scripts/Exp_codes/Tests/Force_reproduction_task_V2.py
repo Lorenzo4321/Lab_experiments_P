@@ -50,6 +50,7 @@ Ni_card = False
 
 if not Only_visual:
     from GUI2 import App, name, number, Nr_blocks
+    from MVC import name
     # from GUI_ID import Gui_ID, name, number
     # from GUI_Tools import Gui_Tools
 
