@@ -153,7 +153,8 @@ Exp_start_time = pylsl.local_clock()
 # Calibrate the force range for each subject
 # download the csv file with the force
 MVC_csv = pd.read_csv(csv_output_DataAyelet + 'MVC' + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-# Choose the force levels
+subj_mean_exertion = np.mean(MVC_csv["mean_trial_force"])
+# The force level is the 10 % of the subject's maximal exertion
 force_level = [0, 2.5]
 
 # Choose if having the feedback on the response
