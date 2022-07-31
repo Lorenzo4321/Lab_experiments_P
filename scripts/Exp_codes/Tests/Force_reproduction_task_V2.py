@@ -46,8 +46,8 @@ Only_visual = False
 
 if not Only_visual:
     Ni_card = True
-    from GUI_ID import name, number, blocks
-    from GUI_Tools import App
+    from GUI_ID import Gui_ID, name, number, blocks
+    from GUI_Tools import Gui_Tools
 
 # Choose the modality
 Practice_f = False  # False = Skip the practice
@@ -888,6 +888,8 @@ if __name__ == '__main__':
     EXPERIMENT START
     @@@@@@@@@@@@@@@@@@@@@@@@
     '''
+
+
     # Defining markers stream info:
     name_stream = 'My_Markers'
     ID = '1367D1'
@@ -899,6 +901,8 @@ if __name__ == '__main__':
     trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
     trigg_outlet = pylsl.stream_outlet(trigg_info)
 
+    app = Gui_ID()
+
     ''' RECORDING PROCEDURE'''
     mgr = multiprocessing.Manager()
     between_process_force_list = mgr.list()
@@ -909,9 +913,9 @@ if __name__ == '__main__':
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
 
         if Display2_pc is True:
-            app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
+            app = Gui_Tools(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
         else:
-            app = App(LabRecorder_path, Keyboard_path, "", "", "")
+            app = Gui_Tools(LabRecorder_path, Keyboard_path, "", "", "")
 
         app.root.mainloop()
 

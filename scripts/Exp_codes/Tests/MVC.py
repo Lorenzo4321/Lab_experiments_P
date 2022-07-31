@@ -21,9 +21,9 @@ import ctypes
 from ctypes import windll  # for the parallel drivers
 
 # Choose the computer
-at_lab = True
-Display2_pc = True
-EEG_laptop = True
+at_lab = False
+Display2_pc = False
+EEG_laptop = False
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
@@ -39,15 +39,16 @@ elif at_lab is True and Display2_pc is False:
     csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 else:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
-    csv_output_local = r"c:\Users\loren\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
+    csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
 
 # Choose if using force or not
 Only_visual = False
+Ni_card = False
 
 if not Only_visual:
-    Ni_card = True
-    from GUI_ID import name, number
-    from GUI_Tools import App
+    from GUI2 import App, name, number
+    # from GUI_ID import Gui_ID, name, number
+from GUI_Tools import Gui_Tools
 
 # Screen
 Full_screen = True
@@ -67,7 +68,6 @@ if EEG_laptop == True and Only_visual == False:
     except Exception as e:
         print(e)
         raise Exception('failed to import parallel port driver', e)
-
 
     def send_trigger(code):
         try:
@@ -105,34 +105,49 @@ text_color = WHITE
 Screen_Col = LIGHT_GREY
 Cal_color = LIGHT_LIGHT_GREY
 
-nr_MVC = 3
+nr_MVC = 1
 Stimulus_length = 0.1
 fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
 
+if not Only_visual and Ni_card is True:
+    def Ni_data_collection(between_process_force_list):
+        '''
+            Acquisition of the NI card signal
+            :param between_process_force_list:
+            :return:
+            '''
 
-def Ni_data_collection(between_process_force_list):
-    '''
-        Acquisition of the NI card signal
-        :param between_process_force_list:
+        sample_rate = 1024
+        # Defining stream info:
+        info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
+        force_outlet = pylsl.stream_outlet(info_force)
+
+        with nidaqmx.Task() as task:
+            task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
+            task.timing.cfg_samp_clk_timing(sample_rate, sample_mode=AcquisitionType.CONTINUOUS,
+                                            samps_per_chan=10)
+            while True:
+                between_process_force_list.append(task.read())
+                sample = pylsl.vectorf([task.read()])
+                timestamps = pylsl.local_clock()
+                force_outlet.push_sample(sample, timestamps)
+if not Only_visual and Ni_card is False:
+    def fake_data(between_process_force_list):
+        '''
+        Fake data instead of NI card collection proccess.
+        Allows to run the code witout the NI card.
+        Fake_force = int, in voltage.
         :return:
         '''
-
-    sample_rate = 1024
-    # Defining stream info:
-    info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
-    force_outlet = pylsl.stream_outlet(info_force)
-
-    with nidaqmx.Task() as task:
-        task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
-        task.timing.cfg_samp_clk_timing(sample_rate, sample_mode=AcquisitionType.CONTINUOUS,
-                                        samps_per_chan=10)
+        i = 0
+        streams = pylsl.resolve_stream()
+        info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
+        outlet = pylsl.stream_outlet(info)
         while True:
-            between_process_force_list.append(task.read())
-            sample = pylsl.vectorf([task.read()])
-            timestamps = pylsl.local_clock()
-            force_outlet.push_sample(sample, timestamps)
+            fake_force = random.random()
+            between_process_force_list.append(fake_force)
 
 
 def markers_collection(marker):
@@ -172,7 +187,6 @@ class Motor_reproduction_task(object):
         self.screen_centerx = self.screen.get_rect().centerx
         # CSV file
         self.CSV_df_local = pd.DataFrame()
-        self.redo_trial = False
 
     def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
 
@@ -303,7 +317,7 @@ class Motor_reproduction_task(object):
             self.Does_he_want_out()
             force = between_process_force_list[-1]
             force_exertion_trial.append(force)
-            self.wait_code(4)
+            self.wait_code(1)
             break
         self.CSV_df_local.loc[self.total_trial_num, 'mean_trial_force'] = np.mean(force_exertion_trial)
 
@@ -320,15 +334,14 @@ class Motor_reproduction_task(object):
         # self.trigg_outlet.push_sample(['Press_start'])
         send_trigger(Press_start)
         self.display_text_on_screen(text_str='PRESS!')
-        self.wait_code(4)
+        self.force_exertion()
         markers_collection(['Press_end'])
         # self.trigg_outlet.push_sample(['Press_end'])
         send_trigger(Press_end)
         # calculate the force average
-
         self.CSV_df_local.loc[self.total_trial_num, 'Press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!')
-        self.wait_code(10)
+        self.wait_code(1)
 
 
 if __name__ == '__main__':
@@ -344,17 +357,20 @@ if __name__ == '__main__':
     # trigg_info = pylsl.stream_info(name_stream, streamType, channels, sample_rate, datatype, ID)
     # trigg_outlet = pylsl.stream_outlet(trigg_info)
 
+
     ''' RECORDING PROCEDURE'''
     mgr = multiprocessing.Manager()
     between_process_force_list = mgr.list()
 
-    if not Only_visual:
+    if not Only_visual and Ni_card is True:
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
+    elif not Only_visual and Ni_card is False:
+        Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
 
         if Display2_pc is True:
             app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
         else:
-            app = App(LabRecorder_path, Keyboard_path, "", "", "")
+            app = App(LabRecorder_path, "", "", "", Ni_collect_process)
 
         app.root.mainloop()
 
@@ -408,8 +424,13 @@ if __name__ == '__main__':
     Experiment.force_instruction_practice()
     for Active_Block in range(nr_MVC):
         Experiment.run_trial()
-        Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + 'MVC' + str(name[0]) + '_' + str(number[0]) + '.csv',
+        if not Only_visual and Ni_card is True:
+            Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv',
                                        index=False)
+        if not Only_visual and Ni_card is False:
+            Experiment.CSV_df_local.to_csv(csv_output_local + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                       index=False)
+
     markers_collection(['Exp_end'])
     time.sleep(3)  #
     # End of the experiment

@@ -5,7 +5,7 @@ name = []
 number = []
 blocks = []
 EEGlab_var = []
-class App:
+class Gui_ID:
     def __init__(self):
         #setting title
         root = tk.Tk()

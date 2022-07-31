@@ -4,7 +4,7 @@ import os
 
 
 EEGlab_var = []
-class App:
+class Gui_Tools:
     def __init__(self, LabRecorder_path, Keybord_path, EEG_path, impedence_path, proccess):
         #setting title
         root = tk.Tk()
@@ -125,4 +125,6 @@ class App:
         self.Ni_var = 1
         self.proccess.start()
 
+    def ok_command(self):
+        self.root.destroy()
 
