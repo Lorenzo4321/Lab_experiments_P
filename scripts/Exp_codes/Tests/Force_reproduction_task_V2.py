@@ -49,8 +49,9 @@ Only_visual = False
 Ni_card = False
 
 if not Only_visual:
-    from GUI2 import App, name, number, Nr_blocks
-    from MVC import name
+    from GUI2 import App
+    # from GUI2 import App, name, number, Nr_blocks
+    # from MVC import name
     # from GUI_ID import Gui_ID, name, number
     # from GUI_Tools import Gui_Tools
 
@@ -138,6 +139,7 @@ LIGHT_BLUE = (0, 255, 255)
 # Position
 stim_color = BLACK
 Screen_Col = LIGHT_GREY
+text_color = WHITE
 Cal_color = LIGHT_LIGHT_GREY
 # Screen_Col_response_window = DARK_DARK_DARK_GREY
 stim_circle_size = 30
@@ -153,19 +155,20 @@ Stimulus_length = 0.1
 fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
-# IMPORTANT! Activate the local clock
-Exp_start_time = pylsl.local_clock()
+# # put the input
+name = input("Enter the subject name: ")
+number = input("Enter the subject nr: ")
 # Calibrate the force range for each subject
-# download the csv file with the force
 if not Only_visual and Ni_card is True:
-    MVC_csv = pd.read_csv(csv_output_DataAyelet + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+    MVC_csv = pd.read_csv(csv_output_DataAyelet + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv')
 elif Only_visual is False and Ni_card is False:
-    MVC_csv = pd.read_csv(csv_output_local + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-
+    MVC_csv = pd.read_csv(csv_output_local + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv')
 subj_mean_exertion = np.mean(MVC_csv["mean_trial_force"])
 # The force level is the 10 % of the subject's maximal exertion
-force_level = [0, (subj_mean_exertion*10)/100]
+force_level = [0, (subj_mean_exertion * 10) / 100]
+
 # force_level = [0, 2.5]
+
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
@@ -190,9 +193,9 @@ for n in range(2):
         ###### REAL EXPERIMENT #######
         foreperiods = [2, 3, 4]
         nr_foreperiods_block = 4  # DO NOT CHANGE IT
-        # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
+        # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
         # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-        nr_blocks = Nr_blocks  # ONLY ODD NUMBERS
+        nr_blocks = 2  # ONLY ODD NUMBERS
 
     if n == 0:
         ###### PRACTICE #######
@@ -294,31 +297,31 @@ class Motor_reproduction_task(object):
         self.screen.fill(Screen_Col)
         pygame.display.flip()
 
-        text = self.font.render(text_str, True, WHITE)
+        text = self.font.render(text_str, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery - 50
         self.screen.blit(text, textrect)
 
-        text = self.font.render(text_str_2, True, WHITE)
+        text = self.font.render(text_str_2, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery
         self.screen.blit(text, textrect)
 
-        text = self.font.render(text_str_3, True, WHITE)
+        text = self.font.render(text_str_3, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery + 50
         self.screen.blit(text, textrect)
 
-        text = self.font.render(text_str_4, True, WHITE)
+        text = self.font.render(text_str_4, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery + 100
         self.screen.blit(text, textrect)
 
-        text = self.font.render(text_str_5, True, WHITE)
+        text = self.font.render(text_str_5, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery + 150
