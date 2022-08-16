@@ -48,7 +48,7 @@ else:
 Only_visual = False
 Ni_card = False
 
-if not Only_visual:
+if not Only_visual and Ni_card == True:
     from GUI2 import App
     # from GUI2 import App, name, number, Nr_blocks
     # from MVC import name
@@ -155,7 +155,7 @@ Stimulus_length = 0.1
 fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
-# # put the input
+# put the input
 name = input("Enter the subject name: ")
 number = input("Enter the subject nr: ")
 # Calibrate the force range for each subject
@@ -168,7 +168,6 @@ subj_mean_exertion = np.mean(MVC_csv["mean_trial_force"])
 force_level = [0, (subj_mean_exertion * 10) / 100]
 
 # force_level = [0, 2.5]
-
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start

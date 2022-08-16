@@ -24,13 +24,13 @@ info_force = pylsl.stream_info(name, streamType, channels,  sample_rate, datatyp
 force_outlet = pylsl.stream_outlet(info_force)
 #force_inlet = pylsl.StreamInlet(info_force)
 
-t_end = time.time() + 30
+t_end = time.time() + 7
 # sample_count = 0
 data = []
 # terminal_config=TerminalConfiguration.RSE
 #def Ni_data_collection(between_process_force_list):
 with nidaqmx.Task() as task:
-    task.ai_channels.add_ai_voltage_chan("Dev1/ai1", terminal_config = TerminalConfiguration.RSE)
+    task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config = TerminalConfiguration.RSE)
     #task.read(number_of_samples_per_channel=1)
     # print("looking for an EEG stream...")
     #DAQmxGetReadAttribute()
@@ -50,11 +50,4 @@ with nidaqmx.Task() as task:
         print(sample)
         # task.close()
 
-# if __name__ == '__main__':
-#     mgr = Manager()
-#     force_list = mgr.list()
-#     Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
-#
-#  #   print(Ni_data_collection(between_process_force_list))
-
-#Ni_data_collection(between_process_force_list)
+print(np.mean(data))

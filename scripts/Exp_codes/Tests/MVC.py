@@ -21,9 +21,9 @@ import ctypes
 from ctypes import windll  # for the parallel drivers
 
 # Choose the computer
-at_lab = False
-Display2_pc = False
-EEG_laptop = False
+at_lab = True
+Display2_pc = True
+EEG_laptop = True
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
@@ -34,7 +34,7 @@ if at_lab is True and Display2_pc is True:
     impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                        r"\HBFS\CSV\\ "
-    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
+    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_experiments_P\data\Data_Display2\HBFS\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
@@ -44,11 +44,12 @@ else:
                        r"\LabRecorder_Tests.lnk "
     csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
 
-# Choose if using force or not
+# Visualize only visual task
 Only_visual = False
-Ni_card = False
+# Force recording
+Ni_card = True
 
-if not Only_visual:
+if Only_visual == False and Ni_card == True:
     from GUI2 import App, name, number
     # from GUI_ID import Gui_ID, name, number
     # from GUI_Tools import Gui_Tools
@@ -62,7 +63,6 @@ size = WIDTH, HEIGHT
 if EEG_laptop == True and Only_visual == False:
     try:
         import os  # for path manipulating functions
-
         path_to_dll_file = 'C:/Program Files (x86)/OpenSesame/share/opensesame_plugins/parallel_port_trigger_init/inpoutx64.dll'
         print(path_to_dll_file)
         global io
@@ -137,6 +137,7 @@ if not Only_visual and Ni_card is True:
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
+
 elif not Only_visual and Ni_card is False:
     def fake_data(between_process_force_list):
         '''
@@ -150,7 +151,6 @@ elif not Only_visual and Ni_card is False:
         while True:
             fake_force = random.random()
             between_process_force_list.append(fake_force)
-
 
 def markers_collection(marker):
     # Defining markers stream info:
@@ -242,9 +242,9 @@ class Motor_reproduction_task(object):
         for event in pygame.event.get():
             if event.key == pygame.K_ESCAPE:
                 # create CSV
-                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + 'MVC'  + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
-                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                Experiment.CSV_df_local.to_csv(csv_output_local + 'MVC' + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
                 # End of the experiment
                 pygame.display.quit()
@@ -307,15 +307,14 @@ class Motor_reproduction_task(object):
     def force_exertion(self):
         '''
         '''
-        calibration = True
         force_exertion_trial = []
-        while calibration:
+        t_end = pylsl.local_clock() + 3
+        while pylsl.local_clock() < t_end:
             self.Does_he_want_out()
             force = between_process_force_list[-1]
             force_exertion_trial.append(force)
-            self.wait_code(1)
-            break
         self.CSV_df_local.loc[self.total_trial_num, 'mean_trial_force'] = np.mean(force_exertion_trial)
+
 
     def run_trial(self):
 
@@ -349,60 +348,60 @@ if __name__ == '__main__':
     mgr = multiprocessing.Manager()
     between_process_force_list = mgr.list()
 
-    if not Only_visual and Ni_card is True:
+    if Only_visual == False and Ni_card == True:
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
-    elif not Only_visual and Ni_card is False:
+    elif Only_visual == False and Ni_card == False:
         Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
         # markers_collect_process = multiprocessing.Process(target=markers_collection)
 
-        if Display2_pc is True:
-            app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
+    if Display2_pc is True:
+        app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
+    else:
+        app = App(LabRecorder_path, "", "", "", Ni_collect_process)
+
+    app.root.mainloop()
+
+    if app.Quit_var == 0:
+
+        # message if EEG is not activated
+        if app.EEGlab_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='No EEG Signal. \nWould you like to proceed?', )
+            if result is False:
+                quit()
+
+        if app.Ni_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='No Ni Card Signal. \nWould you like to proceed?', )
+            if result is False:
+                quit()
+
+        # message if LabRecorder not activated
+        if app.LabRecorder_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='LabRecorder not active. \n Do you wish to proceed?', )
+            if result is False:
+                quit()
         else:
-            app = App(LabRecorder_path, "", "", "", Ni_collect_process)
+            s = socket.create_connection(("localhost", 22345))
 
-        app.root.mainloop()
+        # message if Keyboard is not activated
+        if app.Keyboard_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='Keyboard.exe is not active. \n Do you wish to proceed?', )
+            if result is False:
+                quit()
 
-        if app.Quit_var == 0:
-
-            # message if EEG is not activated
-            if app.EEGlab_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='No EEG Signal. \nWould you like to proceed?', )
-                if result is False:
-                    quit()
-
-            if app.Ni_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='No Ni Card Signal. \nWould you like to proceed?', )
-                if result is False:
-                    quit()
-
-            # message if LabRecorder not activated
-            if app.LabRecorder_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='LabRecorder not active. \n Do you wish to proceed?', )
-                if result is False:
-                    quit()
-            else:
-                s = socket.create_connection(("localhost", 22345))
-
-            # message if Keyboard is not activated
-            if app.Keyboard_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='Keyboard.exe is not active. \n Do you wish to proceed?', )
-                if result is False:
-                    quit()
-
-        else:
-            quit()
+    else:
+        quit()
 
     Experiment = Motor_reproduction_task()
     pygame.mouse.set_visible(False)
@@ -411,17 +410,15 @@ if __name__ == '__main__':
     Experiment.force_instruction_practice()
     for Active_Block in range(nr_MVC):
         Experiment.run_trial()
-        if not Only_visual and Ni_card is True:
-            Experiment.CSV_df_local.to_csv(
-                csv_output_DataAyelet + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv',
-                index=False)
-        if not Only_visual and Ni_card is False:
-            Experiment.CSV_df_local.to_csv(csv_output_local + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                           index=False)
+    # Save the CSV
+    if not Only_visual and Ni_card is True:
+        Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+    if not Only_visual and Ni_card is False:
+        Experiment.CSV_df_local.to_csv(csv_output_local + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv',index=False)
 
     trigg_outlet.push_sample(['Exp_end'])
     # markers_collection(['Exp_end'])
-    time.sleep(3)  #
+    time.sleep(3)
     # End of the experiment
     pygame.display.quit()
     pygame.quit()
