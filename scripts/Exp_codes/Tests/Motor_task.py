@@ -1,5 +1,96 @@
+# External packages
+import time
+import os
+import pygame
+import random
+import pandas as pd
+import tkinter as tk
+from tkinter import messagebox
+import multiprocessing
+import nidaqmx
+from nidaqmx import constants
+from nidaqmx.constants import TerminalConfiguration, AcquisitionType
+from sys import exit
+import socket
+import pylsl
+import numpy as np
+import itertools
+import subprocess
+import matplotlib.pyplot as plt
+import ctypes
+from ctypes import windll  # for the parallel drivers
 
-class Motor_reproduction_task(object):
+
+
+class Recording():
+    # if not Only_visual and Ni_card is True:
+        def Ni_data_collection(between_process_force_list):
+            '''
+            Acquisition of the NI card signal
+            :param between_process_force_list:
+            :return:
+            '''
+
+            sample_rate = 1024
+            # Defining stream info:
+            info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
+            force_outlet = pylsl.stream_outlet(info_force)
+
+            with nidaqmx.Task() as task:
+                task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
+                task.timing.cfg_samp_clk_timing(sample_rate, sample_mode=AcquisitionType.CONTINUOUS,
+                                                samps_per_chan=10)
+                while True:
+                    between_process_force_list.append(task.read())
+                    sample = pylsl.vectorf([task.read()])
+                    timestamps = pylsl.local_clock()
+                    force_outlet.push_sample(sample, timestamps)
+
+    # elif not Only_visual and Ni_card is False:
+        def fake_data(between_process_force_list):
+            '''
+            Fake data instead of NI card collection proccess.
+            Allows to run the code witout the NI card.
+            Fake_force = int, in voltage.
+            :return:
+            '''
+            i = 0
+            streams = pylsl.resolve_stream()
+            info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
+            outlet = pylsl.stream_outlet(info)
+            fake_force = 2  # itertools.count(start=0, step=1)
+            while True:
+                between_process_force_list.append(fake_force)
+
+class triggers():
+    # if EEG_laptop == True and Only_visual == False:
+        try:
+            import os  # for path manipulating functions
+
+            path_to_dll_file = 'C:/Program Files (x86)/OpenSesame/share/opensesame_plugins/parallel_port_trigger_init/inpoutx64.dll'
+            print(path_to_dll_file)
+            global io
+            io = windll.LoadLibrary(path_to_dll_file)  # loading the driver
+            port = 0xD010  # usually 0x378, may change depending on specific computer setup to 0x278 or to different values on non windows OSes
+        except Exception as e:
+            print(e)
+            raise Exception('failed to import parallel port driver', e)
+
+        def send_trigger(code):
+            try:
+                io.DlPortWritePortUchar(port, code)  # activate pins
+                time.sleep(0.005)  # wait
+                io.DlPortWritePortUchar(port, 0)  # deactivate pins
+            except Exception as e:
+                print(e)
+                raise Exception('failed to write to parallel port', e)
+
+    # else:
+    #     def send_trigger(code):
+    #         return code
+
+
+class Motor_reproduction_task():
 
     def __init__(self):
         pygame.mouse.set_visible(False)

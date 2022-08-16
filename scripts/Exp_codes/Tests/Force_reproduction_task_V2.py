@@ -45,22 +45,21 @@ else:
                        r"\LabRecorder_Tests.lnk "
     csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
 
-# Choose if using force or not
+# Visualize only visual task
 Only_visual = False
+# Force recording
 Ni_card = True
 
-if not Only_visual and Ni_card == True:
-    from GUI2 import App
-    # from GUI2 import App, name, number, Nr_blocks
-    # from MVC import name
+if Only_visual == False and Ni_card == True:
+    from GUI2 import App, name, number
     # from GUI_ID import Gui_ID, name, number
     # from GUI_Tools import Gui_Tools
 
 # Choose the modality
+Instructions = False  # False = skip the instructions
 Practice_f = False  # False = Skip the practice
 Practice_nf = False  # False = Skip the practice
 Experiment_mood = True
-Instructions = False  # False = skip the instructions
 
 # Screen
 Full_screen = True
@@ -156,17 +155,18 @@ Stimulus_length = 0.1
 fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
-# put the input
-name = input("Enter the subject name: ")
-number = input("Enter the subject nr: ")
-# Calibrate the force range for each subject
-if not Only_visual and Ni_card is True:
-    MVC_csv = pd.read_csv(csv_output_DataAyelet + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv')
-elif Only_visual is False and Ni_card is False:
-    MVC_csv = pd.read_csv(csv_output_local + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv')
-subj_mean_exertion = np.mean(MVC_csv["mean_trial_force"])
+# # put the input
+# name = input("Enter the subject name: ")
+# number = input("Enter the subject nr: ")
+# # Calibrate the force range for each subject
+# if not Only_visual and Ni_card is True:
+#     MVC_csv = pd.read_csv(csv_output_DataAyelet + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv')
+# elif Only_visual is False and Ni_card is False:
+#     MVC_csv = pd.read_csv(csv_output_local + 'MVC_' + str(name[0]) + '_' + str(number[0]) + '.csv')
+# subj_mean_exertion = np.mean(MVC_csv["mean_trial_force"])
 # The force level is the 10 % of the subject's maximal exertion
-force_level = [0, (subj_mean_exertion * 10) / 100]
+subj_mean_exertion = input("Enter MVC mean of the subject: ")
+force_level = [0, (float(subj_mean_exertion) * 10) / 100]
 
 # force_level = [0, 2.5]
 # Choose if having the feedback on the response
@@ -270,6 +270,7 @@ elif not Only_visual and Ni_card is False:
 class Motor_reproduction_task(object):
 
     def __init__(self):
+        pygame.init()
         pygame.mouse.set_visible(False)
         # screen parameters
         if Full_screen is False:
@@ -892,177 +893,177 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
 
-# if __name__ == '__main__':
+if __name__ == '__main__':
 
-trigg_info = pylsl.stream_info('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
-trigg_outlet = pylsl.stream_outlet(trigg_info)
+    trigg_info = pylsl.stream_info('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
+    trigg_outlet = pylsl.stream_outlet(trigg_info)
 
-''' RECORDING PROCEDURE'''
-mgr = multiprocessing.Manager()
-between_process_force_list = mgr.list()
+    ''' RECORDING PROCEDURE'''
+    mgr = multiprocessing.Manager()
+    between_process_force_list = mgr.list()
 
-if not Only_visual and Ni_card is True:
-    Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
-elif not Only_visual and Ni_card is False:
-    Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
+    if not Only_visual and Ni_card is True:
+        Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
+    elif not Only_visual and Ni_card is False:
+        Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
 
-    if Display2_pc is True:
-        app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
-    else:
-        app = App(LabRecorder_path, "", "", "", Ni_collect_process)
-
-    app.root.mainloop()
-
-    if app.Quit_var == 0:
-
-        # message if EEG is not activated
-        if app.EEGlab_var == 0:
-            root2 = tk.Tk()
-            root2.withdraw()
-            result = tk.messagebox.askokcancel(title=None,
-                                               message='No EEG Signal. \nWould you like to proceed?', )
-            if result is False:
-                quit()
-
-        if app.Ni_var == 0:
-            root2 = tk.Tk()
-            root2.withdraw()
-            result = tk.messagebox.askokcancel(title=None,
-                                               message='No Ni Card Signal. \nWould you like to proceed?', )
-            if result is False:
-                quit()
-
-        # message if LabRecorder not activated
-        if app.LabRecorder_var == 0:
-            root2 = tk.Tk()
-            root2.withdraw()
-            result = tk.messagebox.askokcancel(title=None,
-                                               message='LabRecorder not active. \n Do you wish to proceed?', )
-            if result is False:
-                quit()
+    if not Only_visual:
+        if Display2_pc is True:
+            app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
         else:
-            s = socket.create_connection(("localhost", 22345))
+            app = App(LabRecorder_path, "", "", "", Ni_collect_process)
 
-        # message if Keyboard is not activated
-        if app.Keyboard_var == 0:
-            root2 = tk.Tk()
-            root2.withdraw()
-            result = tk.messagebox.askokcancel(title=None,
-                                               message='Keyboard.exe is not active. \n Do you wish to proceed?', )
-            if result is False:
-                quit()
+        app.root.mainloop()
 
-    else:
-        quit()
+        if app.Quit_var == 0:
+            # message if EEG is not activated
+            if app.EEGlab_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='No EEG Signal. \nWould you like to proceed?', )
+                if result is False:
+                    quit()
 
-''' 
-@@@@@@@@@@@@@@@@@@@@@@@@
-EXPERIMENT START
-@@@@@@@@@@@@@@@@@@@@@@@@
-'''
-Experiment = Motor_reproduction_task()
-Experiment.trigg_outlet = trigg_outlet
-pygame.mouse.set_visible(False)
-if Instructions is True:
-    Experiment.Exp1_intro()
-if Practice_f is True:
-    Practice = 1
-    if Instructions is True:
-        trigg_outlet.push_sample(['instr_pr_force_start'])
-        send_trigger(instr_pr_force_start)
-        Experiment.force_instruction_practice()
-        trigg_outlet.push_sample(['instr_pr_force_end'])
-        send_trigger(instr_pr_force_end)
-    Experiment.ready_screen()
-    trigg_outlet.push_sample(['pr_force_start'])
-    send_trigger(pr_force_start)
-    for Active_Block in range(len(foreperiods_pool_PR)):
-        for Active_trial in range(len(foreperiods_pool_PR[0])):
-            trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
-            Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
-            Trial_force = force_pool_PR[Active_Block, Active_trial]
-            Trial_feed = Feedback[0]
-            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-            Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                           index=False)
-            Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                           index=False)
+            if app.Ni_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='No Ni Card Signal. \nWould you like to proceed?', )
+                if result is False:
+                    quit()
 
-        if Active_Block == len(foreperiods_pool_PR) - 1:
-            trigg_outlet.push_sample(['pr_noforce_end'])
-            send_trigger(pr_noforce_end)
-            Experiment.display_text_on_screen(text_str='Good! You finished the practice',
-                                              text_str_2='to continue, Press SPACE key')
-            Experiment.wait_for_press()
+            # message if LabRecorder not activated
+            if app.LabRecorder_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='LabRecorder not active. \n Do you wish to proceed?', )
+                if result is False:
+                    quit()
+            else:
+                s = socket.create_connection(("localhost", 22345))
+
+            # message if Keyboard is not activated
+            if app.Keyboard_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='Keyboard.exe is not active. \n Do you wish to proceed?', )
+                if result is False:
+                    quit()
+
         else:
-            if Practice_nf is True:
-                Practice = 1
-                if Instructions is True:
-                    trigg_outlet.push_sample(['instr_pr_noforce_start'])
-                    send_trigger(instr_pr_noforce_start)
-                    Experiment.no_force_instruction_practice()
-                    trigg_outlet.push_sample(['instr_pr_noforce_end'])
-                    send_trigger(instr_pr_noforce_end)
-                Experiment.ready_screen()
-                trigg_outlet.push_sample(['pr_noforce_start'])
-                send_trigger(pr_noforce_start)
+            quit()
 
-Practice = 0
-if Experiment_mood is True:
+    ''' 
+    @@@@@@@@@@@@@@@@@@@@@@@@
+    EXPERIMENT START
+    @@@@@@@@@@@@@@@@@@@@@@@@
+    '''
+    Experiment = Motor_reproduction_task()
+    Experiment.trigg_outlet = trigg_outlet
+    pygame.mouse.set_visible(False)
     if Instructions is True:
-        Experiment.real_exp_instructions()
-    Experiment.ready_screen()
-    trigg_outlet.push_sample(['Exp_start'])
-    send_trigger(Exp_start)
-    Nr_curr_block = 0
-    for Active_Block in range(len(foreperiods_pool)):
-        for Active_trial in range(len(foreperiods_pool[0])):
-            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
-            Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
-            Trial_force = force_pool[Active_Block, Active_trial]
-            Trial_feed = Feedback[0]
-            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-            if not Only_visual:
+        Experiment.Exp1_intro()
+    if Practice_f is True:
+        Practice = 1
+        if Instructions is True:
+            trigg_outlet.push_sample(['instr_pr_force_start'])
+            send_trigger(instr_pr_force_start)
+            Experiment.force_instruction_practice()
+            trigg_outlet.push_sample(['instr_pr_force_end'])
+            send_trigger(instr_pr_force_end)
+        Experiment.ready_screen()
+        trigg_outlet.push_sample(['pr_force_start'])
+        send_trigger(pr_force_start)
+        for Active_Block in range(len(foreperiods_pool_PR)):
+            for Active_trial in range(len(foreperiods_pool_PR[0])):
+                trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
+                Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
+                Trial_force = force_pool_PR[Active_Block, Active_trial]
+                Trial_feed = Feedback[0]
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
                 Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
 
-        if Active_Block == len(foreperiods_pool) - 1:
-            trigg_outlet.push_sample(['Exp_end'])
-            send_trigger(Exp_end)
-            Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
-                                              text_str_5='to continue, Press SPACE key')
-            Experiment.wait_for_press()
-        else:
-            trigg_outlet.push_sample(['Break_start'])
-            send_trigger(Break_start)
-            Nr_curr_block = Nr_curr_block + 1
-            Experiment.display_text_on_screen(text_str='Good! Take a break',
-                                              text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
-                                              text_str_5='to continue, Press SPACE key')
-            Experiment.wait_for_press()
-            trigg_outlet.push_sample(['Break_end'])
-            send_trigger(Break_end)
+            if Active_Block == len(foreperiods_pool_PR) - 1:
+                trigg_outlet.push_sample(['pr_noforce_end'])
+                send_trigger(pr_noforce_end)
+                Experiment.display_text_on_screen(text_str='Good! You finished the practice',
+                                                  text_str_2='to continue, Press SPACE key')
+                Experiment.wait_for_press()
+            else:
+                if Practice_nf is True:
+                    Practice = 1
+                    if Instructions is True:
+                        trigg_outlet.push_sample(['instr_pr_noforce_start'])
+                        send_trigger(instr_pr_noforce_start)
+                        Experiment.no_force_instruction_practice()
+                        trigg_outlet.push_sample(['instr_pr_noforce_end'])
+                        send_trigger(instr_pr_noforce_end)
+                    Experiment.ready_screen()
+                    trigg_outlet.push_sample(['pr_noforce_start'])
+                    send_trigger(pr_noforce_start)
 
-    Experiment.display_text_on_screen(text_str='Thanks for the participation',
-                                      text_str_2='To finish, Press SPACE key')
-    Experiment.wait_for_press()
+    Practice = 0
+    if Experiment_mood is True:
+        if Instructions is True:
+            Experiment.real_exp_instructions()
+        Experiment.ready_screen()
+        trigg_outlet.push_sample(['Exp_start'])
+        send_trigger(Exp_start)
+        Nr_curr_block = 0
+        for Active_Block in range(len(foreperiods_pool)):
+            for Active_trial in range(len(foreperiods_pool[0])):
+                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+                Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
+                Trial_force = force_pool[Active_Block, Active_trial]
+                Trial_feed = Feedback[0]
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+                if not Only_visual:
+                    Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                                   index=False)
+                    Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                                   index=False)
 
-time.sleep(3)
+            if Active_Block == len(foreperiods_pool) - 1:
+                trigg_outlet.push_sample(['Exp_end'])
+                send_trigger(Exp_end)
+                Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
+                                                  text_str_5='to continue, Press SPACE key')
+                Experiment.wait_for_press()
+            else:
+                trigg_outlet.push_sample(['Break_start'])
+                send_trigger(Break_start)
+                Nr_curr_block = Nr_curr_block + 1
+                Experiment.display_text_on_screen(text_str='Good! Take a break',
+                                                  text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
+                                                  text_str_5='to continue, Press SPACE key')
+                Experiment.wait_for_press()
+                trigg_outlet.push_sample(['Break_end'])
+                send_trigger(Break_end)
 
-# End of the experiment
-pygame.display.quit()
-pygame.quit()
-# # close the stream
-if not Only_visual:
-    # close the process
-    Ni_collect_process.terminate()
-    if app.LabRecorder_var != 0:
-        s.sendall(b"stop\n")
-        os.system("taskkill /f /im LabRecorder.exe")
-    if app.Keyboard_var != 0:
-        os.system("taskkill /f /im Keyboard.exe")
+        Experiment.display_text_on_screen(text_str='Thanks for the participation',
+                                          text_str_2='To finish, Press SPACE key')
+        Experiment.wait_for_press()
 
-exit()
-quit()
+    time.sleep(3)
+
+    # End of the experiment
+    pygame.display.quit()
+    pygame.quit()
+    # # close the stream
+    if not Only_visual:
+        # close the process
+        Ni_collect_process.terminate()
+        if app.LabRecorder_var != 0:
+            s.sendall(b"stop\n")
+            os.system("taskkill /f /im LabRecorder.exe")
+        if app.Keyboard_var != 0:
+            os.system("taskkill /f /im Keyboard.exe")
+
+    exit()
+    quit()
