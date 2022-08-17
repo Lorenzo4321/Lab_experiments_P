@@ -166,9 +166,10 @@ after_response_time = 0.8
 # subj_mean_exertion = np.mean(MVC_csv["mean_trial_force"])
 # The force level is the 10 % of the subject's maximal exertion
 subj_mean_exertion = input("Enter MVC mean of the subject: ")
-force_level = [0, (float(subj_mean_exertion) * 30) / 100]
+# force_level = [0, (float(subj_mean_exertion) * 30) / 100]
 
-# force_level = [0, 2.5]
+force_level = [0, 2.5]
+
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
@@ -179,9 +180,10 @@ rep_jit_low = 2
 rep_jit_high = 5
 # choose the force range
 # first value = margin in practice mode
-# sEcond value = margin in experiment mode
+# Second value = margin in experiment mode
 force_margin_f = [(float(subj_mean_exertion) * 15) / 100, (float(subj_mean_exertion) * 10) / 100]
 force_margin_nf = [(float(subj_mean_exertion) * 5) / 100, (float(subj_mean_exertion) * 5) / 100]
+
 
 for n in range(2):
     if n == 0:
