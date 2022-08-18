@@ -109,7 +109,7 @@ text_color = WHITE
 Screen_Col = LIGHT_GREY
 Cal_color = LIGHT_LIGHT_GREY
 
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 4
 Stimulus_length = 0.1
 fixation_time = 0.4  # amount of time the fixation point is displayed
@@ -224,14 +224,22 @@ class Motor_reproduction_task(object):
 
     def force_instruction_practice(self):
         self.display_text_on_screen(
-            text_str='In this part, I will calculate your force exertion.',
-            text_str_2='you will simply have to press the sensor as much as you can for 3 seconds.',
+            text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='You will have 3 trials, separated by 15 seconds of rest.',
-            text_str_2='Press only when you see the word PRESS on the screen',
+            text_str='You will a screen with the word "READY?" followed by a second screen with the word "PRESS".',
+            text_str_2='When you will see the word "PRESS", what you have to do is to press AS MUCH AS YOU CAN the force transducer',
             text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='After pressing, you will have 7 second of a relaxation, and a new trial will start.',
+            text_str_2='You will perform 3 trials in total ',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='Remember, press for all the period in which the word PRESS will appear on the screen',
+            text_str_5='To start the test, press SPACE')
         self.wait_for_press()
 
     def Does_he_want_out(self):
@@ -315,8 +323,8 @@ class Motor_reproduction_task(object):
             force = between_process_force_list[-1]
             force_exertion_trial.append(force)
         self.CSV_df_local.loc[self.total_trial_num, 'mean_trial_force'] = np.mean(force_exertion_trial)
-        if self.total_trial_num == nr_MVC:
-            self.CSV_df_local.loc[self.total_trial_num, 'mean_total_force'] = self.CSV_df_local[['mean_trial_force']].mean()
+        # if self.total_trial_num == nr_MVC:
+        #     self.CSV_df_local.loc[self.total_trial_num, 'mean_total_force'] = self.CSV_df_local[['mean_trial_force']].mean()
 
     def run_trial(self):
 
@@ -325,7 +333,7 @@ class Motor_reproduction_task(object):
         self.total_trial_num = self.total_trial_num + 1
         self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
         self.display_text_on_screen(text_str='Ready?')
-        self.wait_code(0.8)
+        self.wait_code(1.5)
         self.CSV_df_local.loc[self.total_trial_num, 'Press_start'] = pylsl.local_clock()
         # markers_collection('Press_start')
         self.trigg_outlet.push_sample(['Press_start'])
