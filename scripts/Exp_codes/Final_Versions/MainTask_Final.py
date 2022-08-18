@@ -178,11 +178,10 @@ jit_high = 1.5
 rep_jit_low = 2
 rep_jit_high = 5
 # choose the force range
-force_margin_f = [1.3, 1] # margin in practice mode
-force_margin_nf = [0.1, 0.1] # margin in experiment mode
-
-# force_margin_f = [(float(subj_mean_exertion) * 15) / 100, (float(subj_mean_exertion) * 10) / 100]
-# force_margin_nf = [(float(subj_mean_exertion) * 5) / 100, (float(subj_mean_exertion) * 5) / 100]
+# force_margin_f = [1.3, 1] # margin in practice mode
+# force_margin_nf = [0.1, 0.1] # margin in experiment mode
+force_margin_f = [(float(subj_mean_exertion) * 15) / 100, (float(subj_mean_exertion) * 10) / 100]
+force_margin_nf = [(float(subj_mean_exertion) * 5) / 100, (float(subj_mean_exertion) * 5) / 100]
 
 for n in range(2):
     if n == 0:

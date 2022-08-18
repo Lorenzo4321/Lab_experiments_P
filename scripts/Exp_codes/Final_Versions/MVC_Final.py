@@ -109,7 +109,8 @@ text_color = WHITE
 Screen_Col = LIGHT_GREY
 Cal_color = LIGHT_LIGHT_GREY
 
-nr_MVC = 1
+nr_MVC = 3
+MVC_window = 4
 Stimulus_length = 0.1
 fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
@@ -308,7 +309,7 @@ class Motor_reproduction_task(object):
         '''
         '''
         force_exertion_trial = []
-        t_end = pylsl.local_clock() + 3
+        t_end = pylsl.local_clock() + MVC_window
         while pylsl.local_clock() < t_end:
             self.Does_he_want_out()
             force = between_process_force_list[-1]
