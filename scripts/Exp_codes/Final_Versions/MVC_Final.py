@@ -50,7 +50,7 @@ Only_visual = False
 Ni_card = True
 
 if Only_visual == False and Ni_card == True:
-    from GUI2 import App, name, number
+    from GUI2_Final import App, name, number
     # from GUI_ID import Gui_ID, name, number
     # from GUI_Tools import Gui_Tools
 
@@ -87,12 +87,12 @@ else:
         return code
 
 # # Define the static triggers
-Exp_start = 1
-instr_start = 70
-instr_pr_force_end = 71
-Press_start = 72
-Press_end = 73
-Exp_end = 2
+MVC_Exp_start = 101
+instr_start = 170
+instr_pr_force_end = 171
+Press_start = 172
+Press_end = 173
+Exp_end = 102
 
 # Stimuli parameters
 # Colours
@@ -109,7 +109,7 @@ text_color = WHITE
 Screen_Col = LIGHT_GREY
 Cal_color = LIGHT_LIGHT_GREY
 
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 4
 Stimulus_length = 0.1
 fixation_time = 0.4  # amount of time the fixation point is displayed
@@ -315,7 +315,8 @@ class Motor_reproduction_task(object):
             force = between_process_force_list[-1]
             force_exertion_trial.append(force)
         self.CSV_df_local.loc[self.total_trial_num, 'mean_trial_force'] = np.mean(force_exertion_trial)
-
+        if self.total_trial_num == nr_MVC:
+            self.CSV_df_local.loc[self.total_trial_num, 'mean_total_force'] = self.CSV_df_local[['mean_trial_force']].mean()
 
     def run_trial(self):
 
@@ -334,10 +335,10 @@ class Motor_reproduction_task(object):
         # markers_collection('Press_end')
         self.trigg_outlet.push_sample(['Press_end'])
         send_trigger(Press_end)
-        # calculate the force average
+        # Relax period
         self.CSV_df_local.loc[self.total_trial_num, 'Press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!')
-        self.wait_code(1)
+        self.wait_code(7)
 
 
 if __name__ == '__main__':

@@ -51,7 +51,7 @@ Only_visual = False
 Ni_card = True
 
 if Only_visual == False and Ni_card == True:
-    from GUI2 import App, name, number
+    from GUI2_Final import App, name, number
     # from GUI_ID import Gui_ID, name, number
     # from GUI_Tools import Gui_Tools
 
