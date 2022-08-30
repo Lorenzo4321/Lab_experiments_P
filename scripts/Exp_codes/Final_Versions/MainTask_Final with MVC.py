@@ -57,8 +57,8 @@ if Only_visual == False and Ni_card == True:
 
 # Choose the modality
 Instructions = True  # False = skip the instructions
-Practice_f = False  # False = Skip the practice
-Practice_nf = False  # False = Skip the practice
+Practice_f = True  # False = Skip the practice
+Practice_nf = True  # False = Skip the practice
 Experiment_mood = True
 MVC_param = True           # To MVC or not to MVC, that is the question: False = skip MVC
 
@@ -120,11 +120,11 @@ trial_start = 305
 trial_end = 306
 fix_start = 310
 stim1_ons = 320
-# stim1_offs = 21
+stim1_offs = 321
 stim2_ons = 330
-# stim2_offs = 23
+stim2_offs = 331
 stim3_ons = 340
-# stim3_offs = 26
+stim3_offs = 341
 stim_cal_start_ons = 350
 stim_cal_start_offs = 355
 stim_cal_end_ons = 360
@@ -198,15 +198,15 @@ def pool_creation():
         if n == 0:
             ###### PRACTICE #######
             foreperiods = [2.5]
-            nr_foreperiods_block = 3  # DO NOT CHANGE IT
+            nr_foreperiods_block = 1  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ###### REAL EXPERIMENT #######
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 4  # DO NOT CHANGE IT
+            nr_foreperiods_block = 1  # DO NOT CHANGE IT
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-            nr_blocks = 14  # ONLY ODD NUMBERS
+            nr_blocks = 2  # ONLY ODD NUMBERS
 
         if n == 0:
             ###### PRACTICE #######
@@ -866,10 +866,11 @@ class Motor_reproduction_task(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
 
         # which level of force to use
-        if force_lvl == self.force_level[0]:
-            self.display_text_on_screen(text_str='NO FORCE')
-        else:
-            self.display_text_on_screen(text_str='FORCE')
+        if Trial_nr == 0:
+            if force_lvl == self.force_level[0]:
+                self.display_text_on_screen(text_str='NO FORCE')
+            else:
+                self.display_text_on_screen(text_str='FORCE')
 
         self.wait_code(0.8)
         if force_lvl == self.force_level[1]:
@@ -1109,8 +1110,6 @@ if __name__ == '__main__':
                                                index=False)
 
             if Active_Block == len(foreperiods_pool_PR) - 1:
-                trigg_outlet.push_sample(['Pr_instr_nf_end'])
-                send_trigger(Pr_instr_nf_end)
                 Experiment.display_text_on_screen(text_str='Good! You finished the practice',
                                                   text_str_2='to continue, Press SPACE key')
                 Experiment.wait_for_press()
@@ -1129,12 +1128,13 @@ if __name__ == '__main__':
 
     trigg_outlet.push_sample(['Pr_end'])
     send_trigger(Pr_end)
+
     ###############################
     ##### MAIN EXPERIMENT #####
     Practice = 0
     if Experiment_mood is True:
-        if Instructions is True:
-            Experiment.real_exp_instructions()
+        # if Instructions is True:
+        Experiment.real_exp_instructions()
         Experiment.ready_screen()
         trigg_outlet.push_sample(['Exp_start'])
         send_trigger(Exp_start)
@@ -1153,8 +1153,6 @@ if __name__ == '__main__':
                                                    index=False)
 
             if Active_Block == len(foreperiods_pool) - 1:
-                trigg_outlet.push_sample(['Exp_end'])
-                send_trigger(Exp_end)
                 Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
                                                   text_str_5='to continue, Press SPACE key')
                 Experiment.wait_for_press()
@@ -1173,6 +1171,8 @@ if __name__ == '__main__':
                                           text_str_2='To finish, Press SPACE key')
         Experiment.wait_for_press()
 
+    trigg_outlet.push_sample(['Exp_end'])
+    send_trigger(Exp_end)
     time.sleep(3)
 
     # End of the experiment
