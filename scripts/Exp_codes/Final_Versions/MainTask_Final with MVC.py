@@ -60,7 +60,7 @@ Instructions = True  # False = skip the instructions
 Practice_f = True  # False = Skip the practice
 Practice_nf = True  # False = Skip the practice
 Experiment_mood = True
-MVC_param = True           # To MVC or not to MVC, that is the question: False = skip MVC
+MVC_param = True   # To MVC or not to MVC, that is the question: False = skip MVC
 
 
 # Screen

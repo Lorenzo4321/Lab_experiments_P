@@ -1,0 +1,35 @@
+# # Define the static triggers
+# MVC task
+MVC_start = 1
+MVC_end = 2
+MVC_instr_start = 3
+MVC_instr_end = 4
+MVC_press_start = 5
+MVC_press_end = 6
+
+# Practice
+Pr_start = 11
+Pr_end = 12
+Pr_instr_f_start = 13
+Pr_instr_f_end = 14
+Pr_instr_nf_start = 15
+Pr_instr_nf_end = 16
+
+# Main task
+Exp_start = 21
+Exp_end = 22
+trial_start = 31
+trial_end = 32
+fix_start = 33
+stim1_ons = 34
+stim1_offs = 35
+stim2_ons = 36
+stim2_offs = 37
+stim3_ons = 38
+stim3_offs = 39
+stim_cal_start_ons = 40
+stim_cal_start_offs = 41
+stim_cal_end_ons = 42
+stim_cal_end_offs = 43
+Break_start = 44
+Break_end = 45
