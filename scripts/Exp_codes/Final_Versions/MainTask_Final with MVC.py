@@ -98,39 +98,40 @@ else:
 
 # # Define the static triggers
 # MVC task
-MVC_start = 101
-MVC_end = 102
-MVC_instr_start = 111
-MVC_instr_end = 112
-MVC_press_start = 121
-MVC_press_end = 122
+MVC_start = 1
+MVC_end = 2
+MVC_instr_start = 3
+MVC_instr_end = 4
+MVC_press_start = 5
+MVC_press_end = 6
 
 # Practice
-Pr_start = 201
-Pr_end = 202
-Pr_instr_f_start = 211
-Pr_instr_f_end = 212
-Pr_instr_nf_start = 221
-Pr_instr_nf_end = 222
+Pr_start = 11
+Pr_end = 12
+Pr_instr_f_start = 13
+Pr_instr_f_end = 14
+Pr_instr_nf_start = 15
+Pr_instr_nf_end = 16
 
 # Main task
-Exp_start = 301
-Exp_end = 302
-trial_start = 305
-trial_end = 306
-fix_start = 310
-stim1_ons = 320
-stim1_offs = 321
-stim2_ons = 330
-stim2_offs = 331
-stim3_ons = 340
-stim3_offs = 341
-stim_cal_start_ons = 350
-stim_cal_start_offs = 355
-stim_cal_end_ons = 360
-stim_cal_end_offs = 365
-Break_start = 370
-Break_end = 375
+Exp_start = 21
+Exp_end = 22
+trial_start = 31
+trial_end = 32
+fix_start = 33
+stim1_ons = 34
+stim1_offs = 35
+stim2_ons = 36
+stim2_offs = 37
+stim3_ons = 38
+stim3_offs = 39
+stim_cal_start_ons = 40
+stim_cal_start_offs = 41
+stim_cal_end_ons = 42
+stim_cal_end_offs = 43
+Break_start = 44
+Break_end = 45
+
 
 # Stimuli parameters
 # Colours
