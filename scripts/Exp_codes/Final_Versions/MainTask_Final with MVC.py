@@ -102,8 +102,8 @@ MVC_start = 101
 MVC_end = 102
 MVC_instr_start = 111
 MVC_instr_end = 112
-Press_start = 121
-Press_end = 122
+MVC_press_start = 121
+MVC_press_end = 122
 
 # Practice
 Pr_start = 201
@@ -198,7 +198,7 @@ def pool_creation():
         if n == 0:
             ###### PRACTICE #######
             foreperiods = [2.5]
-            nr_foreperiods_block = 6  # DO NOT CHANGE IT
+            nr_foreperiods_block = 3  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ###### REAL EXPERIMENT #######
@@ -953,21 +953,19 @@ class Motor_reproduction_task(object):
         self.MVC_CSV.loc[MVC_trial_num, 'Trial'] = MVC_trial_num
         self.display_text_on_screen(text_str='Ready?')
         self.wait_code(1.5)
-        self.MVC_CSV.loc[MVC_trial_num, 'Press_start'] = pylsl.local_clock()
-        # markers_collection('Press_start')
         self.display_text_on_screen(text_str='3')
         self.wait_code(1)
         self.display_text_on_screen(text_str='2')
         self.wait_code(1)
         self.display_text_on_screen(text_str='1')
         self.wait_code(1)
-        self.trigg_outlet.push_sample(['Press_start'])
-        send_trigger(Press_start)
         self.display_text_on_screen(text_str='PRESS!')
+        self.trigg_outlet.push_sample(['MVC_press_start'])
+        send_trigger(MVC_press_start)
         self.MVC_collect()
         # markers_collection('Press_end')
-        self.trigg_outlet.push_sample(['Press_end'])
-        send_trigger(Press_end)
+        self.trigg_outlet.push_sample(['MVC_press_end'])
+        send_trigger(MVC_press_end)
         # Relax period
         self.MVC_CSV.loc[MVC_trial_num, 'Press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!')
@@ -1050,10 +1048,17 @@ if __name__ == '__main__':
     Experiment.trigg_outlet = trigg_outlet
     pygame.mouse.set_visible(False)
 
+    ###############################
     ##### MVC TASK #####
     if MVC_param is True:
+        trigg_outlet.push_sample(['MVC_start'])
+        send_trigger(MVC_start)
         MVC_trial_num = 1
+        trigg_outlet.push_sample(['MVC_instr_start'])
+        send_trigger(MVC_instr_start)
         Experiment.MVC_instructions()
+        trigg_outlet.push_sample(['MVC_instr_end'])
+        send_trigger(MVC_instr_end)
         for i in range(nr_MVC):
             Experiment.MVC_trial(MVC_trial_num)
             Experiment.MVC_CSV['MVC' + str(i+1)] = Experiment.subj_MVC[i]
@@ -1067,25 +1072,30 @@ if __name__ == '__main__':
 
     else:
         Experiment.subj_MVC = 6
+    trigg_outlet.push_sample(['MVC_end'])
+    send_trigger(MVC_end)
+    #  Force levels (calibrated on the subjects' MVC)
     Experiment.force_level = [0, (Experiment.subj_MVC * 30) / 100]
     Experiment.force_margin_f = [(Experiment.subj_MVC * 15) / 100, (Experiment.subj_MVC * 10) / 100]
     Experiment.force_margin_nf = [(Experiment.subj_MVC * 5) / 100, (Experiment.subj_MVC * 5) / 100]
 
+    ###############################
     ##### PRACTICE #####
+    # The practice trials use the same main experiment's triggers
     pool_creation()
+    trigg_outlet.push_sample(['Pr_start'])
+    send_trigger(Pr_start)
     if Instructions is True:
         Experiment.Exp1_intro()
     if Practice_f is True:
         Practice = 1
         if Instructions is True:
-            trigg_outlet.push_sample(['instr_pr_force_start'])
-            send_trigger(instr_pr_force_start)
+            trigg_outlet.push_sample(['Pr_instr_f_start'])
+            send_trigger(Pr_instr_f_start)
             Experiment.force_instruction_practice()
-            trigg_outlet.push_sample(['instr_pr_force_end'])
-            send_trigger(instr_pr_force_end)
+            trigg_outlet.push_sample(['Pr_instr_f_end'])
+            send_trigger(Pr_instr_f_end)
         Experiment.ready_screen()
-        trigg_outlet.push_sample(['pr_force_start'])
-        send_trigger(pr_force_start)
         for Active_Block in range(len(foreperiods_pool_PR)):
             for Active_trial in range(len(foreperiods_pool_PR[0])):
                 trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
@@ -1099,8 +1109,8 @@ if __name__ == '__main__':
                                                index=False)
 
             if Active_Block == len(foreperiods_pool_PR) - 1:
-                trigg_outlet.push_sample(['pr_noforce_end'])
-                send_trigger(pr_noforce_end)
+                trigg_outlet.push_sample(['Pr_instr_nf_end'])
+                send_trigger(Pr_instr_nf_end)
                 Experiment.display_text_on_screen(text_str='Good! You finished the practice',
                                                   text_str_2='to continue, Press SPACE key')
                 Experiment.wait_for_press()
@@ -1108,15 +1118,18 @@ if __name__ == '__main__':
                 if Practice_nf is True:
                     Practice = 1
                     if Instructions is True:
-                        trigg_outlet.push_sample(['instr_pr_noforce_start'])
-                        send_trigger(instr_pr_noforce_start)
+                        trigg_outlet.push_sample(['Pr_instr_nf_start'])
+                        send_trigger(Pr_instr_nf_start)
                         Experiment.no_force_instruction_practice()
-                        trigg_outlet.push_sample(['instr_pr_noforce_end'])
-                        send_trigger(instr_pr_noforce_end)
+                        trigg_outlet.push_sample(['Pr_instr_nf_end'])
+                        send_trigger(Pr_instr_nf_end)
                     Experiment.ready_screen()
-                    trigg_outlet.push_sample(['pr_noforce_start'])
-                    send_trigger(pr_noforce_start)
+                    trigg_outlet.push_sample(['Pr_instr_nf_start'])
+                    send_trigger(Pr_instr_nf_start)
 
+    trigg_outlet.push_sample(['Pr_end'])
+    send_trigger(Pr_end)
+    ###############################
     ##### MAIN EXPERIMENT #####
     Practice = 0
     if Experiment_mood is True:
