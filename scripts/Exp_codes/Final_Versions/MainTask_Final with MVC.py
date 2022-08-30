@@ -97,32 +97,40 @@ else:
         return code
 
 # # Define the static triggers
-Exp_start = 1
-instr_pr_force_start = 70
-instr_pr_force_end = 71
-pr_force_start = 72
-pr_force_end = 73
-instr_pr_noforce_start = 80
-instr_pr_noforce_end = 81
-pr_noforce_start = 82
-pr_noforce_end = 83
-trial_start = 5
-fix_start = 100
-fix_end = 101
-stim1_ons = 20
-stim1_offs = 21
-stim2_ons = 22
-stim2_offs = 23
-stim3_ons = 25
-stim3_offs = 26
-stim_cal_start_ons = 40
-stim_cal_start_offs = 41
-stim_cal_end_ons = 42
-stim_cal_end_offs = 43
-trial_end = 6
-Break_start = 50
-Break_end = 51
-Exp_end = 2
+# MVC task
+MVC_start = 101
+MVC_end = 102
+MVC_instr_start = 111
+MVC_instr_end = 112
+Press_start = 121
+Press_end = 122
+
+# Practice
+Pr_start = 201
+Pr_end = 202
+Pr_instr_f_start = 211
+Pr_instr_f_end = 212
+Pr_instr_nf_start = 221
+Pr_instr_nf_end = 222
+
+# Main task
+Exp_start = 301
+Exp_end = 302
+trial_start = 305
+trial_end = 306
+fix_start = 310
+stim1_ons = 320
+# stim1_offs = 21
+stim2_ons = 330
+# stim2_offs = 23
+stim3_ons = 340
+# stim3_offs = 26
+stim_cal_start_ons = 350
+stim_cal_start_offs = 355
+stim_cal_end_ons = 360
+stim_cal_end_offs = 365
+Break_start = 370
+Break_end = 375
 
 # Stimuli parameters
 # Colours
@@ -168,21 +176,11 @@ jit_high = 1.5
 rep_jit_low = 2
 rep_jit_high = 5
 
-
 #MVC
 nr_MVC = 3
 MVC_window = 4
 MVC_threshold = 0.5         #what is the limited force to be considered a press
 
-
-
-# # Define the static triggers
-MVC_Exp_start = 101
-instr_start = 170
-instr_pr_force_end = 171
-Press_start = 172
-Press_end = 173
-Exp_end = 102
 
 force_pool = []
 force_pool_PR = []
@@ -1052,7 +1050,7 @@ if __name__ == '__main__':
     Experiment.trigg_outlet = trigg_outlet
     pygame.mouse.set_visible(False)
 
-
+    ##### MVC TASK #####
     if MVC_param is True:
         MVC_trial_num = 1
         Experiment.MVC_instructions()
@@ -1073,7 +1071,7 @@ if __name__ == '__main__':
     Experiment.force_margin_f = [(Experiment.subj_MVC * 15) / 100, (Experiment.subj_MVC * 10) / 100]
     Experiment.force_margin_nf = [(Experiment.subj_MVC * 5) / 100, (Experiment.subj_MVC * 5) / 100]
 
-
+    ##### PRACTICE #####
     pool_creation()
     if Instructions is True:
         Experiment.Exp1_intro()
@@ -1119,6 +1117,7 @@ if __name__ == '__main__':
                     trigg_outlet.push_sample(['pr_noforce_start'])
                     send_trigger(pr_noforce_start)
 
+    ##### MAIN EXPERIMENT #####
     Practice = 0
     if Experiment_mood is True:
         if Instructions is True:
