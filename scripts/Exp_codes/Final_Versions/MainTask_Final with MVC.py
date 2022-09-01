@@ -199,15 +199,15 @@ def pool_creation():
         if n == 0:
             ###### PRACTICE #######
             foreperiods = [2.5]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 3  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ###### REAL EXPERIMENT #######
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 4  # DO NOT CHANGE IT
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-            nr_blocks = 2  # ONLY ODD NUMBERS
+            nr_blocks = 12  # ONLY ODD NUMBERS
 
         if n == 0:
             ###### PRACTICE #######
@@ -970,9 +970,8 @@ class Motor_reproduction_task(object):
         send_trigger(MVC_press_end)
         # Relax period
         self.MVC_CSV.loc[MVC_trial_num, 'Press_end'] = pylsl.local_clock()
-        self.display_text_on_screen(text_str='RELAX!')
-        #self.wait_code(7)
-        self.display_text_on_screen(text_str='Press space')
+        self.display_text_on_screen(text_str='RELAX!',
+                                    text_str_5='Press space')
         self.wait_for_press()
 
     ######## mvc ##########
