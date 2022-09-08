@@ -22,22 +22,24 @@ from ctypes import windll  # for the parallel drivers
 
 
 # Choose the computer
-at_lab = False
-Display2_pc = False
-EEG_laptop = False
+at_lab = True
+Display2_pc = True
+EEG_laptop = True
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
     LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
                        r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
     Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
-    EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
+    # EEG_module_path = r"C:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.HIamp\gHIamp.exe"
+    EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\gNEEDaccess - Work\gNEEDaccess.exe"
     impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                        r"\HBFS\CSV\\ "
     csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
+    EEG_module_path = r"C:\Users\Disply2\labstreaminglayer\Apps\g.Tec\gNEEDaccess - 0.14 - Win64\gNEEDaccess\gNEEDaccess.exe"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 else:
