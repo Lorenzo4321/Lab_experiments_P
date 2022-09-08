@@ -73,31 +73,40 @@ WIDTH = 1400
 HEIGHT = 700
 size = WIDTH, HEIGHT
 
-if EEG_laptop == True and Only_visual == False:
-    try:
-        import os  # for path manipulating functions
+# if EEG_laptop == True and Only_visual == False:
+#     try:
+#         import os  # for path manipulating functions
+#
+#         path_to_dll_file = 'C:/Program Files (x86)/OpenSesame/share/opensesame_plugins/parallel_port_trigger_init/inpoutx64.dll'
+#         print(path_to_dll_file)
+#         global io
+#         io = windll.LoadLibrary(path_to_dll_file)  # loading the driver
+#         port = 0xD010  # usually 0x378, may change depending on specific computer setup to 0x278 or to different values on non windows OSes
+#     except Exception as e:
+#         print(e)
+#         raise Exception('failed to import parallel port driver', e)
+#
+#     def send_triggers(code):
+#         try:
+#             io.DlPortWritePortUchar(port, code)  # activate pins
+#             # time.sleep(0.005)  # wait
+#             # io.DlPortWritePortUchar(port, 0)  # deactivate pins
+#         except Exception as e:
+#             print(e)
+#             raise Exception('failed to write to parallel port', e)
+#
+# else:
+#     def send_triggers(code):
+#         return code
 
-        path_to_dll_file = 'C:/Program Files (x86)/OpenSesame/share/opensesame_plugins/parallel_port_trigger_init/inpoutx64.dll'
-        print(path_to_dll_file)
-        global io
-        io = windll.LoadLibrary(path_to_dll_file)  # loading the driver
-        port = 0x378  # usually 0xD010, may change depending on specific computer setup to 0x278 or to different values on non windows OSes
-    except Exception as e:
-        print(e)
-        raise Exception('failed to import parallel port driver', e)
+s = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
+HOST = '127.0.0.1' # The server's hostname or IP address
+PORT = 50223 # The port used by the server
+s.connect((HOST, PORT))
 
-    def send_triggers(code):
-        try:
-            io.DlPortWritePortUchar(port, code)  # activate pins
-            time.sleep(0.005)  # wait
-            io.DlPortWritePortUchar(port, 0)  # deactivate pins
-        except Exception as e:
-            print(e)
-            raise Exception('failed to write to parallel port', e)
 
-else:
-    def send_triggers(code):
-        return code
+def send_triggers(code):
+    s.send(('<trigger>'+str(code)+'</trigger>').encode())
 
 #     def send_triggers(code):
 #         '''Send value as hardware trigger and LSL marker.'''
@@ -1038,7 +1047,7 @@ if __name__ == '__main__':
                 if result is False:
                     quit()
             else:
-                s = socket.create_connection(("localhost", 22345))
+                s = socket.create_connection(("", 22345))
 
             # message if Keyboard is not activated
             if app.Keyboard_var == 0:
