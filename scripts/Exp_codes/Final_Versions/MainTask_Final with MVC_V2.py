@@ -74,35 +74,40 @@ HEIGHT = 700
 size = WIDTH, HEIGHT
 
 if EEG_laptop == True and Only_visual == False:
-    def send_triggers(value):
-        '''Send value as hardware trigger and LSL marker.'''
-        port.write(value)
-        outlet.push_sample(value)
-#     try:
-#         import os  # for path manipulating functions
-#
-#         path_to_dll_file = 'C:/Program Files (x86)/OpenSesame/share/opensesame_plugins/parallel_port_trigger_init/inpoutx64.dll'
-#         print(path_to_dll_file)
-#         global io
-#         io = windll.LoadLibrary(path_to_dll_file)  # loading the driver
-#         port = 0xD010  # usually 0x378, may change depending on specific computer setup to 0x278 or to different values on non windows OSes
-#     except Exception as e:
-#         print(e)
-#         raise Exception('failed to import parallel port driver', e)
-#
-#
-#     def send_trigger(code):
-#         try:
-#             io.DlPortWritePortUchar(port, code)  # activate pins
-#             time.sleep(0.005)  # wait
-#             io.DlPortWritePortUchar(port, 0)  # deactivate pins
-#         except Exception as e:
-#             print(e)
-#             raise Exception('failed to write to parallel port', e)
-#
+    try:
+        import os  # for path manipulating functions
+
+        path_to_dll_file = 'C:/Program Files (x86)/OpenSesame/share/opensesame_plugins/parallel_port_trigger_init/inpoutx64.dll'
+        print(path_to_dll_file)
+        global io
+        io = windll.LoadLibrary(path_to_dll_file)  # loading the driver
+        port = 0xD010  # usually 0x378, may change depending on specific computer setup to 0x278 or to different values on non windows OSes
+    except Exception as e:
+        print(e)
+        raise Exception('failed to import parallel port driver', e)
+
+
+    def send_triggers(code):
+        try:
+            io.DlPortWritePortUchar(port, code)  # activate pins
+            time.sleep(0.005)  # wait
+            io.DlPortWritePortUchar(port, 0)  # deactivate pins
+        except Exception as e:
+            print(e)
+            raise Exception('failed to write to parallel port', e)
+
+else:
+    def send_triggers(code):
+        return code
+
+#     def send_triggers(code):
+#         '''Send value as hardware trigger and LSL marker.'''
+#         port.write(0xD010)
+#         outlet.push_sample(code)
 # else:
-#     def send_trigger(code):
+#     def send_triggers(code):
 #         return code
+
 
 # # Define the static triggers
 # MVC task
@@ -588,15 +593,15 @@ class Motor_reproduction_task(object):
         if stim_nr == 1:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_ons'])
-            send_trigger(stim1_ons)
+            send_triggers(stim1_ons)
         elif stim_nr == 2:
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_ons'])
-            send_trigger(stim2_ons)
+            send_triggers(stim2_ons)
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_ons'])
-            send_trigger(stim3_ons)
+            send_triggers(stim3_ons)
         # show the stimulus
         if stim_nr == 1 or stim_nr == 2:
             pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -611,15 +616,15 @@ class Motor_reproduction_task(object):
         if stim_nr == 1:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_offs'])
-            send_trigger(stim1_offs)
+            send_triggers(stim1_offs)
         elif stim_nr == 2:
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_offs'])
-            send_trigger(stim2_offs)
+            send_triggers(stim2_offs)
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_offs'])
-            send_trigger(stim3_offs)
+            send_triggers(stim3_offs)
 
         # if stim_nr == 1 or stim_nr == 3:
         self.permanent_display()
@@ -651,7 +656,7 @@ class Motor_reproduction_task(object):
                     self.wait_code(0.4)
                     self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
-                    send_trigger(stim_cal_start_ons)
+                    send_triggers(stim_cal_start_ons)
                     pygame.draw.circle(self.screen, col_cal_start,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        fixation_size)
@@ -659,7 +664,7 @@ class Motor_reproduction_task(object):
                     self.wait_code(Stimulus_length)
                     self.trigg_outlet.push_sample(['stim_cal_start_offs'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
-                    send_trigger(stim_cal_start_offs)
+                    send_triggers(stim_cal_start_offs)
                     self.permanent_display()
                     pygame.display.flip()
                     break
@@ -669,7 +674,7 @@ class Motor_reproduction_task(object):
                     if force > self.force_margin_nf[pr]:  # and FeedB == 1
                         self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                        send_trigger(stim_cal_end_ons)
+                        send_triggers(stim_cal_end_ons)
                         pygame.draw.circle(self.screen, col_cal_start,
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size)
@@ -677,7 +682,7 @@ class Motor_reproduction_task(object):
                         self.wait_code(Stimulus_length)
                         self.trigg_outlet.push_sample(['stim_cal_end_offs'])
                         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                        send_trigger(stim_cal_end_offs)
+                        send_triggers(stim_cal_end_offs)
                         self.screen.fill(Screen_Col)
                         pygame.display.flip()
                         # response window
@@ -711,7 +716,7 @@ class Motor_reproduction_task(object):
                         # self.wait_code(0.2)
                         self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
-                        send_trigger(stim_cal_start_ons)
+                        send_triggers(stim_cal_start_ons)
                         pygame.draw.circle(self.screen, col_cal_start,
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            fixation_size)
@@ -719,7 +724,7 @@ class Motor_reproduction_task(object):
                         self.wait_code(Stimulus_length)
                         self.trigg_outlet.push_sample(['stim_cal_start_offs'])
                         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
-                        send_trigger(stim_cal_start_offs)
+                        send_triggers(stim_cal_start_offs)
                         self.permanent_display()
                         pygame.display.flip()
                         break
@@ -729,7 +734,7 @@ class Motor_reproduction_task(object):
                     if force <= self.force_level[1] - self.force_margin_f[pr]:  # and FeedB == 1
                         self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                        send_trigger(stim_cal_end_ons)
+                        send_triggers(stim_cal_end_ons)
                         pygame.draw.circle(self.screen, col_cal_start,
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size)
@@ -737,7 +742,7 @@ class Motor_reproduction_task(object):
                         self.wait_code(Stimulus_length)
                         self.trigg_outlet.push_sample(['stim_cal_end_offs'])
                         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                        send_trigger(stim_cal_end_offs)
+                        send_triggers(stim_cal_end_offs)
                         self.screen.fill(Screen_Col)
                         pygame.display.flip()
                         # response window
@@ -765,7 +770,7 @@ class Motor_reproduction_task(object):
                 if force >= self.force_level[1] + self.force_margin_f[pr]:
                     self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                    send_trigger(stim_cal_end_ons)
+                    send_triggers(stim_cal_end_ons)
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=1)
@@ -778,7 +783,7 @@ class Motor_reproduction_task(object):
                     pygame.display.flip()
                     self.trigg_outlet.push_sample(['stim_cal_end_offs'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                    send_trigger(stim_cal_end_offs)
+                    send_triggers(stim_cal_end_offs)
                     pygame.time.delay(200)
                     self.redo_trial = True
                     self.display_text_on_screen('Redo trial')
@@ -788,7 +793,7 @@ class Motor_reproduction_task(object):
                 elif force <= self.force_level[1] - self.force_margin_f[pr]:
                     self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                    send_trigger(stim_cal_end_ons)
+                    send_triggers(stim_cal_end_ons)
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=1)
@@ -801,7 +806,7 @@ class Motor_reproduction_task(object):
                     pygame.display.flip()
                     self.trigg_outlet.push_sample(['stim_cal_end_offs'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                    send_trigger(stim_cal_end_offs)
+                    send_triggers(stim_cal_end_offs)
                     pygame.time.delay(200)
                     self.redo_trial = True
                     self.redo_trial = True
@@ -814,7 +819,7 @@ class Motor_reproduction_task(object):
                 if force >= self.force_level[0] + self.force_margin_nf[pr]:
                     self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                    send_trigger(stim_cal_end_ons)
+                    send_triggers(stim_cal_end_ons)
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=1)
@@ -827,7 +832,7 @@ class Motor_reproduction_task(object):
                     pygame.display.flip()
                     self.trigg_outlet.push_sample(['stim_cal_end_offs'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                    send_trigger(stim_cal_end_offs)
+                    send_triggers(stim_cal_end_offs)
                     pygame.time.delay(200)
                     self.redo_trial = True
                     self.display_text_on_screen('Redo trial')
@@ -837,7 +842,7 @@ class Motor_reproduction_task(object):
                 elif force <= self.force_level[0] - self.force_margin_nf[pr]:
                     self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                    send_trigger(stim_cal_end_ons)
+                    send_triggers(stim_cal_end_ons)
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=1)
@@ -850,7 +855,7 @@ class Motor_reproduction_task(object):
                     pygame.display.flip()
                     self.trigg_outlet.push_sample(['stim_cal_end_offs'])
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                    send_trigger(stim_cal_end_offs)
+                    send_triggers(stim_cal_end_offs)
                     pygame.time.delay(200)
                     self.redo_trial = True
                     self.redo_trial = True
@@ -889,7 +894,7 @@ class Motor_reproduction_task(object):
         self.permanent_display()
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
-        send_trigger(trial_start)
+        send_triggers(trial_start)
         if not Only_visual:
             # Force calibration start
             self.force_calibration(force_lvl, 1, indicator=True, pr=Pr, foreperiod=Foreperiod)
@@ -910,14 +915,14 @@ class Motor_reproduction_task(object):
         if self.redo_trial:
             self.redo_trial = False
             self.trigg_outlet.push_sample(['trial_end'])
-            send_trigger(trial_end)
+            send_triggers(trial_end)
             self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
             self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
 
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
-            send_trigger(trial_end)
+            send_triggers(trial_end)
             self.trigg_outlet.push_sample(['trial_end'])
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
@@ -971,11 +976,11 @@ class Motor_reproduction_task(object):
         self.wait_code(1)
         self.display_text_on_screen(text_str='PRESS!')
         self.trigg_outlet.push_sample(['MVC_press_start'])
-        send_trigger(MVC_press_start)
+        send_triggers(MVC_press_start)
         self.MVC_collect()
         # markers_collection('Press_end')
         self.trigg_outlet.push_sample(['MVC_press_end'])
-        send_trigger(MVC_press_end)
+        send_triggers(MVC_press_end)
         # Relax period
         self.MVC_CSV.loc[MVC_trial_num, 'Press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!',
@@ -1061,13 +1066,13 @@ if __name__ == '__main__':
     ##### MVC TASK #####
     if MVC_param is True:
         trigg_outlet.push_sample(['MVC_start'])
-        send_trigger(MVC_start)
+        send_triggers(MVC_start)
         MVC_trial_num = 1
         trigg_outlet.push_sample(['MVC_instr_start'])
-        send_trigger(MVC_instr_start)
+        send_triggers(MVC_instr_start)
         Experiment.MVC_instructions()
         trigg_outlet.push_sample(['MVC_instr_end'])
-        send_trigger(MVC_instr_end)
+        send_triggers(MVC_instr_end)
         for i in range(nr_MVC):
             Experiment.MVC_trial(MVC_trial_num)
             Experiment.MVC_CSV['MVC' + str(i+1)] = Experiment.subj_MVC[i]
@@ -1082,7 +1087,7 @@ if __name__ == '__main__':
     else:
         Experiment.subj_MVC = 6
     trigg_outlet.push_sample(['MVC_end'])
-    send_trigger(MVC_end)
+    send_triggers(MVC_end)
     #  Force levels (calibrated on the subjects' MVC)
     Experiment.force_level = [0, (Experiment.subj_MVC * 30) / 100]
     Experiment.force_margin_f = [(Experiment.subj_MVC * 15) / 100, (Experiment.subj_MVC * 10) / 100]
@@ -1093,17 +1098,17 @@ if __name__ == '__main__':
     # The practice trials use the same main experiment's triggers
     pool_creation()
     trigg_outlet.push_sample(['Pr_start'])
-    send_trigger(Pr_start)
+    send_triggers(Pr_start)
     if Instructions is True:
         Experiment.Exp1_intro()
     if Practice_f is True:
         Practice = 1
         if Instructions is True:
             trigg_outlet.push_sample(['Pr_instr_f_start'])
-            send_trigger(Pr_instr_f_start)
+            send_triggers(Pr_instr_f_start)
             Experiment.force_instruction_practice()
             trigg_outlet.push_sample(['Pr_instr_f_end'])
-            send_trigger(Pr_instr_f_end)
+            send_triggers(Pr_instr_f_end)
         Experiment.ready_screen()
         for Active_Block in range(len(foreperiods_pool_PR)):
             for Active_trial in range(len(foreperiods_pool_PR[0])):
@@ -1126,16 +1131,16 @@ if __name__ == '__main__':
                     Practice = 1
                     if Instructions is True:
                         trigg_outlet.push_sample(['Pr_instr_nf_start'])
-                        send_trigger(Pr_instr_nf_start)
+                        send_triggers(Pr_instr_nf_start)
                         Experiment.no_force_instruction_practice()
                         trigg_outlet.push_sample(['Pr_instr_nf_end'])
-                        send_trigger(Pr_instr_nf_end)
+                        send_triggers(Pr_instr_nf_end)
                     Experiment.ready_screen()
                     trigg_outlet.push_sample(['Pr_instr_nf_start'])
-                    send_trigger(Pr_instr_nf_start)
+                    send_triggers(Pr_instr_nf_start)
 
     trigg_outlet.push_sample(['Pr_end'])
-    send_trigger(Pr_end)
+    send_triggers(Pr_end)
 
     ###############################
     ##### MAIN EXPERIMENT #####
@@ -1145,7 +1150,7 @@ if __name__ == '__main__':
         Experiment.real_exp_instructions()
         Experiment.ready_screen()
         trigg_outlet.push_sample(['Exp_start'])
-        send_trigger(Exp_start)
+        send_triggers(Exp_start)
         Nr_curr_block = 0
         for Active_Block in range(len(foreperiods_pool)):
             for Active_trial in range(len(foreperiods_pool[0])):
@@ -1166,21 +1171,21 @@ if __name__ == '__main__':
                 Experiment.wait_for_press()
             else:
                 trigg_outlet.push_sample(['Break_start'])
-                send_trigger(Break_start)
+                send_triggers(Break_start)
                 Nr_curr_block = Nr_curr_block + 1
                 Experiment.display_text_on_screen(text_str='Good! Take a break',
                                                   text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
                                                   text_str_5='to continue, Press SPACE key')
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
-                send_trigger(Break_end)
+                send_triggers(Break_end)
 
         Experiment.display_text_on_screen(text_str='Thanks for the participation',
                                           text_str_2='To finish, Press SPACE key')
         Experiment.wait_for_press()
 
     trigg_outlet.push_sample(['Exp_end'])
-    send_trigger(Exp_end)
+    send_triggers(Exp_end)
     time.sleep(3)
 
     # End of the experiment
