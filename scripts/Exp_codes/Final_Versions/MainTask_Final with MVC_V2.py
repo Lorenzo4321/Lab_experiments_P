@@ -72,31 +72,35 @@ HEIGHT = 700
 size = WIDTH, HEIGHT
 
 if EEG_laptop == True and Only_visual == False:
-    try:
-        import os  # for path manipulating functions
-
-        path_to_dll_file = 'C:/Program Files (x86)/OpenSesame/share/opensesame_plugins/parallel_port_trigger_init/inpoutx64.dll'
-        print(path_to_dll_file)
-        global io
-        io = windll.LoadLibrary(path_to_dll_file)  # loading the driver
-        port = 0xD010  # usually 0x378, may change depending on specific computer setup to 0x278 or to different values on non windows OSes
-    except Exception as e:
-        print(e)
-        raise Exception('failed to import parallel port driver', e)
-
-
-    def send_trigger(code):
-        try:
-            io.DlPortWritePortUchar(port, code)  # activate pins
-            time.sleep(0.005)  # wait
-            io.DlPortWritePortUchar(port, 0)  # deactivate pins
-        except Exception as e:
-            print(e)
-            raise Exception('failed to write to parallel port', e)
-
-else:
-    def send_trigger(code):
-        return code
+    def send_triggers(value):
+        '''Send value as hardware trigger and LSL marker.'''
+        port.write(value)
+        outlet.push_sample(value)
+#     try:
+#         import os  # for path manipulating functions
+#
+#         path_to_dll_file = 'C:/Program Files (x86)/OpenSesame/share/opensesame_plugins/parallel_port_trigger_init/inpoutx64.dll'
+#         print(path_to_dll_file)
+#         global io
+#         io = windll.LoadLibrary(path_to_dll_file)  # loading the driver
+#         port = 0xD010  # usually 0x378, may change depending on specific computer setup to 0x278 or to different values on non windows OSes
+#     except Exception as e:
+#         print(e)
+#         raise Exception('failed to import parallel port driver', e)
+#
+#
+#     def send_trigger(code):
+#         try:
+#             io.DlPortWritePortUchar(port, code)  # activate pins
+#             time.sleep(0.005)  # wait
+#             io.DlPortWritePortUchar(port, 0)  # deactivate pins
+#         except Exception as e:
+#             print(e)
+#             raise Exception('failed to write to parallel port', e)
+#
+# else:
+#     def send_trigger(code):
+#         return code
 
 # # Define the static triggers
 # MVC task
