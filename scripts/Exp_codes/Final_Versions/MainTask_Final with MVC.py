@@ -20,7 +20,6 @@ import matplotlib.pyplot as plt
 import ctypes
 from ctypes import windll  # for the parallel drivers
 
-
 # Choose the computer
 at_lab = True
 Display2_pc = True
@@ -167,7 +166,6 @@ fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
 
-
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
@@ -181,7 +179,6 @@ rep_jit_high = 5
 nr_MVC = 3
 MVC_window = 4
 MVC_threshold = 0.5         #what is the limited force to be considered a press
-
 
 force_pool = []
 force_pool_PR = []
@@ -199,7 +196,7 @@ def pool_creation():
         if n == 0:
             ###### PRACTICE #######
             foreperiods = [2.5]
-            nr_foreperiods_block = 3  # DO NOT CHANGE IT
+            nr_foreperiods_block = 4  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ###### REAL EXPERIMENT #######
@@ -207,7 +204,7 @@ def pool_creation():
             nr_foreperiods_block = 4  # DO NOT CHANGE IT
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-            nr_blocks = 12  # ONLY ODD NUMBERS
+            nr_blocks = 14  # ONLY ODD NUMBERS
 
         if n == 0:
             ###### PRACTICE #######
