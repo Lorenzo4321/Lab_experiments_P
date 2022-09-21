@@ -1,5 +1,6 @@
 # Default ignored files
 **/venv/
+**/.idea/
 .idea/workspace.xml
 .idea/Force_experiments_P.iml
 .idea/misc.xml
