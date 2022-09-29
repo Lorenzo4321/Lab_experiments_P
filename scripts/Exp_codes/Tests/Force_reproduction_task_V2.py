@@ -28,6 +28,7 @@ EEG_laptop = True
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
+
     LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
                        r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
     Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
@@ -71,7 +72,7 @@ if EEG_laptop == True and Only_visual == False:
     try:
         import os  # for path manipulating functions
 
-        path_to_dll_file = 'C:/Program Files (x86)/OpenSesame/share/opensesame_plugins/parallel_port_trigger_init/inpoutx64.dll'
+        path_to_dll_file = 'C:/Program Files (x86)/OpenSesame/share/opensesame_plugins/parallel_port_trigger/opensesame_plugins/parallel_port_trigger_init/inpoutx64.dll'
         print(path_to_dll_file)
         global io
         io = windll.LoadLibrary(path_to_dll_file)  # loading the driver

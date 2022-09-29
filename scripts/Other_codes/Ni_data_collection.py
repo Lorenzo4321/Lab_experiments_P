@@ -16,7 +16,7 @@ ID = '01A04310'
 channels = 1
 sample_rate = 150
 fs_acq = 100
-datatype = 'double64' #'cf_float32', 'cf_double64', 'cf_string', 'cf_int32', 'cf_int16','cf_int8
+datatype = 'double64'
 streamType = 'EEG'
 
 # streams = resolve_stream('type', 'EEG')
@@ -27,10 +27,9 @@ force_outlet = pylsl.stream_outlet(info_force)
 t_end = time.time() + 7
 # sample_count = 0
 data = []
-# terminal_config=TerminalConfiguration.RSE
-#def Ni_data_collection(between_process_force_list):
+
 with nidaqmx.Task() as task:
-    task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config = TerminalConfiguration.RSE)
+    task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
     #task.read(number_of_samples_per_channel=1)
     # print("looking for an EEG stream...")
     #DAQmxGetReadAttribute()
