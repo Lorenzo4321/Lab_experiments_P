@@ -29,15 +29,15 @@ EEG_laptop = True
 if at_lab is True and Display2_pc is True:
     LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
                        r"\LabRec\LabRecorder_Disp2_HBFS.lnk"
-    Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
-    EEG_module_path = r"c:\Users\owner\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
-    impedence_path = r"c:\Users\owner\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
+    Keyboard_path = r"c:\Program Files\labstreaminglayer\LSL_FINAL\Input-1.15.0-Win_amd64\Input\Keyboard.exe"
+    EEG_module_path = r"c:\Program Files\labstreaminglayer\LSL_FINAL\gNEEDaccess-EEG\gNEEDaccess.exe"
+    # impedence_path = r"c:\Program Files\LSL_FINAL\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                        r"\HBFS\CSV\\"
     csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
-    Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
+    Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\ Keyboard.exe"
     csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 else:
     LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
@@ -989,7 +989,7 @@ if __name__ == '__main__':
 
     if not Only_visual:
         if Display2_pc is True:
-            app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
+            app = App(LabRecorder_path, Keyboard_path, EEG_module_path, "", Ni_collect_process)
         else:
             app = App(LabRecorder_path, "", "", "", Ni_collect_process)
 
