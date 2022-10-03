@@ -33,7 +33,7 @@ if at_lab is True and Display2_pc is True:
     Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                        r"\HBFS\CSV\\ "
-    csv_output_DataAyelet = r"z:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
+    # csv_output_DataAyelet = r"z:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
@@ -67,23 +67,6 @@ Full_screen = True
 WIDTH = 1400
 HEIGHT = 700
 size = WIDTH, HEIGHT
-
-
-# s = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
-# HOST = '127.0.0.1' # The server's hostname or IP address
-# PORT = 50224 # The port used by the server
-# s.connect((HOST, PORT))
-# def send_triggers(code):
-#     s.send(('<trigger>'+str(code)+'</trigger>').encode())
-
-#     def send_triggers(code):
-#         '''Send value as hardware trigger and LSL marker.'''
-#         port.write(0xD010)
-#         outlet.push_sample(code)
-# else:
-#     def send_triggers(code):
-#         return code
-
 
 # Stimuli parameters
 # Colours
@@ -119,7 +102,6 @@ fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
 
-
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
@@ -133,7 +115,6 @@ rep_jit_high = 5
 nr_MVC = 3
 MVC_window = 4
 MVC_threshold = 0.5         #what is the limited force to be considered a press
-
 
 force_pool = []
 force_pool_PR = []
@@ -439,8 +420,8 @@ class Motor_reproduction_task(object):
         for event in pygame.event.get():
             if event.key == pygame.K_ESCAPE:
                 # create CSV
-                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                               index=False)
+                # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                #                                index=False)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
                 # End of the experiment
@@ -985,8 +966,8 @@ if __name__ == '__main__':
         Experiment.MVC_CSV['MVC_mean'] = Experiment.subj_MVC
         Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) +'MVC'+ '.csv',
                                        index=False)
-        Experiment.MVC_CSV.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) +'MVC' + '.csv',
-                                       index=False)
+        # Experiment.MVC_CSV.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) +'MVC' + '.csv',
+        #                                index=False)
 
     else:
         Experiment.subj_MVC = 6
@@ -1019,8 +1000,8 @@ if __name__ == '__main__':
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
-                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                               index=False)
+                # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                #                                index=False)
 
             if Active_Block == len(foreperiods_pool_PR) - 1:
                 Experiment.display_text_on_screen(text_str='Good! You finished the practice',
@@ -1057,8 +1038,8 @@ if __name__ == '__main__':
                 if not Only_visual:
                     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
-                    Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                                   index=False)
+                    # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                    #                                index=False)
 
             if Active_Block == len(foreperiods_pool) - 1:
                 Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
