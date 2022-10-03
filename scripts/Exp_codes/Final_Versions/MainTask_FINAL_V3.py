@@ -23,49 +23,44 @@ from ctypes import windll  # for the parallel drivers
 
 # Choose the computer
 at_lab = True
-Display2_pc = False
+Display2_pc = True
 EEG_laptop = False
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
-    LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
+    LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
                        r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
-    Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
-    # EEG_module_path = r"C:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.HIamp\gHIamp.exe"
-    EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\gNEEDaccess - Work\gNEEDaccess.exe"
-    impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
-    csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
+    Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
+    csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                        r"\HBFS\CSV\\ "
-    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
+    csv_output_DataAyelet = r"z:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
-    EEG_module_path = r"C:\Users\Disply2\labstreaminglayer\Apps\g.Tec\gNEEDaccess - 0.14 - Win64\gNEEDaccess\gNEEDaccess.exe"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
 else:
     LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
                        r"\LabRecorder_Tests.lnk "
-    EEG_module_path = r"C:\Program Files\labstreaminglayer\Apps\g.Tec\App-g.Tec-master\gNEEDaccess-0.14-Win64\gNEEDaccess\gNEEDaccess.exe"
-    impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
 
 # Visualize only visual task
-Only_visual = True
-# Force recording
-Ni_card = False
+Only_visual = False
+if Only_visual is True:
+    # Force recording
+    Ni_card = False
+else:
+    # Force recording
+    Ni_card = True
 
 if Only_visual == False and Ni_card == True:
-    from GUI2_Final import App, name, number
-    # from GUI_ID import Gui_ID, name, number
-    # from GUI_Tools import Gui_Tools
+    from GUI3_FINAL import App, name, number
 
 # Choose the modality
 Instructions = True  # False = skip the instructions
 Practice_f = True  # False = Skip the practice
 Practice_nf = True  # False = Skip the practice
 Experiment_mood = True
-MVC_param = True   # To MVC or not to MVC, that is the question: False = skip MVC
-
+MVC_param = False   # To MVC or not to MVC, that is the question: False = skip MVC
 
 # Screen
 Full_screen = True
@@ -452,14 +447,16 @@ class Motor_reproduction_task(object):
                 pygame.display.quit()
                 pygame.quit()
                 # close the stream
-                if not Only_visual:
-                    # close the process
-                    Ni_collect_process.terminate()
-                    if app.LabRecorder_var != 0:
-                        s.sendall(b"stop\n")
-                        os.system("taskkill /f /im LabRecorder.exe")
-                    if app.Keyboard_var != 0:
-                        os.system("taskkill /f /im Keyboard.exe")
+                if not Only_visual and not EEG_laptop:
+                    if not Only_visual:
+                        if not EEG_laptop:
+                            # close the process
+                            Ni_collect_process.terminate()
+                        if app.LabRecorder_var != 0:
+                            s.sendall(b"stop\n")
+                            os.system("taskkill /f /im LabRecorder.exe")
+                        if app.Keyboard_var != 0:
+                            os.system("taskkill /f /im Keyboard.exe")
                 exit()
                 quit()
 
@@ -500,9 +497,10 @@ class Motor_reproduction_task(object):
                         pygame.quit()
                         exit()
                         # close the stream
-                        if not Only_visual and not EEG_laptop:
-                            # close the process
-                            Ni_collect_process.terminate()
+                        if not Only_visual:
+                            if not EEG_laptop:
+                                # close the process
+                                Ni_collect_process.terminate()
                             if app.LabRecorder_var != 0:
                                 s.sendall(b"stop\n")
                                 os.system("taskkill /f /im LabRecorder.exe")
@@ -546,15 +544,12 @@ class Motor_reproduction_task(object):
         if stim_nr == 1:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_ons'])
-            send_triggers(stim1_ons)
         elif stim_nr == 2:
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_ons'])
-            send_triggers(stim2_ons)
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_ons'])
-            send_triggers(stim3_ons)
 
         self.wait_code(Stimulus_length)
 
@@ -566,15 +561,12 @@ class Motor_reproduction_task(object):
         if stim_nr == 1:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_offs'])
-            send_triggers(stim1_offs)
         elif stim_nr == 2:
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_offs'])
-            send_triggers(stim2_offs)
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_offs'])
-            send_triggers(stim3_offs)
 
 
 
@@ -929,21 +921,13 @@ if __name__ == '__main__':
 
     if not Only_visual:
         if Display2_pc is True:
-            app = App(LabRecorder_path, Keyboard_path, EEG_module_path, impedence_path, Ni_collect_process)
+            app = App(LabRecorder_path, Keyboard_path, Ni_collect_process)
         else:
-            app = App(LabRecorder_path, "", EEG_module_path, impedence_path, Ni_collect_process)
+            app = App(LabRecorder_path, "", Ni_collect_process)
 
         app.root.mainloop()
 
         if app.Quit_var == 0:
-            # message if EEG is not activated
-            if app.EEGlab_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='No EEG Signal. \nWould you like to proceed?', )
-                if result is False:
-                    quit()
 
             if app.Ni_var == 0:
                 root2 = tk.Tk()
@@ -1100,9 +1084,10 @@ if __name__ == '__main__':
     pygame.display.quit()
     pygame.quit()
     # # close the stream
-    if not Only_visual and not EEG_laptop:
-        # close the process
-        Ni_collect_process.terminate()
+    if not Only_visual:
+        if not EEG_laptop:
+            # close the process
+            Ni_collect_process.terminate()
         if app.LabRecorder_var != 0:
             s.sendall(b"stop\n")
             os.system("taskkill /f /im LabRecorder.exe")
