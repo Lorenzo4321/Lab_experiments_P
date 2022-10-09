@@ -131,16 +131,16 @@ def pool_creation():
     for n in range(2):
         if n == 0:
             ###### PRACTICE #######
-            foreperiods = [2.5]
+            foreperiods = [2.5] 
             nr_foreperiods_block = 1  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ###### REAL EXPERIMENT #######
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 4  # DO NOT CHANGE IT
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-            nr_blocks = 2  # ONLY ODD NUMBERS
+            nr_blocks = 12  # ONLY ODD NUMBERS
 
         if n == 0:
             ###### PRACTICE #######
