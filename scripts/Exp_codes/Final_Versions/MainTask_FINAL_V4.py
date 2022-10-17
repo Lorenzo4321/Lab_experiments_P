@@ -85,7 +85,7 @@ Permanent_size = 30
 Stimulus_length = 0.1  # length of the stimulus in seconds
 fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
-after_response_time = 0.8
+after_response_time = 1  # Time delay after the response (IMPORTANT FOR EEG ANALYSIS).
 
 # Choose if having the feedback on the response (the same as the 3rd stimulus)
 Feedback = [1]
@@ -95,65 +95,7 @@ nr_MVC = 3
 MVC_window = 5
 MVC_threshold = 0.5  # what is the limited force to be considered a press
 
-force_pool = []
-force_pool_PR = []
-foreperiods_pool_PR = []
-
-
-def pool_creation():
-    global force_pool
-    global force_pool_PR
-    global foreperiods_pool_PR
-    global Pre_stim_ITI_PR
-    global Pre_stim_ITI
-    global foreperiods_pool
-    global nr_blocks
-    for n in range(2):
-        if n == 0:
-            ###### PRACTICE #######
-            foreperiods = [2.5]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
-            nr_blocks = 2  # ONLY ODD NUMBERS
-        else:
-            ###### REAL EXPERIMENT #######
-            foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 4  # DO NOT CHANGE IT
-            # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
-            # and half of the tot nr that you want
-            # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be
-            # the double of the number that you want
-            nr_blocks = 12  # ONLY ODD NUMBERS
-
-        if n == 0:
-            ###### PRACTICE #######
-            foreperiods_pool = np.full((1, nr_foreperiods_block), foreperiods[0])
-            foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
-            rng = np.random.default_rng()
-            foreperiods_pool_PR = rng.permuted(foreperiods_pool, axis=1)
-            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]), Experiment.force_level[0])
-            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]), Experiment.force_level[1])
-            # if Practice_f is True and Practice_nf is False:
-            #     force_pool_PR = force_pool_2
-            # if Practice_f is False and Practice_nf is True:
-            #     force_pool_PR = force_pool_1
-            # if Practice_f is True and Practice_nf is False:
-            force_pool_PR = np.vstack((force_pool_2, force_pool_1))
-            Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
-        else:
-            ###### REAL EXPERIMENT #######
-            foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
-            foreperiod_pool_2 = np.full((1, nr_foreperiods_block), foreperiods[1])
-            foreperiod_pool_3 = np.full((1, nr_foreperiods_block), foreperiods[2])
-            foreperiods_pool = np.hstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
-            foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
-            rng = np.random.default_rng()
-            foreperiods_pool = rng.permuted(foreperiods_pool, axis=1)
-            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]), Experiment.force_level[0])
-            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]), Experiment.force_level[1])
-            force_pool = np.vstack((force_pool_1, force_pool_2))
-            np.random.shuffle(force_pool)
-            Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
-
+from Pool_creation import force_pool, force_pool_PR, foreperiods_pool_PR, Pre_stim_ITI, foreperiods_pool, nr_blocks, Pre_stim_ITI_PR
 
 if not Only_visual and Ni_card is True:
     def Ni_data_collection(between_process_force_list):
@@ -181,21 +123,23 @@ if not Only_visual and Ni_card is True:
 elif not Only_visual and Ni_card is False:
     def fake_data(between_process_force_list):
         '''
-        Fake data instead of NI card collection proccess.
-        Allows to run the code witout the NI card.
+        Fake data instead of NI card collection process.
+        Allows to run the code without the NI card.
         Fake_force = int, in voltage.
         :return:
         '''
-        i = 0
-        streams = pylsl.resolve_stream()
-        info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
-        outlet = pylsl.stream_outlet(info)
-        fake_force = 2  # itertools.count(start=0, step=1)
+
+        sample_rate = 1024
+        # Defining stream info:
+        info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
+        force_outlet = pylsl.stream_outlet(info_force)
+        fake_force = 1
+
         while True:
             between_process_force_list.append(fake_force)
 
 
-class Motor_reproduction_task(object):
+class Motor_reproduction_task():
 
     def __init__(self):
         pygame.init()
@@ -221,10 +165,10 @@ class Motor_reproduction_task(object):
         self.MVC_CSV = pd.DataFrame()
         self.redo_trial = False
         #MVC
-        self.subj_MVC = []                  #updates later
-        self.force_level = False            #updates later
-        self.force_margin_f = False         #updates later
-        self.force_margin_nf = False        #updates later
+        self.subj_MVC = []
+        self.force_level = False
+        self.force_margin_f = False
+        self.force_margin_nf = False
 
     def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
 
@@ -649,15 +593,15 @@ class Motor_reproduction_task(object):
             if pylsl.local_clock() > timeout_end:
                 break
 
-            ### in case it is the response of the participant, we don't want to give him a notice that the force was too low and make him redo the trial.
-            ### the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid response,
-            ### and eliminates the warning and redoing of the trial.
-            ### The response_flag is False by defalut. only when it is the response window, which means there is a value in the foreperiod
-            ### (foreperiod != False) this will happen.
-            if foreperiod != False and abs(pylsl.local_clock() - timeout_end) >= foreperiod * 0.10:
+            # # in case it is the response of the participant, we don't want to give him a notice that the force was
+            # too low and make him redo the trial. # the response_flag ensures that if a drop comes after 0.5 time of
+            # the foreperiod time then it is a valid response, # and eliminates the warning and redoing of the trial.
+            # The response_flag is False by default. only when it is the response window, which means there is a
+            # value in the foreperiod # (foreperiod != False) this will happen.
+            if foreperiod is not False and abs(pylsl.local_clock() - timeout_end) >= foreperiod * 0.10:
                 response_flag = True
 
-            if indicator == True and force_condition > 0 and response_flag == False:
+            if indicator is True and force_condition > 0 and response_flag is False:
                 force = between_process_force_list[-1]
                 if force >= self.force_level[1] + self.force_margin_f[pr]:
                     pygame.draw.circle(self.screen, BLACK,
@@ -855,16 +799,16 @@ class Motor_reproduction_task(object):
         self.wait_code(1)
         self.display_text_on_screen(text_str='PRESS!')
         self.trigg_outlet.push_sample(['MVC_press_start'])
-        self.MVC_collect()
+        self.MVC_CSV.loc[MVC_trial_num, 'MVC_press_start'] = pylsl.local_clock()
+        if not Only_visual:
+            self.MVC_collect()
         # markers_collection('Press_end')
         self.trigg_outlet.push_sample(['MVC_press_end'])
         # Relax period
-        self.MVC_CSV.loc[MVC_trial_num, 'Press_end'] = pylsl.local_clock()
+        self.MVC_CSV.loc[MVC_trial_num, 'MVC_press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!',
                                     text_str_5='Press space')
         self.wait_for_press()
-
-    ######## mvc ##########
 
 
 if __name__ == '__main__':
@@ -945,10 +889,8 @@ if __name__ == '__main__':
             MVC_trial_num += 1
         Experiment.subj_MVC = np.mean(Experiment.subj_MVC)
         Experiment.MVC_CSV['MVC_mean'] = Experiment.subj_MVC
-        Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) +'MVC'+ '.csv',
+        Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
                                        index=False)
-        # Experiment.MVC_CSV.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) +'MVC' + '.csv',
-        #                                index=False)
 
     else:
         Experiment.subj_MVC = 6
@@ -961,7 +903,7 @@ if __name__ == '__main__':
     ###############################
     ##### PRACTICE #####
     # The practice trials use the same main experiment's triggers
-    pool_creation()
+    # pool_creation()
     trigg_outlet.push_sample(['Pr_start'])
     if Instructions is True:
         Experiment.Exp1_intro()
@@ -981,8 +923,6 @@ if __name__ == '__main__':
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
-                # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                #                                index=False)
 
             if Active_Block == len(foreperiods_pool_PR) - 1:
                 Experiment.display_text_on_screen(text_str='Good! You finished the practice',
@@ -1019,8 +959,6 @@ if __name__ == '__main__':
                 if not Only_visual:
                     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
-                    # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                    #                                index=False)
 
             if Active_Block == len(foreperiods_pool) - 1:
                 Experiment.display_text_on_screen(text_str='Good! You finished the experiment',

@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
 
 # Sample rate of the periodic signal we will generate
-Fs = 48000
+Fs = 512
 
 # Time duration of the signals
 t = np.linspace(0, 0.25, Fs , False)  # 1/4 second
