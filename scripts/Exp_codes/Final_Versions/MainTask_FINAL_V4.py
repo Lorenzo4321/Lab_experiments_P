@@ -1,16 +1,14 @@
 # External packages
 import time
 import pygame
-import tkinter as tk
-from tkinter import messagebox
 import multiprocessing
-import socket
 import numpy as np
 # Experiment packages
 import Instructions_FINAL
 import force_acquisition
 import Exp_task_FINAL
-import Pool_creation
+import Pool_creation as Pool
+import Parameters_FINAL as Par
 
 # Choose the computer
 Display2_pc = False  # if false, you are in your personal laptop
@@ -40,16 +38,11 @@ MVC_window = 5
 MVC_threshold = 0.5  # what is the limited force to be considered a press
 
 
-
 if __name__ == '__main__':
 
     # =================
     # === LSL ===
     # =================
-
-    # import the trigger stream
-    # trigg_info = pylsl.stream_info('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
-    # trigg_outlet = pylsl.stream_outlet(trigg_info)
 
     ''' RECORDING PROCEDURE'''
     mgr = multiprocessing.Manager()
@@ -61,7 +54,6 @@ if __name__ == '__main__':
         else:
             app = App(LabRecorder_path, "", Ni_collect_process)
 
-
     ''' 
     @@@@@@@@@@@@@@@@@@@@@@@@
     EXPERIMENT START
@@ -69,10 +61,13 @@ if __name__ == '__main__':
     '''
 
     Instr = Instructions_FINAL.Exp_instr()
+    Exp_funct = Exp_task_FINAL.Task_functions()
     Exp_mvc = Exp_task_FINAL.mvc_task()
+    Exp_HBFS = Exp_task_FINAL.Motor_reproduction_task()
 
-    ###############################
-    ##### MVC TASK #####
+    # =================
+    # === MVC task ===
+    # =================
 
     if MVC_param is True:
         force_acquisition.trigg_collection(['MVC_start'])
@@ -98,13 +93,13 @@ if __name__ == '__main__':
     Exp_mvc.force_margin_f = [(Exp_mvc.subj_MVC * 15) / 100, (Exp_mvc.subj_MVC * 10) / 100]
     Exp_mvc.force_margin_nf = [(Exp_mvc.subj_MVC * 5) / 100, (Exp_mvc.subj_MVC * 5) / 100]
 
-    ### Creation of the experimental pool ####
-
-    Exp_HBFS = Exp_task_FINAL.Motor_reproduction_task()
 
     pygame.mouse.set_visible(False)
 
-    ##### PRACTICE #####
+    # =================
+    # === Practice ===
+    # =================
+
     # The practice trials use the same main experiment's triggers
     # pool_creation()
     force_acquisition.trigg_collection(['Pr_start'])
@@ -117,21 +112,18 @@ if __name__ == '__main__':
             Instr.force_instruction_practice()
             force_acquisition.trigg_collection(['Pr_instr_f_end'])
         Instr.ready_screen()
-        for Active_Block in range(len(foreperiods_pool_PR)):
-            for Active_trial in range(len(foreperiods_pool_PR[0])):
-                trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
-                Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
-                Trial_force = force_pool_PR[Active_Block, Active_trial]
-                Trial_feed = Feedback[0]
+        for Active_Block in range(len(Pool.foreperiods_pool_PR)):
+            for Active_trial in range(len(Pool.foreperiods_pool_PR[0])):
+                trial_SOA = Pool.foreperiods_pool_PR[Active_Block, Active_trial]
+                Trial_PreStim = Pool.Pre_stim_ITI_PR[Active_Block, Active_trial]
+                Trial_force = Pool.force_pool_PR[Active_Block, Active_trial]
+                Trial_feed = Par.Feedback[0]
                 Exp_HBFS.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                 Exp_HBFS.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
 
-            if Active_Block == len(foreperiods_pool_PR) - 1:
+            if Active_Block == len(Pool.foreperiods_pool_PR) - 1:
                 Instr.pract_end()
-                # Experiment.display_text_on_screen(text_str='Good! You finished the practice',
-                #                                   text_str_2='to continue, Press SPACE key')
-                # Experiment.wait_for_press()
             else:
                 if Practice_nf is True:
                     Practice = 1
@@ -144,9 +136,10 @@ if __name__ == '__main__':
 
     force_acquisition.trigg_collection(['Pr_end'])
 
-    ###############################
+    # =================
+    # === Main experiment ===
+    # =================
 
-    ##### MAIN EXPERIMENT #####
     Practice = 0
     if Experiment_mood is True:
         # if Instructions is True:
@@ -160,9 +153,9 @@ if __name__ == '__main__':
                 Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
                 Trial_force = force_pool[Active_Block, Active_trial]
                 Trial_feed = Feedback[0]
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+                Exp_HBFS.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                 if not Only_visual:
-                    Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                    Exp_HBFS.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
 
             if Active_Block == len(foreperiods_pool) - 1:
@@ -174,10 +167,10 @@ if __name__ == '__main__':
                 force_acquisition.trigg_collection(['Break_start'])
                 Nr_curr_block = Nr_curr_block + 1
                 # Instr.end_block()
-                Experiment.display_text_on_screen(text_str='Good! Take a break',
+                Exp_funct.display_text_on_screen(text_str='Good! Take a break',
                                                   text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
                                                   text_str_5='to continue, Press SPACE key')
-                Experiment.wait_for_press()
+                Exp_HBFS.wait_for_press()
                 force_acquisition.trigg_collection(['Break_end'])
 
         Instr.thanks()
@@ -188,5 +181,7 @@ if __name__ == '__main__':
     force_acquisition.trigg_collection(['Exp_end'])
     time.sleep(3)
 
-    Exp_task_FINAL.Task_functions.quit_exp()
+    Exp_funct.quit_exp()
+
+
 
