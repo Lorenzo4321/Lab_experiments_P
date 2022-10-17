@@ -2,24 +2,17 @@
 import time
 import os
 import pygame
-import random
 import pandas as pd
 import tkinter as tk
 from tkinter import messagebox
 import multiprocessing
 import nidaqmx
-from nidaqmx import constants
 from nidaqmx.constants import TerminalConfiguration, AcquisitionType
 from sys import exit
 import socket
 import pylsl
 import numpy as np
-import itertools
-import subprocess
-import matplotlib.pyplot as plt
-import ctypes
 from ctypes import windll  # for the parallel drivers
-
 
 # Choose the computer
 at_lab = True
@@ -31,7 +24,6 @@ if at_lab is True and Display2_pc is True:
     LabRecorder_path = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
                        r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
     Keyboard_path = r"c:\Users\Disply2\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
-    # EEG_module_path = r"C:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.HIamp\gHIamp.exe"
     EEG_module_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\gNEEDaccess - Work\gNEEDaccess.exe"
     impedence_path = r"c:\Users\Disply2\labstreaminglayer\Apps\g.Tec\g.USBamp\gUSBamp.exe"
     csv_output_local = r"c:\Users\Disply2\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
