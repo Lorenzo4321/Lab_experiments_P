@@ -118,7 +118,6 @@ class App:
         cancel_button.place(x=180,y=410,width=70,height=25)
         cancel_button["command"] = self.cancel
 
-
     def LabRecorder_button(self):
         self.LabRecorder_var = 1
         os.startfile(self.LabRecorder_path)
