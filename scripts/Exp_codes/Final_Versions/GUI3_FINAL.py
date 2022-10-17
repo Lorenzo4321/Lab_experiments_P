@@ -149,3 +149,39 @@ class App:
         return self.num()
 
 
+
+
+        app.root.mainloop()
+
+        if app.Quit_var == 0:
+
+            if app.Ni_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='No Ni Card Signal. \nWould you like to proceed?', )
+                if result is False:
+                    quit()
+
+            # message if LabRecorder not activated
+            if app.LabRecorder_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='LabRecorder not active. \n Do you wish to proceed?', )
+                if result is False:
+                    quit()
+            else:
+                s = socket.create_connection(("", 22345))
+
+            # message if Keyboard is not activated
+            if app.Keyboard_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='Keyboard.exe is not active. \n Do you wish to proceed?', )
+                if result is False:
+                    quit()
+
+        else:
+            quit()

@@ -2,7 +2,22 @@ import pygame
 import pylsl
 import os
 import force_acquisition
+
+
+# Paths programs needed
+if Display2_pc is True:
+    LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
+                       r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
+    Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
+    csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
+                       r"\HBFS\CSV\\ "
+else:
+    LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
+                       r"\LabRecorder_Tests.lnk "
+    csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
+
 from force_acquisition import ni_collect_process
+
 # =====================
 # === parameters ===
 # =====================
@@ -41,9 +56,25 @@ after_response_time = 1  # Time delay after the response (IMPORTANT FOR EEG ANAL
 # Choose if having the feedback on the response (the same as the 3rd stimulus)
 Feedback = [1]
 
+CSV_df_local = []
 
 
-class Motor_reproduction_task():
+class Task_functions():
+
+    # def __init__(self, Full_screen = False, WIDTH = 1400, HEIGHT = 700):
+    #     self.Full_screen = Full_screen
+    #     self.size = WIDTH, HEIGHT
+
+    def screen(self):
+        if self.Full_screen is False:
+            self.py_screen = pygame.display.set_mode(self.size, vsync=1)
+        else:
+            self.py_screen = pygame.display.set_mode(self.size, pygame.FULLSCREEN)
+        # screen center
+        self.screen_centery = self.py_screen.get_rect().centery
+        self.screen_centerx = self.py_screen.get_rect().centerx
+        # font
+        self.font = pygame.font.SysFont("Arial", 30)
 
     def Does_he_want_out(self):
         '''
@@ -54,24 +85,30 @@ class Motor_reproduction_task():
         for event in pygame.event.get():
             if event.key == pygame.K_ESCAPE:
                 # create CSV
-                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                                   index=False)
-                # End of the experiment
-                pygame.display.quit()
-                pygame.quit()
-                # close the stream
-                if not Only_visual and not Display2_pc:
-                    if not Only_visual:
-                        if not Display2_pc:
-                            # close the process
-                            Ni_collect_process.terminate()
-                        if app.LabRecorder_var != 0:
-                            s.sendall(b"stop\n")
-                            os.system("taskkill /f /im LabRecorder.exe")
-                        if app.Keyboard_var != 0:
-                            os.system("taskkill /f /im Keyboard.exe")
-                exit()
-                quit()
+                CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                    index=False)
+                force_acquisition.CSV_df_triggers.to_csv(
+                    csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                    index=False)
+                self.quit_exp()
+
+    def quit_exp(self):
+        # End of the experiment
+        pygame.display.quit()
+        pygame.quit()
+        # close the stream
+        if not Only_visual and not Display2_pc:
+            if not Only_visual:
+                if not Display2_pc:
+                    # close the process
+                    Ni_collect_process.terminate()
+                if app.LabRecorder_var != 0:
+                    s.sendall(b"stop\n")
+                    os.system("taskkill /f /im LabRecorder.exe")
+                if app.Keyboard_var != 0:
+                    os.system("taskkill /f /im Keyboard.exe")
+        exit()
+        quit()
 
     def wait_for_press(self):
         '''
@@ -99,27 +136,45 @@ class Motor_reproduction_task():
                         # return cur_key
                         break
                     if event.key == pygame.K_ESCAPE:
-
                         Does_he_want_out()
-                        # # create CSV
-                        # if not Only_visual:
-                        #     Experiment.CSV_df_local.to_csv(
-                        #         csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                        # # End of the experiment
-                        # pygame.display.quit()
-                        # pygame.quit()
-                        # exit()
-                        # # close the stream
-                        # if not Only_visual:
-                        #     if not Display2_pc:
-                        #         # close the process
-                        #         Ni_collect_process.terminate()
-                        #     if app.LabRecorder_var != 0:
-                        #         s.sendall(b"stop\n")
-                        #         os.system("taskkill /f /im LabRecorder.exe")
-                        #     if app.Keyboard_var != 0:
-                        #         os.system("taskkill /f /im Keyboard.exe")
-                        # quit()
+
+    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
+        self.py_screen.fill(Screen_Col)
+        pygame.display.flip()
+
+        text = self.font.render(text_str, True, self.text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery - 50
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_2, True, self.text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_3, True, self.text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 50
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_4, True, self.text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 100
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_5, True, self.text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 150
+        self.screen.blit(text, textrect)
+
+        pygame.display.flip()
+
+class Motor_reproduction_task():
 
     def permanent_display(self, color=Permanent_color, size=Permanent_size):
         '''
@@ -145,7 +200,7 @@ class Motor_reproduction_task():
         # Display the stimuli for period of time
         pygame.event.clear()
         self.permanent_display()
-                # show the stimulus
+        # show the stimulus
         if stim_nr == 1 or stim_nr == 2:
             pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                stim_circle_size)
@@ -440,8 +495,8 @@ class Motor_reproduction_task():
             self.trigg_outlet.push_sample(['trial_end'])
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
-
     ######## mvc ##########
+
 
 class mvc_task():
 
@@ -458,8 +513,7 @@ class mvc_task():
         self.subj_MVC.append(np.mean(MVC_press))
         print(self.subj_MVC)
 
-
-    def MVC_trial(self,MVC_trial_num):
+    def MVC_trial(self, MVC_trial_num):
         self.Does_he_want_out()  # checks if ESCAPE was pressed
         self.MVC_CSV.loc[MVC_trial_num, 'Trial'] = MVC_trial_num
         self.display_text_on_screen(text_str='Ready?')
