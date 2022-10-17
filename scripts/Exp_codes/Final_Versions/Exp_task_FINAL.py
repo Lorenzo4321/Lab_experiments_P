@@ -1,7 +1,8 @@
 import pygame
 import pylsl
 import os
-
+import force_acquisition
+from force_acquisition import ni_collect_process
 # =====================
 # === parameters ===
 # =====================
@@ -53,10 +54,8 @@ class Motor_reproduction_task():
         for event in pygame.event.get():
             if event.key == pygame.K_ESCAPE:
                 # create CSV
-                # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                #                                index=False)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                               index=False)
+                                                   index=False)
                 # End of the experiment
                 pygame.display.quit()
                 pygame.quit()
@@ -90,37 +89,37 @@ class Motor_reproduction_task():
                         # return cur_key
                         break
                     if event.key == pygame.K_d:
-                        self.CSV_df_local.loc[self.total_trial_num, 'Time_judg'] = "Long"
                         continue_flag = False
                         pygame.event.clear()
                         # return cur_key
                         break
                     if event.key == pygame.K_a:
-                        self.CSV_df_local.loc[self.total_trial_num, 'Time_judg'] = "Short"
                         continue_flag = False
                         pygame.event.clear()
                         # return cur_key
                         break
                     if event.key == pygame.K_ESCAPE:
-                        # create CSV
-                        if not Only_visual:
-                            Experiment.CSV_df_local.to_csv(
-                                csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                        # End of the experiment
-                        pygame.display.quit()
-                        pygame.quit()
-                        exit()
-                        # close the stream
-                        if not Only_visual:
-                            if not Display2_pc:
-                                # close the process
-                                Ni_collect_process.terminate()
-                            if app.LabRecorder_var != 0:
-                                s.sendall(b"stop\n")
-                                os.system("taskkill /f /im LabRecorder.exe")
-                            if app.Keyboard_var != 0:
-                                os.system("taskkill /f /im Keyboard.exe")
-                        quit()
+
+                        Does_he_want_out()
+                        # # create CSV
+                        # if not Only_visual:
+                        #     Experiment.CSV_df_local.to_csv(
+                        #         csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                        # # End of the experiment
+                        # pygame.display.quit()
+                        # pygame.quit()
+                        # exit()
+                        # # close the stream
+                        # if not Only_visual:
+                        #     if not Display2_pc:
+                        #         # close the process
+                        #         Ni_collect_process.terminate()
+                        #     if app.LabRecorder_var != 0:
+                        #         s.sendall(b"stop\n")
+                        #         os.system("taskkill /f /im LabRecorder.exe")
+                        #     if app.Keyboard_var != 0:
+                        #         os.system("taskkill /f /im Keyboard.exe")
+                        # quit()
 
     def permanent_display(self, color=Permanent_color, size=Permanent_size):
         '''
@@ -156,14 +155,11 @@ class Motor_reproduction_task():
                                stim_circle_size)
         pygame.display.flip()
         if stim_nr == 1:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim1_ons'])
+            force_acquisition.trigg_collection('stim1_ons')
         elif stim_nr == 2:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim2_ons'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim2_ons'])
+            force_acquisition.trigg_collection('stim2_ons')
         else:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim3_ons'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim3_ons'])
+            force_acquisition.trigg_collection('stim3_ons')
 
         self.wait_code(Stimulus_length)
 
@@ -173,16 +169,11 @@ class Motor_reproduction_task():
         #     self.screen.fill(Screen_Col)
         # pygame.display.flip()
         if stim_nr == 1:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim1_offs'])
+            force_acquisition.trigg_collection('stim1_offs')
         elif stim_nr == 2:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim2_offs'])
+            force_acquisition.trigg_collection('stim2_offs')
         else:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim3_offs'])
-
-
+            force_acquisition.trigg_collection('stim3_offs')
 
     def force_calibration(self, force_lvl, zone, color=stim_color, col_cal_start=LIGHT_LIGHT_GREY, indicator=True,
                           pr=False, foreperiod=0):
@@ -210,29 +201,25 @@ class Motor_reproduction_task():
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        fixation_size)
                     pygame.display.flip()
-                    self.trigg_outlet.push_sample(['stim_cal_start_ons'])
-                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
+                    force_acquisition.trigg_collection('stim_cal_start_ons')
                     self.wait_code(Stimulus_length)
                     self.permanent_display()
                     pygame.display.flip()
-                    self.trigg_outlet.push_sample(['stim_cal_start_offs'])
-                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
+                    force_acquisition.trigg_collection('stim_cal_start_offs')
                     break
                 else:
                     self.Does_he_want_out()
                     force = between_process_force_list[-1]
-                    if force > self.force_margin_nf[pr]:  #
+                    if force > self.force_margin_nf[pr]:
                         pygame.draw.circle(self.screen, col_cal_start,
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size)
                         pygame.display.flip()
-                        self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                        force_acquisition.trigg_collection('stim_cal_end_ons')
                         self.wait_code(Stimulus_length)
                         self.screen.fill(Screen_Col)
                         pygame.display.flip()
-                        self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                        force_acquisition.trigg_collection('stim_cal_end_offs')
                         # response window
                         self.wait_code(after_response_time, indicator=True, force_condition=force_lvl, pr=pr,
                                        foreperiod=foreperiod)
@@ -266,13 +253,11 @@ class Motor_reproduction_task():
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            fixation_size)
                         pygame.display.flip()
-                        self.trigg_outlet.push_sample(['stim_cal_start_ons'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
+                        force_acquisition.trigg_collection('stim_cal_start_ons')
                         self.wait_code(Stimulus_length)
                         self.permanent_display()
                         pygame.display.flip()
-                        self.trigg_outlet.push_sample(['stim_cal_start_offs'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
+                        force_acquisition.trigg_collection('stim_cal_start_offs')
                         break
                 else:
                     self.Does_he_want_out()
@@ -282,13 +267,11 @@ class Motor_reproduction_task():
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size)
                         pygame.display.flip()
-                        self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                        force_acquisition.trigg_collection('stim_cal_end_ons')
                         self.screen.fill(Screen_Col)
                         pygame.display.flip()
                         self.wait_code(Stimulus_length)
-                        self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                        force_acquisition.trigg_collection('stim_cal_end_offs')
                         # response window
                         self.wait_code(after_response_time, indicator=True, force_condition=force_lvl, pr=pr,
                                        foreperiod=foreperiod)

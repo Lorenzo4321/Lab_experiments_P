@@ -2,13 +2,16 @@ import pylsl
 import nidaqmx
 from nidaqmx.constants import TerminalConfiguration, AcquisitionType
 import multiprocessing
-
+import pandas as pd
 # =================
 # === Constants ===
 # =================
 
 sample_rate = 1024
 
+
+CSV_df_triggers = pd.DataFrame()
+MVC_CSV_triggers = pd.DataFrame()
 
 def ni_data_collection(between_process_force_list):
     """
@@ -59,7 +62,7 @@ def ni_collect_process(between_process_force_list):
     # Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
 
 
-def trigg_outlet(self):
+def trigg_collection(self, trigger, total_trial_num):
     """
     collect the triggers and send them both in the streams and in the csv file
     :return:
@@ -67,6 +70,12 @@ def trigg_outlet(self):
     # import the trigger stream
     trigg_info = pylsl.stream_info('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
     trigg_outlet = pylsl.stream_outlet(trigg_info)
+    # push trigger sample in the lsl stream
+    trigg_outlet.push_sample([trigger])
+    # push trigger sample in the csv file
+    self.CSV_df_triggers.loc[self.total_trial_num, trigger] = pylsl.local_clock()
 
-    trigg_outlet.push_sample(['MVC_start'])
-    self.CSV_df_local.loc[self.total_trial_num, 'Time_judg'] = "Long"
+
+
+
+

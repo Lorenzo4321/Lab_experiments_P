@@ -115,18 +115,21 @@ if __name__ == '__main__':
     '''
     import Instructions_FINAL
     import Parameters_FINAL
+    import force_acquisition
     Par = Parameters_FINAL.Parameters(Full_screen, size)
     Instr = Instructions_FINAL.Exp_instr(Screen_Col=Screen_Col, text_color=text_color, screen=Par.py_screen)
     Experiment = mvc_task()
-    Experiment.trigg_outlet = trigg_outlet
+    # Experiment.trigg_outlet = trigg_outlet
     # pygame.mouse.set_visible(False)
 
     ###############################
     ##### MVC TASK #####
     if MVC_param is True:
-        trigg_outlet.push_sample(['MVC_start'])
+        force_acquisition.trigg_collection(['MVC_start'])
+        # trigg_outlet.push_sample(['MVC_start'])
         MVC_trial_num = 1
-        trigg_outlet.push_sample(['MVC_instr_start'])
+        force_acquisition.trigg_collection(['MVC_instr_start'])
+        # trigg_outlet.push_sample(['MVC_instr_start'])
         Instr.mvc_instructions()
         trigg_outlet.push_sample(['MVC_instr_end'])
         for i in range(nr_MVC):
