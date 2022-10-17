@@ -2,8 +2,8 @@ import pygame
 
 
 class Exp_instr:
-    """Instruction class.
 
+    """Instruction class.
     You can use this class for multiple experiments
     """
     def __init__(self, Screen_Col, text_color, py_screen):

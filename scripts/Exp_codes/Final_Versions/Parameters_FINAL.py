@@ -1,14 +1,12 @@
 import pygame
 import pandas as pd
 
+
 class Parameters():
 
-    def __init__(self, Full_screen, size):
+    def __init__(self, Full_screen = False, WIDTH = 1400, HEIGHT = 700):
         self.Full_screen = Full_screen
-        self.size = size
-        # pygame.init()
-        # pygame.mouse.set_visible(False)
-        # screen parameters
+        self.size = WIDTH, HEIGHT
 
     def screen(self):
         if self.Full_screen is False:
@@ -20,8 +18,6 @@ class Parameters():
         self.screen_centerx = self.py_screen.get_rect().centerx
         # font
         self.font = pygame.font.SysFont("Arial", 30)
-        # self.total_trial_num = 0
-        # self.cur_key = ''
 
     def csv_file(self):
         # CSV file
