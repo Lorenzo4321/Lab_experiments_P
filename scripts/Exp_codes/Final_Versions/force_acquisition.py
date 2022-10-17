@@ -1,3 +1,9 @@
+"""
+
+"""
+
+__all__ = []
+
 import pylsl
 import nidaqmx
 from nidaqmx.constants import TerminalConfiguration, AcquisitionType
@@ -10,9 +16,9 @@ import pandas as pd
 
 sample_rate = 1024
 
-
 CSV_df_triggers = pd.DataFrame()
 MVC_CSV_triggers = pd.DataFrame()
+
 
 def ni_data_collection(between_process_force_list):
     """
@@ -75,8 +81,3 @@ def trigg_collection(trigger):
     trigg_outlet.push_sample([trigger])
     # push trigger sample in the csv file
     # self.CSV_df_triggers.loc[self.total_trial_num, trigger] = pylsl.local_clock()
-
-
-
-
-

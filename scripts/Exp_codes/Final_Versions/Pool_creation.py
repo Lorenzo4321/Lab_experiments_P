@@ -11,13 +11,13 @@ Pre_stim_ITI_PR = []
 
 def pool_creation(self, force_level):
     force_nr = 2
-    # global force_pool
-    # global force_pool_PR
-    # global foreperiods_pool_PR
-    # global Pre_stim_ITI_PR
-    # global Pre_stim_ITI
-    # global foreperiods_pool
-    # global nr_blocks
+    global force_pool
+    global force_pool_PR
+    global foreperiods_pool_PR
+    global Pre_stim_ITI_PR
+    global Pre_stim_ITI
+    global foreperiods_pool
+    global nr_blocks
     for n in range(2):
         if n == 0:
             ## PRACTICE ##

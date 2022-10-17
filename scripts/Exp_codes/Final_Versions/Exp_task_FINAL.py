@@ -7,11 +7,6 @@ import Parameters_FINAL as Par
 import Exp_functions_FINAL as func
 # from TaskFunctions import wait_for_press as wait_p, display_text_on_screen as disp_txt, does_he_want_out as out
 
-
-# from Exp_functions_FINAL.TaskFunctions import display_text_on_screen as disp_txt
-# from Exp_functions_FINAL.TaskFunctions import does_he_want_out as out
-# from Pool_creation import force_level
-
 # Paths programs needed
 # if Display2_pc is True:
 #     LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
@@ -464,10 +459,10 @@ class OnlyStimuli:
         # permanent display
         self.permanent_display()
         tr_coll('trial_start')
-        self.wait_code(PreStim, indicator=True, force_condition=force_lvl, pr=Pr)
+        self.wait_code(PreStim)
         self.stimuli_display(1)
-        self.wait_code(trial_SOA, indicator=True, force_condition=force_lvl, pr=Pr)
+        self.wait_code(trial_SOA)
         self.stimuli_display(2)
-        self.wait_code(PreStim, indicator=True, force_condition=force_lvl, pr=Pr)
+        self.wait_code(PreStim)
         self.stimuli_display(3)
 
