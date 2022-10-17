@@ -3,6 +3,7 @@ import nidaqmx
 from nidaqmx.constants import TerminalConfiguration, AcquisitionType
 import multiprocessing
 import pandas as pd
+
 # =================
 # === Constants ===
 # =================
@@ -62,7 +63,7 @@ def ni_collect_process(between_process_force_list):
     # Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
 
 
-def trigg_collection(self, trigger, total_trial_num):
+def trigg_collection(trigger):
     """
     collect the triggers and send them both in the streams and in the csv file
     :return:
@@ -73,7 +74,7 @@ def trigg_collection(self, trigger, total_trial_num):
     # push trigger sample in the lsl stream
     trigg_outlet.push_sample([trigger])
     # push trigger sample in the csv file
-    self.CSV_df_triggers.loc[self.total_trial_num, trigger] = pylsl.local_clock()
+    # self.CSV_df_triggers.loc[self.total_trial_num, trigger] = pylsl.local_clock()
 
 
 

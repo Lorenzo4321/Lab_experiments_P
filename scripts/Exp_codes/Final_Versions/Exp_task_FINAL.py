@@ -1,34 +1,35 @@
 import pygame
 import pylsl
-import os
-import force_acquisition
-import Exp_functions_FINAL
+import pandas as pd
+from force_acquisition import trigg_collection as tr_coll
+from force_acquisition import ni_data_collection as force_data
 import Parameters_FINAL as Par
+import Exp_functions_FINAL as func
+# from TaskFunctions import wait_for_press as wait_p, display_text_on_screen as disp_txt, does_he_want_out as out
 
-wait_p = Exp_functions_FINAL.TaskFunctions.wait_for_press()
-disp_txt = Exp_functions_FINAL.TaskFunctions.display_text_on_screen()
-tr_coll = force_acquisition.trigg_collection()
-force_data = force_acquisition.ni_data_collection()
 
-out = Exp_functions_FINAL.TaskFunctions.des_he_want_out()
-screen = Exp_functions_FINAL.TaskFunctions
+# from Exp_functions_FINAL.TaskFunctions import display_text_on_screen as disp_txt
+# from Exp_functions_FINAL.TaskFunctions import does_he_want_out as out
+# from Pool_creation import force_level
 
 # Paths programs needed
-if Display2_pc is True:
-    LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
-                       r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
-    Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
-    csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
-                       r"\HBFS\CSV\\ "
-else:
-    LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
-                       r"\LabRecorder_Tests.lnk "
-    csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
+# if Display2_pc is True:
+#     LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
+#                        r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
+#     Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
+#     csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
+#                        r"\HBFS\CSV\\ "
+# else:
+#     LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
+#                        r"\LabRecorder_Tests.lnk "
+#     csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
 
 from force_acquisition import ni_collect_process
 
 
-CSV_df_local = []
+CSV_main_exp = pd.DataFrame()
+CSV_MVC = pd.DataFrame()
+
 Full_screen = False
 size = 1400, 700
 Screen_Col = Par.LIGHT_GREY
@@ -36,6 +37,7 @@ text_color = Par.WHITE
 
 class MotorReproductionTask:
     def __init__(self):
+        self.CSV_main_exp = ''
         self.font = pygame.font.SysFont("Arial", 30)
         self.text_color = text_color
         self.size = size
@@ -276,16 +278,16 @@ class MotorReproductionTask:
         #  Main function collecting all the other functions useful for a trial
         out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
-        self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
+        self.CSV_main_exp.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
 
         if Pr == 0:
-            self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(0)
+            self.CSV_main_exp.loc[self.total_trial_num, 'Practice'] = str(0)
         else:
-            self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
+            self.CSV_main_exp.loc[self.total_trial_num, 'Practice'] = str(1)
 
-        self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
-        self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
-        self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
+        self.CSV_main_exp.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
+        self.CSV_main_exp.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
+        self.CSV_main_exp.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
 
         # which level of force to use
         if Trial_nr == 0:
@@ -321,21 +323,23 @@ class MotorReproductionTask:
         if self.redo_trial:
             self.redo_trial = False
             tr_coll('trial_end')
-            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
+            self.CSV_main_exp.loc[self.total_trial_num, 'bad_trial'] = 1
             self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
 
         else:
             tr_coll('trial_end')
-            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
-
-    ######## mvc ##########
+            self.CSV_main_exp.loc[self.total_trial_num, 'bad_trial'] = 0
 
 
-class mvc_task():
+class MVC_task():
+
+    def __init__(self):
+        self.CSV_MVC = ''
 
     def MVC_collect(self):
-        '''
-        '''
+        """
+        Collect the force force for the maximum voluntary contraction
+        """
         MVC_press = []
         t_end = pylsl.local_clock() + MVC_window
         while pylsl.local_clock() < t_end:
@@ -364,7 +368,106 @@ class mvc_task():
             self.MVC_collect()
         tr_coll(['MVC_press_end'])
         # Relax period
-        self.MVC_CSV.loc[MVC_trial_num, 'MVC_press_end'] = pylsl.local_clock()
+        self.CSV_MVC.loc[MVC_trial_num, 'MVC_press_end'] = pylsl.local_clock()
         disp_txt(text_str='RELAX!',
                 text_str_5='Press space')
         wait_p()
+
+
+
+class OnlyStimuli:
+    def __init__(self):
+        pygame.init()
+        self.CSV_main_exp = ''
+        self.font = pygame.font.SysFont("Arial", 30)
+        self.text_color = text_color
+        self.size = size
+        self.Full_screen = Full_screen
+        if Full_screen is False:
+            self.screen = pygame.display.set_mode(size, vsync=1)
+        else:
+            self.screen = pygame.display.set_mode(size, pygame.FULLSCREEN)
+        self.screen_cnty = self.screen.get_rect().centery
+        self.screen_cntx = self.screen.get_rect().centerx
+        # self.Screen_Col = Screen_Col
+
+    def permanent_display(self, color=Par.Permanent_color, size=Par.Permanent_size):
+        """
+        Displays a fixation dot.
+        :param color: tuple, color (default defined in the beginning of the code)
+        :param size: int, size (default defined in the beginning of the code)
+        :param time: int, time of display (default defined in the beginning of the code).
+        :return:
+        """
+
+        pygame.event.clear()
+        self.screen.fill(Screen_Col)
+        pygame.display.flip()
+        pygame.draw.circle(self.screen, color, (self.screen_cntx, self.screen_cnty), size,
+                           width=1)
+        pygame.display.flip()
+
+    def stimuli_display(self, stim_nr):
+        """
+        Displays the stimuli on screen.
+        :param color: tuple, color of stimuli
+        :return:
+        """
+        # Display the stimuli for period of time
+        pygame.event.clear()
+        self.permanent_display()
+        # show the stimulus
+        if stim_nr == 1 or stim_nr == 2:
+            pygame.draw.circle(self.screen, Par.BLACK, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size)
+        else:
+            pygame.draw.circle(self.screen, Par.LIGHT_LIGHT_GREY, (self.screen_cntx, self.screen_cntx), Par.stim_circle_size)
+        pygame.display.flip()
+        if stim_nr == 1:
+            tr_coll('stim1_ons')
+        elif stim_nr == 2:
+            tr_coll('stim2_ons')
+        else:
+            tr_coll('stim3_ons')
+        self.wait_code(Par.Stimulus_length)
+        self.permanent_display()
+        if stim_nr == 1:
+            tr_coll('stim1_offs')
+        elif stim_nr == 2:
+            tr_coll('stim2_offs')
+        else:
+            tr_coll('stim3_offs')
+
+    def wait_code(self, wait_period, indicator=False, force_condition=0, pr=1, foreperiod=False):
+        response_flag = False
+        timeout_end = pylsl.local_clock() + wait_period
+        while pylsl.local_clock() < timeout_end:
+            if pylsl.local_clock() > timeout_end:
+                break
+
+    def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
+
+        #  Main function collecting all the other functions useful for a trial
+        # out()  # checks if ESCAPE was pressed
+        self.total_trial_num = self.total_trial_num + 1
+        self.CSV_main_exp.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
+
+        if Pr == 0:
+            self.CSV_main_exp.loc[self.total_trial_num, 'Practice'] = str(0)
+        else:
+            self.CSV_main_exp.loc[self.total_trial_num, 'Practice'] = str(1)
+
+        self.CSV_main_exp.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
+        self.CSV_main_exp.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
+        self.CSV_main_exp.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
+
+        self.wait_code(0.8)
+        # permanent display
+        self.permanent_display()
+        tr_coll('trial_start')
+        self.wait_code(PreStim, indicator=True, force_condition=force_lvl, pr=Pr)
+        self.stimuli_display(1)
+        self.wait_code(trial_SOA, indicator=True, force_condition=force_lvl, pr=Pr)
+        self.stimuli_display(2)
+        self.wait_code(PreStim, indicator=True, force_condition=force_lvl, pr=Pr)
+        self.stimuli_display(3)
+

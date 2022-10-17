@@ -63,3 +63,17 @@ def pool_creation(self, force_level):
             force_pool = np.vstack((force_pool_1, force_pool_2))
             np.random.shuffle(force_pool)
             Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
+
+
+# MVC
+nr_MVC = 3
+MVC_window = 5
+MVC_threshold = 0.5  # what is the limited force to be considered a press
+
+def mvc_pool(self):
+
+    for n in range(nr_MVC):
+        foreperiods = [2, 3, 4]
+        nr_foreperiods_block = 4  # DO NOT CHANGE IT
+        nr_blocks = 14  # ONLY ODD NUMBERS
+

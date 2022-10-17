@@ -1,21 +1,13 @@
-import pygame
 
-import Exp_functions_FINAL
 
-# create a name for wait_for_press function
-wait = Exp_functions_FINAL.Task_functions.wait_for_press()
-disp_txt = Exp_functions_FINAL.Task_functions.display_text_on_screen()
+# from Exp_functions_FINAL.TaskFunctions import display_text_on_screen as disp_txt, wait_for_press as wait
+import Exp_functions_FINAL as func
 
+wait = func.TaskFunctions.wait_for_press()
 
 """Instruction class.
 You can use this class for multiple experiments
 """
-# def __init__(self, Screen_Col, text_color, py_screen):
-#     self.Screen_Col = Screen_Col
-#     self.text_color = text_color
-#     self.py_screen = py_screen
-#     # self.Nr_curr_block = Nr_curr_block
-#     # self.nr_blocks = nr_blocks
 
 def exp1_intro(self):
     disp_txt(text_str='Hello and welcome to our experiment!!!',
@@ -167,7 +159,7 @@ def thanks(self):
 #                                 text_str_5='to continue, Press SPACE key')
 #     self.wait_for_press()
 
-def mvc_instructions(self):
+def mvc_instructions():
     disp_txt(
         text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
         text_str_5='To continue, press SPACE')

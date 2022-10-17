@@ -3,7 +3,6 @@ import os
 import socket as s
 import Parameters_FINAL as Par
 
-
 Full_screen = False
 size = 1400, 700
 Screen_Col = Par.LIGHT_GREY
@@ -24,7 +23,7 @@ class TaskFunctions:
         self.screen_centery = self.py_screen.get_rect().centery
         self.screen_centerx = self.py_screen.get_rect().centerx
 
-    def des_he_want_out(self):
+    def does_he_want_out(self):
         """
         Checks last pygame events to see if ESCAPE button was presses.
         if so, moves to the exit screen.
@@ -35,10 +34,11 @@ class TaskFunctions:
                 self.save_CSV()
                 self.quit_exp()
 
-    def save_CSV(self):
-        # create CSV
-        CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',index=False)
-        force_acquisition.CSV_df_triggers.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',index=False)
+
+    # def save_CSV(self):
+    #     # create CSV
+    #     CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',index=False)
+    #     force_acquisition.CSV_df_triggers.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',index=False)
 
     def quit_exp(self):
         # End of the experiment
@@ -57,6 +57,7 @@ class TaskFunctions:
         #             os.system("taskkill /f /im Keyboard.exe")
         # exit()
         # quit()
+
 
     def wait_for_press(self):
         """
@@ -86,8 +87,8 @@ class TaskFunctions:
                     if event.key == pygame.K_ESCAPE:
                         self.des_he_want_out()
 
-    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
 
+    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
         self.py_screen.fill(Screen_Col)
         pygame.display.flip()
 
