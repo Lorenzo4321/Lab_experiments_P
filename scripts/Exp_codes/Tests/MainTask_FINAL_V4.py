@@ -16,8 +16,7 @@ import Parameters_FINAL as Par
 
 
 # Choose the computer
-# Display2_pc = False  # if false, you are in your personal laptop
-
+Display2_pc = False  # if false, you are in your personal laptop
 # Visualize only visual task
 Only_visual = True
 
@@ -30,8 +29,8 @@ from GUI3_FINAL import App, name, number
 # Choose the modality
 Instructions = True  # False = skip the instructions
 MVC_param = False   # To MVC or not to MVC, that is the question: False = skip MVC
-Practice_f = False  # False = Skip the practice
-Practice_nf = False  # False = Skip the practice
+Practice_f = True  # False = Skip the practice
+Practice_nf = True  # False = Skip the practice
 Experiment_mood = True  # False = Skip the experiment
 
 # =================
@@ -51,7 +50,7 @@ Experiment_mood = True  # False = Skip the experiment
 
 
 # =================
-# === Main experiment ===
+# === Trials matrices ===
 # =================
 
 force_level = [0, 1]
@@ -158,45 +157,43 @@ EXPERIMENT START
 # # === Practice ===
 # # =================
 #
-# # The practice trials use the same main experiment's triggers
-# # pool_creation()
-# trig_col('Pr_start')
-# if Instructions is True:
-#     Inst.exp1_intro()
-# if Practice_f is True:
-#     Practice = 1
-#     if Instructions is True:
-#         trig_col('Pr_instr_f_start')
-#         Inst.force_instruction_practice()
-#         trig_col('Pr_instr_f_end')
-#     Inst.ready_screen()
-#     # iterations of the practice trials
-#     for Active_Block in range(len(foreperiods_pool_PR)):
-#         for Active_trial in range(len(foreperiods_pool_PR[0])):
-#             trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
-#             Trial_PreStim = Pool.Pre_stim_ITI_PR[Active_Block, Active_trial]
-#             Trial_force = Pool.force_pool_PR[Active_Block, Active_trial]
-#             Trial_feed = Par.Feedback[0]
-#             if Only_visual is False:
-#                 MotorReproductionTask.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-#                 # MotorReproductionTask.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-#                 #                                index=False)
-#             else:
-#                 OnlyStimuli.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-#
-#         if Active_Block == len(Pool.foreperiods_pool_PR) - 1:
-#             Inst.pract_end()
-#         else:
-#             if Practice_nf is True:
-#                 Practice = 1
-#                 if Instructions is True:
-#                     trig_col('Pr_instr_nf_start')
-#                     Inst.no_force_instruction_practice()
-#                     trig_col('Pr_instr_nf_end')
-#                 Inst.ready_screen()
-#                 trig_col('Pr_instr_nf_start')
-#
-# trig_col('Pr_end')
+# The practice trials use the same main experiment's triggers
+# pool_creation()
+trig_col('Pr_start')
+if Instructions is True:
+    Experiment.exp1_intro()
+if Practice_f is True:
+    Practice = 1
+    if Instructions is True:
+        trig_col('Pr_instr_f_start')
+        Experiment.force_instruction_practice()
+        trig_col('Pr_instr_f_end')
+    Experiment.ready_screen()
+    # iterations of the practice trials
+    for Active_Block in range(len(foreperiods_pool_PR)):
+        for Active_trial in range(len(foreperiods_pool_PR[0])):
+            trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
+            Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
+            Trial_force = force_pool_PR[Active_Block, Active_trial]
+            Trial_feed = Par.Feedback[0]
+            if Only_visual is False:
+                Experiment.run_trial_HBFS(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+            else:
+                Experiment.run_trial_OnlyStimuli(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+
+        if Active_Block == len(foreperiods_pool_PR) - 1:
+            Experiment.pract_end()
+        else:
+            if Practice_nf is True:
+                Practice = 1
+                if Instructions is True:
+                    trig_col('Pr_instr_nf_start')
+                    Experiment.no_force_instruction_practice()
+                    trig_col('Pr_instr_nf_end')
+                Experiment.ready_screen()
+                trig_col('Pr_instr_nf_start')
+
+trig_col('Pr_end')
 
 Practice = 0
 if Experiment_mood is True:
