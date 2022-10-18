@@ -17,8 +17,7 @@ import Instructions_FINAL as Inst
 # functions
 import Exp_functions_FINAL as func
 
-from Pool_creation import force_pool, force_pool_PR, foreperiods_pool_PR, Pre_stim_ITI, foreperiods_pool, nr_blocks, Pre_stim_ITI_PR
-
+# from PoolCreation import force_pool, force_pool_PR, foreperiods_pool_PR, Pre_stim_ITI, foreperiods_pool, nr_blocks, Pre_stim_ITI_PR
 
 # Choose the computer
 # Display2_pc = False  # if false, you are in your personal laptop
@@ -28,7 +27,7 @@ Only_visual = True
 
 # else:
 #     # import the GUI
-#     from GUI3_FINAL import App, name, number
+from GUI3_FINAL import App, name, number
 #     # Force recording
 #     from force_acquisition import ni_data_collection
 
@@ -136,8 +135,10 @@ EXPERIMENT START
 # === Main experiment ===
 # =================
 
-Practice = 0
+print(Pool.test())
+print(Pool.foreperiods_pool)
 
+Practice = 0
 if Experiment_mood is True:
     if Instructions is True:
         Inst.real_exp_instructions()
@@ -145,11 +146,11 @@ if Experiment_mood is True:
     trig_col('Exp_start')
     Nr_curr_block = 0
     # iterations of the main experiment trials
-for Active_Block in range(len(foreperiods_pool)):
-    for Active_trial in range(len(foreperiods_pool[0])):
-        trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+for Active_Block in range(len(Pool.foreperiods_pool)):
+    for Active_trial in range(len(Pool.foreperiods_pool[0])):
+        trial_SOA = Pool.foreperiods_pool[Active_Block, Active_trial]
         Trial_PreStim = Pool.Pre_stim_ITI[Active_Block, Active_trial]
-        Trial_force = force_pool[Active_Block, Active_trial]
+        Trial_force = Pool.force_pool[Active_Block, Active_trial]
         Trial_feed = Par.Feedback[0]
         if not Only_visual:
             MotorReproductionTask.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)

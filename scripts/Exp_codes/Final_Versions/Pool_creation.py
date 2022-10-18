@@ -1,25 +1,26 @@
 import numpy as np
 
 # Generation of the trial pools
-force_pool = []
-force_pool_PR = []
-foreperiods_pool_PR = []
-Pre_stim_ITI = []
-foreperiods_pool = []
-nr_blocks = []
-Pre_stim_ITI_PR = []
+# force_pool = []
+# force_pool_PR = []
+# foreperiods_pool_PR = []
+# Pre_stim_ITI = []
+# foreperiods_pool = []
+# nr_blocks = []
+# Pre_stim_ITI_PR = []
+
 
 force_level = [0, 1]
 
-def pool_creation(self, force_level):
-    force_nr = 2
-    global force_pool
-    global force_pool_PR
-    global foreperiods_pool_PR
-    global Pre_stim_ITI_PR
-    global Pre_stim_ITI
-    global foreperiods_pool
-    global nr_blocks
+
+def exp():
+    # global force_pool_PR
+    # global Pre_stim_ITI_PR
+    # global Pre_stim_ITI
+    # global foreperiods_pool_PR
+    # global foreperiods_pool
+
+    global force_pool_PR, Pre_stim_ITI_PR, Pre_stim_ITI, foreperiods_pool_PR, foreperiods_pool
     for n in range(2):
         if n == 0:
             ## PRACTICE ##
@@ -50,6 +51,7 @@ def pool_creation(self, force_level):
             #     force_pool_PR = force_pool_1
             # if Practice_f is True and Practice_nf is False:
             force_pool_PR = np.vstack((force_pool_2, force_pool_1))
+            #
             Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
         else:
             ###### REAL EXPERIMENT #######
@@ -66,16 +68,18 @@ def pool_creation(self, force_level):
             np.random.shuffle(force_pool)
             Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
 
+    return force_pool_PR, Pre_stim_ITI_PR, Pre_stim_ITI, foreperiods_pool_PR, foreperiods_pool # MVC
 
-# MVC
+def test():
+    return "Hello!"
+
 nr_MVC = 3
 MVC_window = 5
 MVC_threshold = 0.5  # what is the limited force to be considered a press
 
-def mvc_pool(self):
+def mvc_pool():
 
     for n in range(nr_MVC):
         foreperiods = [2, 3, 4]
         nr_foreperiods_block = 4  # DO NOT CHANGE IT
         nr_blocks = 14  # ONLY ODD NUMBERS
-
