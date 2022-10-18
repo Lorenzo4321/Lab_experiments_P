@@ -9,6 +9,8 @@ foreperiods_pool = []
 nr_blocks = []
 Pre_stim_ITI_PR = []
 
+force_level = [0, 1]
+
 def pool_creation(self, force_level):
     force_nr = 2
     global force_pool

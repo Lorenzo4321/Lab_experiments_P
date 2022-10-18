@@ -2,7 +2,7 @@
 
 """
 
-__all__ = []
+# __all__ = []
 
 import pylsl
 import nidaqmx

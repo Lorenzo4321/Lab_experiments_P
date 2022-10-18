@@ -21,7 +21,6 @@ import Exp_functions_FINAL as func
 
 from force_acquisition import ni_collect_process
 
-
 CSV_main_exp = pd.DataFrame()
 CSV_MVC = pd.DataFrame()
 
@@ -29,6 +28,7 @@ Full_screen = False
 size = 1400, 700
 Screen_Col = Par.LIGHT_GREY
 text_color = Par.WHITE
+
 
 class MotorReproductionTask:
     def __init__(self):
@@ -74,7 +74,8 @@ class MotorReproductionTask:
         if stim_nr == 1 or stim_nr == 2:
             pygame.draw.circle(self.screen, Par.BLACK, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size)
         else:
-            pygame.draw.circle(self.screen, Par.LIGHT_LIGHT_GREY, (self.screen_cntx, self.screen_cntx), Par.stim_circle_size)
+            pygame.draw.circle(self.screen, Par.LIGHT_LIGHT_GREY, (self.screen_cntx, self.screen_cntx),
+                               Par.stim_circle_size)
         pygame.display.flip()
         if stim_nr == 1:
             tr_coll('stim1_ons')
@@ -91,7 +92,8 @@ class MotorReproductionTask:
         else:
             tr_coll('stim3_offs')
 
-    def force_calibration(self, force_lvl, zone, color=Par.stim_color, col_cal_start=Par.LIGHT_LIGHT_GREY, indicator=True,
+    def force_calibration(self, force_lvl, zone, color=Par.stim_color, col_cal_start=Par.LIGHT_LIGHT_GREY,
+                          indicator=True,
                           pr=False, foreperiod=0):
         """
         Shows a force calibration bar.
@@ -114,7 +116,8 @@ class MotorReproductionTask:
                     out()
                     self.wait_code(0.4)
                     # self.stim_creation()
-                    pygame.draw.circle(self.screen, col_cal_start, (self.screen_cntx, self.screen_cnty), Par.fixation_size)
+                    pygame.draw.circle(self.screen, col_cal_start, (self.screen_cntx, self.screen_cnty),
+                                       Par.fixation_size)
                     pygame.display.flip()
                     tr_coll('stim_cal_start_ons')
                     self.wait_code(Par.Stimulus_length)
@@ -127,7 +130,8 @@ class MotorReproductionTask:
                     force = force_data.between_process_force_list[-1]
                     # force = between_process_force_list[-1]
                     if force > self.force_margin_nf[pr]:
-                        pygame.draw.circle(self.screen, col_cal_start, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size)
+                        pygame.draw.circle(self.screen, col_cal_start, (self.screen_cntx, self.screen_cnty),
+                                           Par.stim_circle_size)
                         pygame.display.flip()
                         tr_coll('stim_cal_end_ons')
                         self.wait_code(Par.Stimulus_length)
@@ -162,7 +166,8 @@ class MotorReproductionTask:
                     pygame.display.flip()
                     out()
                     if force > force_lvl:  # + force_range[0]
-                        pygame.draw.circle(self.screen, col_cal_start,(self.screen_cnty, self.screen_cnty),Par.fixation_size)
+                        pygame.draw.circle(self.screen, col_cal_start, (self.screen_cnty, self.screen_cnty),
+                                           Par.fixation_size)
                         pygame.display.flip()
                         tr_coll('stim_cal_start_ons')
                         self.wait_code(Par.Stimulus_length)
@@ -175,7 +180,8 @@ class MotorReproductionTask:
                     force = force_data.between_process_force_list[-1]
                     # force = between_process_force_list[-1]
                     if force <= self.force_level[1] - self.force_margin_f[pr]:  # and FeedB == 1
-                        pygame.draw.circle(self.screen, col_cal_start, (self.screen_cntx, self.screen_cnty),Par.stim_circle_size)
+                        pygame.draw.circle(self.screen, col_cal_start, (self.screen_cntx, self.screen_cnty),
+                                           Par.stim_circle_size)
                         pygame.display.flip()
                         tr_coll('stim_cal_end_ons')
                         self.screen.fill(Screen_Col)
@@ -206,7 +212,8 @@ class MotorReproductionTask:
                 force = force_data.between_process_force_list[-1]
                 # force = between_process_force_list[-1]
                 if force >= self.force_level[1] + self.force_margin_f[pr]:
-                    pygame.draw.circle(self.screen, Par.BLACK, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size, width=1)
+                    pygame.draw.circle(self.screen, Par.BLACK, (self.screen_cntx, self.screen_cnty),
+                                       Par.stim_circle_size, width=1)
                     clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
                     self.screen.set_clip(clip)
                     pygame.draw.circle(self.screen, Par.RED, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size)
@@ -221,7 +228,8 @@ class MotorReproductionTask:
                     break
 
                 elif force <= self.force_level[1] - self.force_margin_f[pr]:
-                    pygame.draw.circle(self.screen, Par.BLACK, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size, width=1)
+                    pygame.draw.circle(self.screen, Par.BLACK, (self.screen_cntx, self.screen_cnty),
+                                       Par.stim_circle_size, width=1)
                     clip = pygame.Rect((0, self.screen_cnty, self.screen.get_width(), self.screen.get_height() // 2))
                     self.screen.set_clip(clip)
                     pygame.draw.circle(self.screen, Par.RED, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size)
@@ -239,7 +247,8 @@ class MotorReproductionTask:
                 force = force_data.between_process_force_list[-1]
                 # force = between_process_force_list[-1]
                 if force >= self.force_level[0] + self.force_margin_nf[pr]:
-                    pygame.draw.circle(self.screen, Par.BLACK, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size, width=1)
+                    pygame.draw.circle(self.screen, Par.BLACK, (self.screen_cntx, self.screen_cnty),
+                                       Par.stim_circle_size, width=1)
                     clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
                     self.screen.set_clip(clip)
                     pygame.draw.circle(self.screen, Par.RED, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size)
@@ -254,7 +263,8 @@ class MotorReproductionTask:
                     break
 
                 elif force <= self.force_level[0] - self.force_margin_nf[pr]:
-                    pygame.draw.circle(self.screen, Par.BLACK, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size, width=1)
+                    pygame.draw.circle(self.screen, Par.BLACK, (self.screen_cntx, self.screen_cnty),
+                                       Par.stim_circle_size, width=1)
                     clip = pygame.Rect((0, self.screen_cnty, self.screen.get_width(), self.screen.get_height() // 2))
                     self.screen.set_clip(clip)
                     pygame.draw.circle(self.screen, Par.RED, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size)
@@ -365,9 +375,8 @@ class MVC_task():
         # Relax period
         self.CSV_MVC.loc[MVC_trial_num, 'MVC_press_end'] = pylsl.local_clock()
         disp_txt(text_str='RELAX!',
-                text_str_5='Press space')
+                 text_str_5='Press space')
         wait_p()
-
 
 
 class OnlyStimuli:
@@ -384,7 +393,6 @@ class OnlyStimuli:
             self.screen = pygame.display.set_mode(size, pygame.FULLSCREEN)
         self.screen_cnty = self.screen.get_rect().centery
         self.screen_cntx = self.screen.get_rect().centerx
-        # self.Screen_Col = Screen_Col
 
     def permanent_display(self, color=Par.Permanent_color, size=Par.Permanent_size):
         """
@@ -415,7 +423,8 @@ class OnlyStimuli:
         if stim_nr == 1 or stim_nr == 2:
             pygame.draw.circle(self.screen, Par.BLACK, (self.screen_cntx, self.screen_cnty), Par.stim_circle_size)
         else:
-            pygame.draw.circle(self.screen, Par.LIGHT_LIGHT_GREY, (self.screen_cntx, self.screen_cntx), Par.stim_circle_size)
+            pygame.draw.circle(self.screen, Par.LIGHT_LIGHT_GREY, (self.screen_cntx, self.screen_cntx),
+                               Par.stim_circle_size)
         pygame.display.flip()
         if stim_nr == 1:
             tr_coll('stim1_ons')
@@ -465,4 +474,3 @@ class OnlyStimuli:
         self.stimuli_display(2)
         self.wait_code(PreStim)
         self.stimuli_display(3)
-
