@@ -13,12 +13,7 @@ from Exp_task_FINAL import ExperimentTask
 import Pool_creation as Pool
 # parameters
 import Parameters_FINAL as Par
-# instructions
-import Instructions_FINAL as Inst
-# functions
-import Exp_functions_FINAL as func
 
-# from PoolCreation import force_pool, force_pool_PR, foreperiods_pool_PR, Pre_stim_ITI, foreperiods_pool, nr_blocks, Pre_stim_ITI_PR
 
 # Choose the computer
 # Display2_pc = False  # if false, you are in your personal laptop
@@ -111,15 +106,15 @@ for n in range(2):
         Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
 
 
-nr_MVC = 3
-MVC_window = 5
-MVC_threshold = 0.5  # what is the limited force to be considered a press
-
-
-for n in range(nr_MVC):
-    foreperiods = [2, 3, 4]
-    nr_foreperiods_block = 4  # DO NOT CHANGE IT
-    nr_blocks = 14  # ONLY ODD NUMBERS
+# nr_MVC = 3
+# MVC_window = 5
+# MVC_threshold = 0.5  # what is the limited force to be considered a press
+#
+#
+# for n in range(nr_MVC):
+#     foreperiods = [2, 3, 4]
+#     nr_foreperiods_block = 4  # DO NOT CHANGE IT
+#     nr_blocks = 14  # ONLY ODD NUMBERS
 
 
 Experiment = ExperimentTask()
@@ -223,24 +218,17 @@ if Experiment_mood is True:
                 Experiment.run_trial_OnlyStimuli(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
 
         if Active_Block == len(foreperiods_pool) - 1:
-            Inst.exp_end()
+            Experiment.exp_end()
         else:
             trig_col('Break_start')
             Nr_curr_block = Nr_curr_block + 1
             Experiment.end_block(Nr_curr_block, nr_blocks)
-            # func.Instructions.display_text_on_screen(text_str='Good! Take a break',
-            #                                    text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
-            #                                    text_str_5='to continue, Press SPACE key')
-            # func.Instructions.end_block(Nr_curr_block, nr_blocks)
-            # func.TaskFunctions.display_text_on_screen(text_str='Good! Take a break',
-            #                                   text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
-            #                                   text_str_5='to continue, Press SPACE key')
-            func.TaskFunctions.wait_for_press()
+            Experiment.wait_for_press()
             trig_col('Break_end')
         # Inst.thanks()
     trig_col('Exp_end')
     time.sleep(3)
 
-# func.quit_exp()
+Experiment.quit_exp()
 
 
