@@ -1,13 +1,14 @@
 # External packages
 import time
 import numpy as np
-
+import sys,os
+sys.path.append(os.getcwd())
 # Experiment modules
 # streams module
 import force_acquisition
 from force_acquisition import trigg_collection as trig_col
 # experiments
-from Exp_task_FINAL import MotorReproductionTask, MVC_task, OnlyStimuli
+from Exp_task_FINAL import ExperimentTask
 # trial matrix generator
 import Pool_creation as Pool
 # parameters
@@ -32,7 +33,7 @@ from GUI3_FINAL import App, name, number
 #     from force_acquisition import ni_data_collection
 
 # Choose the modality
-Instructions = False  # False = skip the instructions
+Instructions = True  # False = skip the instructions
 MVC_param = False   # To MVC or not to MVC, that is the question: False = skip MVC
 Practice_f = False  # False = Skip the practice
 Practice_nf = False  # False = Skip the practice
@@ -51,6 +52,77 @@ Experiment_mood = True  # False = Skip the experiment
 #         app = App(LabRecorder_path, Keyboard_path, Ni_collect_process)
 #     else:
 #         app = App(LabRecorder_path, "", Ni_collect_process)
+
+
+
+# =================
+# === Main experiment ===
+# =================
+
+force_level = [0, 1]
+
+global force_pool_PR, force_pool, Pre_stim_ITI_PR, Pre_stim_ITI, foreperiods_pool_PR, foreperiods_pool
+
+for n in range(2):
+    if n == 0:
+        ## PRACTICE ##
+        foreperiods = [2.5]
+        nr_foreperiods_block = 1  # DO NOT CHANGE IT
+        nr_blocks = 2  # ONLY ODD NUMBERS
+    else:
+        ## REAL EXPERIMENT ##
+        foreperiods = [2, 3, 4]
+        nr_foreperiods_block = 1  # DO NOT CHANGE IT
+        # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
+        # and half of the tot nr that you want
+        # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be
+        # the double of the number that you want
+        nr_blocks = 2  # ONLY ODD NUMBERS
+
+    if n == 0:
+        ###### PRACTICE #######
+        foreperiods_pool = np.full((1, nr_foreperiods_block), foreperiods[0])
+        foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
+        rng = np.random.default_rng()
+        foreperiods_pool_PR = rng.permuted(foreperiods_pool, axis=1)
+        force_pool_1 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[0])
+        force_pool_2 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[1])
+        # if Practice_f is True and Practice_nf is False:
+        #     force_pool_PR = force_pool_2
+        # if Practice_f is False and Practice_nf is True:
+        #     force_pool_PR = force_pool_1
+        # if Practice_f is True and Practice_nf is False:
+        force_pool_PR = np.vstack((force_pool_2, force_pool_1))
+        #
+        Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
+    else:
+        ###### REAL EXPERIMENT #######
+        foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
+        foreperiod_pool_2 = np.full((1, nr_foreperiods_block), foreperiods[1])
+        foreperiod_pool_3 = np.full((1, nr_foreperiods_block), foreperiods[2])
+        foreperiods_pool = np.hstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
+        foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
+        rng = np.random.default_rng()
+        foreperiods_pool = rng.permuted(foreperiods_pool, axis=1)
+        force_pool_1 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[0])
+        force_pool_2 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[1])
+        force_pool = np.vstack((force_pool_1, force_pool_2))
+        np.random.shuffle(force_pool)
+        Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
+
+
+nr_MVC = 3
+MVC_window = 5
+MVC_threshold = 0.5  # what is the limited force to be considered a press
+
+
+for n in range(nr_MVC):
+    foreperiods = [2, 3, 4]
+    nr_foreperiods_block = 4  # DO NOT CHANGE IT
+    nr_blocks = 14  # ONLY ODD NUMBERS
+
+
+Experiment = ExperimentTask()
 
 ''' 
 @@@@@@@@@@@@@@@@@@@@@@@@
@@ -131,49 +203,43 @@ EXPERIMENT START
 #
 # trig_col('Pr_end')
 
-# =================
-# === Main experiment ===
-# =================
-
-print(Pool.test())
-print(Pool.foreperiods_pool)
-
 Practice = 0
 if Experiment_mood is True:
     if Instructions is True:
-        Inst.real_exp_instructions()
-        Inst.ready_screen()
+        Experiment.exp1_intro()
+        Experiment.ready_screen()
     trig_col('Exp_start')
     Nr_curr_block = 0
     # iterations of the main experiment trials
-for Active_Block in range(len(Pool.foreperiods_pool)):
-    for Active_trial in range(len(Pool.foreperiods_pool[0])):
-        trial_SOA = Pool.foreperiods_pool[Active_Block, Active_trial]
-        Trial_PreStim = Pool.Pre_stim_ITI[Active_Block, Active_trial]
-        Trial_force = Pool.force_pool[Active_Block, Active_trial]
-        Trial_feed = Par.Feedback[0]
-        if not Only_visual:
-            MotorReproductionTask.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-        else:
-            OnlyStimuli.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-        # if not Only_visual:
-        #     MotorReproductionTask.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-        #                                    index=False)
-    if Active_Block == len(Pool.foreperiods_pool) - 1:
-        Inst.exp_end()
-    else:
-        trig_col('Break_start')
-        Nr_curr_block = Nr_curr_block + 1
-        # Instr.end_block()
-        func.display_text_on_screen(text_str='Good! Take a break',
-                                          text_str_2='Block ' + str(Nr_curr_block) + '/' + str(Pool.nr_blocks),
-                                          text_str_5='to continue, Press SPACE key')
-        func.wait_for_press()
-        trig_col('Break_end')
+    for Active_Block in range(len(foreperiods_pool)):
+        for Active_trial in range(len(foreperiods_pool)):
+            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+            Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
+            Trial_force = force_pool[Active_Block, Active_trial]
+            Trial_feed = Par.Feedback[0]
+            if Only_visual is False:
+                Experiment.run_trial_HBFS(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+            else:
+                Experiment.run_trial_OnlyStimuli(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
 
-    # Inst.thanks()
-trig_col('Exp_end')
-time.sleep(3)
+        if Active_Block == len(foreperiods_pool) - 1:
+            Inst.exp_end()
+        else:
+            trig_col('Break_start')
+            Nr_curr_block = Nr_curr_block + 1
+            Experiment.end_block(Nr_curr_block, nr_blocks)
+            # func.Instructions.display_text_on_screen(text_str='Good! Take a break',
+            #                                    text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
+            #                                    text_str_5='to continue, Press SPACE key')
+            # func.Instructions.end_block(Nr_curr_block, nr_blocks)
+            # func.TaskFunctions.display_text_on_screen(text_str='Good! Take a break',
+            #                                   text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
+            #                                   text_str_5='to continue, Press SPACE key')
+            func.TaskFunctions.wait_for_press()
+            trig_col('Break_end')
+        # Inst.thanks()
+    trig_col('Exp_end')
+    time.sleep(3)
 
 # func.quit_exp()
 

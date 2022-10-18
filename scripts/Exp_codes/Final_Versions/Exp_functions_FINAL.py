@@ -8,6 +8,7 @@ size = 1400, 700
 Screen_Col = Par.LIGHT_GREY
 text_color = Par.WHITE
 
+
 class TaskFunctions:
     def __init__(self):
         pygame.init()
@@ -17,12 +18,12 @@ class TaskFunctions:
         self.size = size
         self.Full_screen = Full_screen
         if Full_screen is False:
-            self.py_screen = pygame.display.set_mode(size, vsync=1)
+            self.screen = pygame.display.set_mode(size, vsync=1)
         else:
-            self.py_screen = pygame.display.set_mode(size, pygame.FULLSCREEN)
-        self.screen_centery = self.py_screen.get_rect().centery
-        self.screen_centerx = self.py_screen.get_rect().centerx
-        # self.Screen_Col = Screen_Col
+            self.screen = pygame.display.set_mode(size, pygame.FULLSCREEN)
+        self.screen_cnty = self.screen.get_rect().centery
+        self.screen_cntx = self.screen.get_rect().centerx
+        self.total_trial_num = 0
 
     def does_he_want_out(self):
         """
@@ -34,7 +35,6 @@ class TaskFunctions:
             if event.key == pygame.K_ESCAPE:
                 self.save_CSV()
                 self.quit_exp()
-
 
     # def save_CSV(self):
     #     # create CSV
@@ -58,7 +58,6 @@ class TaskFunctions:
         #             os.system("taskkill /f /im Keyboard.exe")
         # exit()
         # quit()
-
 
     def wait_for_press(self):
         """
@@ -89,63 +88,102 @@ class TaskFunctions:
                         self.des_he_want_out()
 
 
-    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
-        self.py_screen.fill(Screen_Col)
-        pygame.display.flip()
-
-        text = self.font.render(text_str, True, self.text_color)
-        textrect = text.get_rect()
-        textrect.centerx = self.py_screen.get_rect().centerx
-        textrect.centery = self.py_screen.get_rect().centery - 50
-        self.py_screen.blit(text, textrect)
-
-        text = self.font.render(text_str_2, True, self.text_color)
-        textrect = text.get_rect()
-        textrect.centerx = self.py_screen.get_rect().centerx
-        textrect.centery = self.py_screen.get_rect().centery
-        self.py_screen.blit(text, textrect)
-
-        text = self.font.render(text_str_3, True, self.text_color)
-        textrect = text.get_rect()
-        textrect.centerx = self.py_screen.get_rect().centerx
-        textrect.centery = self.py_screen.get_rect().centery + 50
-        self.py_screen.blit(text, textrect)
-
-        text = self.font.render(text_str_4, True, self.text_color)
-        textrect = text.get_rect()
-        textrect.centerx = self.py_screen.get_rect().centerx
-        textrect.centery = self.py_screen.get_rect().centery + 100
-        self.py_screen.blit(text, textrect)
-
-        text = self.font.render(text_str_5, True, self.text_color)
-        textrect = text.get_rect()
-        textrect.centerx = self.py_screen.get_rect().centerx
-        textrect.centery = self.py_screen.get_rect().centery + 150
-        self.py_screen.blit(text, textrect)
-
-        pygame.display.flip()
 
 
 class Instructions:
 
     def __init__(self):
+        pygame.init()
+        self.CSV_main_exp = ''
+        self.font = pygame.font.SysFont("Arial", 30)
+        self.text_color = text_color
+        self.size = size
+        self.Full_screen = Full_screen
+        if Full_screen is False:
+            self.screen = pygame.display.set_mode(size, vsync=1)
+        else:
+            self.screen = pygame.display.set_mode(size, pygame.FULLSCREEN)
+        self.screen_cnty = self.screen.get_rect().centery
+        self.screen_cntx = self.screen.get_rect().centerx
+        self.total_trial_num = 0
 
-        self.disp_txt = TaskFunctions.display_text_on_screen
-        self.wait = TaskFunctions.wait_for_press
+    def wait_for_press(self):
+        """
+        Wait until a key is pressed
+        """
+        pygame.event.clear()
+        continue_flag = True
+        while continue_flag:
+            for event in pygame.event.get():
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_SPACE:
+                        self.cur_key = "SPACE"
+                        continue_flag = False
+                        pygame.event.clear()
+                        # return cur_key
+                        break
+                    if event.key == pygame.K_d:
+                        continue_flag = False
+                        pygame.event.clear()
+                        # return cur_key
+                        break
+                    if event.key == pygame.K_a:
+                        continue_flag = False
+                        pygame.event.clear()
+                        # return cur_key
+                        break
+                    if event.key == pygame.K_ESCAPE:
+                        self.des_he_want_out()
+
+    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
+        self.screen.fill(Screen_Col)
+        pygame.display.flip()
+
+        text = self.font.render(text_str, True, self.text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen_cntx
+        textrect.centery = self.screen_cnty - 50
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_2, True, self.text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen_cntx
+        textrect.centery = self.screen_cnty
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_3, True, self.text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen_cntx
+        textrect.centery = self.screen_cnty + 50
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_4, True, self.text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen_cntx
+        textrect.centery = self.screen_cnty + 100
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_5, True, self.text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen_cntx
+        textrect.centery = self.screen_cnty + 150
+        self.screen.blit(text, textrect)
+
+        pygame.display.flip()
 
     def exp1_intro(self):
         self.disp_txt(text_str='Hello and welcome to our experiment!!!',
-                 text_str_5='To continue, press SPACE')
-        self.wait()
+                      text_str_5='To continue, press SPACE')
+        self.wait_for_press()
         self.disp_txt(
             text_str='To complete the experiment you will have to use different force levels.',
             text_str_5='To continue, press SPACE')
-        self.wait()
+        self.wait_for_press()
         self.disp_txt(
             text_str='We will start with a small practice.',
             text_str_2='This will help you to understand how to use the force correctly throughout the experiment.',
             text_str_5='To continue, press SPACE')
-        self.wait()
+        self.wait_for_press()
 
     def force_instruction_practice(self):
         self.disp_txt(
@@ -153,14 +191,14 @@ class Instructions:
             text_str_2='This screen will be followed by another screen with the word PRESS.',
             text_str_3='After these screens, a static black empty circle will appear in the center of the screen.',
             text_str_5='To continue, press SPACE')
-        self.wait()
+        self.wait_for_press()
         self.disp_txt(
             text_str='At this point you will must start to press the force transducer with you index finger.',
             text_str_2='Press gradually the sensor (do not put an exaggerated amount of force).',
             text_str_3='While you are pressing, you will see a colour gradient inside the empty circle changing '
                        'accordingly.',
             text_str_5='To continue, press SPACE')
-        self.wait()
+        self.wait_for_press()
         self.disp_txt(
             text_str='At a certain moment you will see a small red dot appearing inside the empty circle.',
             text_str_2='This means that you have reached the RIGHT AMOUNT OF FORCE.',
@@ -253,35 +291,35 @@ class Instructions:
 
     def ready_screen(self):
         self.disp_txt(text_str='Ready?',
-                 text_str_5='To continue, press SPACE')
+                      text_str_5='To continue, press SPACE')
         self.wait()
 
     def question_screen(self):
         self.disp_txt(text_str='Was the second interval longer or shorter?',
-                 text_str_2='A = shorter                D = longer',
-                 text_str_5='To continue, press SPACE')
+                      text_str_2='A = shorter                D = longer',
+                      text_str_5='To continue, press SPACE')
         self.wait()
 
     def pract_end(self):
         self.disp_txt(text_str='Good! You finished the practice',
-                 text_str_2='to continue, Press SPACE key')
+                      text_str_2='to continue, Press SPACE key')
         self.wait()
 
     def exp_end(self):
         self.disp_txt(text_str='Good! You finished the experiment',
-                 text_str_5='to continue, Press SPACE key')
+                      text_str_5='to continue, Press SPACE key')
         self.wait()
 
     def thanks(self):
         self.disp_txt(text_str='Thanks for the participation',
-                 text_str_2='To finish, Press SPACE key')
+                      text_str_2='To finish, Press SPACE key')
         self.wait()
 
-    # def end_block(self, Nr_curr_block, nr_blocks):
-    #     self.display_text_on_screen(text_str='Good! Take a break',
-    #                                 text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
-    #                                 text_str_5='to continue, Press SPACE key')
-    #     self.wait_for_press()
+    def end_block(self, Nr_curr_block, nr_blocks):
+        self.display_text_on_screen(text_str='Good! Take a break',
+                                    text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
+                                    text_str_5='to continue, Press SPACE key')
+        self.wait_for_press()
 
     def mvc_instructions(self):
         self.disp_txt(
