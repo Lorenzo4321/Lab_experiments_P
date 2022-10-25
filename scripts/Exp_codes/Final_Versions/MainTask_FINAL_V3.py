@@ -20,7 +20,6 @@ import matplotlib.pyplot as plt
 import ctypes
 from ctypes import windll  # for the parallel drivers
 
-
 # Choose the computer
 at_lab = True
 Display2_pc = True
@@ -131,7 +130,7 @@ def pool_creation():
     for n in range(2):
         if n == 0:
             ###### PRACTICE #######
-            foreperiods = [2.5] 
+            foreperiods = [2.5]
             nr_foreperiods_block = 1  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
@@ -140,7 +139,7 @@ def pool_creation():
             nr_foreperiods_block = 4  # DO NOT CHANGE IT
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-            nr_blocks = 12  # ONLY ODD NUMBERS
+            nr_blocks = 16  # ONLY ODD NUMBERS
 
         if n == 0:
             ###### PRACTICE #######
@@ -171,7 +170,6 @@ def pool_creation():
             force_pool = np.vstack((force_pool_1, force_pool_2))
             np.random.shuffle(force_pool)
             Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
-
 
 
 if not Only_visual and Ni_card is True:
