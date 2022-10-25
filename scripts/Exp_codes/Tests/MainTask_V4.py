@@ -59,7 +59,7 @@ if Only_visual == False and Ni_card == True:
 Instructions = False  # False = skip the instructions
 Practice_f = False  # False = Skip the practice
 Practice_nf = False  # False = Skip the practice
-Experiment_mood = False
+Experiment_mood = True
 MVC_param = True   # To MVC or not to MVC, that is the question: False = skip MVC
 
 # Screen
