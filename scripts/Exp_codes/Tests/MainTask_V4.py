@@ -59,11 +59,11 @@ if Only_visual == False and Ni_card == True:
 Instructions = False  # False = skip the instructions
 Practice_f = False  # False = Skip the practice
 Practice_nf = False  # False = Skip the practice
-Experiment_mood = True
+Experiment_mood = False
 MVC_param = True   # To MVC or not to MVC, that is the question: False = skip MVC
 
 # Screen
-Full_screen = True
+Full_screen = False
 WIDTH = 1400
 HEIGHT = 700
 size = WIDTH, HEIGHT
@@ -101,6 +101,17 @@ Stimulus_length = 0.1
 fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
+
+# Bar parameters
+force_calibration_bar_width = 500
+force_calibration_green_time = 30  # time (NOT in sec) you have to stay on the green area
+force_calibration_green_width = 0.5  # Green area range in Voltage (2 for example means +-2V arround the center, so 4 voltage range)
+force_calibration_green_center = 5  # In voltage (5 is 5V and its the center of the bar)
+force_calibration_reset_time = 5  # time (NOT in sec) being outside the green area, after which the count restarts
+force_calibration_trial_number = 2  # amount of trials after which a calibration is done
+force_calibration_delay = 200
+
+
 
 # Choose if having the feedback on the response
 Feedback = [1]
@@ -544,8 +555,6 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_offs'])
 
-
-
     def force_calibration(self, force_lvl, zone, color=stim_color, col_cal_start=LIGHT_LIGHT_GREY, indicator=True,
                           pr=False, foreperiod=0):
         '''
@@ -842,15 +851,61 @@ class Motor_reproduction_task(object):
             text_str_5='To start the test, press SPACE')
         self.wait_for_press()
 
+    # def MVC_force_calibration(self, time_delay=force_calibration_green_time):
+    #     '''
+    #     Shows a force calibration bar.
+    #     Recieves data from the NI_data_collection proccess.
+    #     Runs on a continuos loop. Everytime the loop runs and the force is in the green area,
+    #     adds 1 to a list. If the force is outside the greeen area - clears list.
+    #     After a set ammout of repetitions (defined in time_delay) in which the force is in the green,
+    #     continiues automatically to next line of code.
+    #     :param time_delay: int, number of repetitions within green area. acts as a time delay.
+    #     :return:
+    #     '''
+
     def MVC_collect(self):
         '''
+        Create the bar on the screen and collect each time the mean of the force
         '''
         MVC_press = []
         t_end = pylsl.local_clock() + MVC_window
+        self.screen.fill(Screen_Col)
+        pygame.display.flip()
         while pylsl.local_clock() < t_end:
-            self.Does_he_want_out()
+            self.screen.fill(Screen_Col)
+            pygame.draw.rect(self.screen, (0, 0, 0), [self.screen.get_rect().centerx - 80,
+                                                      self.screen.get_rect().centery - 255,
+                                                      160, 510])
+            pygame.draw.rect(self.screen, (243, 188, 61), [self.screen.get_rect().centerx - 75,
+                                                           self.screen.get_rect().centery - 250,
+                                                           150, 500])
             force = between_process_force_list[-1]
+            pygame.draw.line(self.screen, RED,
+                             (self.screen.get_rect().centerx - 75, self.screen_centery + 250 - (force * 50)),
+                             (self.screen.get_rect().centerx + 75, self.screen_centery + 250 - (force * 50)),
+                             width=2)  ##change ot 250
+            pygame.display.flip()
+            # pygame.time.delay(50)
+            force = between_process_force_list[-1]
+            # Collect the force
             MVC_press.append(force)
+            pygame.display.flip()
+            pygame.time.delay(80)
+
+            ### Exiting if keys are pressed
+            event = pygame.event.get()
+            if len(event) != 0:
+                if event[-1].type == pygame.KEYDOWN or event[-1].type == pygame.KEYUP:
+                    if event[-1].key == pygame.K_SPACE:
+                        cur_key = "SPACE"
+                        self.trigg_outlet.push_sample(['calibration_end'])
+                        continue_flag = False
+                    if event[-1].key == pygame.K_ESCAPE:
+                        continue_flag = False
+                        pygame.display.quit()
+                        pygame.quit()
+                        exit()
+
         [x for x in MVC_press if x > MVC_threshold]
         self.subj_MVC.append(np.mean(MVC_press))
         print(self.subj_MVC)
