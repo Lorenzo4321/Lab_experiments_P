@@ -22,9 +22,9 @@ from ctypes import windll  # for the parallel drivers
 
 
 # Choose the computer
-at_lab = True
-Display2_pc = True
-EEG_laptop = True
+at_lab = False
+Display2_pc = False
+EEG_laptop = False
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
@@ -673,12 +673,13 @@ class Motor_reproduction_task(object):
         while pylsl.local_clock() < timeout_end:
             if pylsl.local_clock() > timeout_end:
                 break
-
-            ### in case it is the response of the participant, we don't want to give him a notice that the force was too low and make him redo the trial.
-            ### the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid response,
-            ### and eliminates the warning and redoing of the trial.
-            ### The response_flag is False by defalut. only when it is the response window, which means there is a value in the foreperiod
-            ### (foreperiod != False) this will happen.
+            '''
+            in case it is the response of the participant, we don't want to give him a notice that the force was too low and make him redo the trial.
+            the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid response,
+            and eliminates the warning and redoing of the trial.
+            The response_flag is False by defalut. only when it is the response window, which means there is a value in the foreperiod
+            (foreperiod != False) this will happen.
+            '''
             if foreperiod != False and abs(pylsl.local_clock() - timeout_end) >= foreperiod * 0.10:
                 response_flag = True
 
@@ -774,6 +775,8 @@ class Motor_reproduction_task(object):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
+        self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
+        self.trigg_outlet.push_sample(['trial_start'])
         self.total_trial_num = self.total_trial_num + 1
         self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
 
@@ -799,8 +802,6 @@ class Motor_reproduction_task(object):
             self.wait_code(0.6)
         # permanent display
         self.permanent_display()
-        self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['trial_start'])
         if not Only_visual:
             # Force calibration start
             self.force_calibration(force_lvl, 1, indicator=True, pr=Pr, foreperiod=Foreperiod)
