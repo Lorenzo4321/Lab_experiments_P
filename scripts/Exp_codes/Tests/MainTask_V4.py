@@ -22,9 +22,9 @@ from ctypes import windll  # for the parallel drivers
 
 
 # Choose the computer
-at_lab = True
-Display2_pc = True
-EEG_laptop = True
+at_lab = False
+Display2_pc = False
+EEG_laptop = False
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
@@ -129,7 +129,11 @@ MVC_threshold = 0.5         #what is the limited force to be considered a press
 
 force_pool = []
 force_pool_PR = []
-foreperiods_pool_PR= []
+foreperiods_pool_PR = []
+Pre_stim_ITI_PR = []
+Pre_stim_ITI = []
+foreperiods_pool = []
+nr_blocks = []
 
 def pool_creation():
     global force_pool
@@ -216,7 +220,7 @@ elif not Only_visual and Ni_card is False:
         streams = pylsl.resolve_stream()
         info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
         outlet = pylsl.stream_outlet(info)
-        fake_force = 2  # itertools.count(start=0, step=1)
+        fake_force = 2
         while True:
             between_process_force_list.append(fake_force)
 
@@ -427,8 +431,6 @@ class Motor_reproduction_task(object):
         for event in pygame.event.get():
             if event.key == pygame.K_ESCAPE:
                 # create CSV
-                # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                #                                index=False)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
                 # End of the experiment
@@ -520,7 +522,7 @@ class Motor_reproduction_task(object):
         # Display the stimuli for period of time
         pygame.event.clear()
         self.permanent_display()
-                # show the stimulus
+        # show the stimulus
         if stim_nr == 1 or stim_nr == 2:
             pygame.draw.circle(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                stim_circle_size)
@@ -672,12 +674,13 @@ class Motor_reproduction_task(object):
         while pylsl.local_clock() < timeout_end:
             if pylsl.local_clock() > timeout_end:
                 break
-
-            ### in case it is the response of the participant, we don't want to give him a notice that the force was too low and make him redo the trial.
-            ### the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid response,
-            ### and eliminates the warning and redoing of the trial.
-            ### The response_flag is False by defalut. only when it is the response window, which means there is a value in the foreperiod
-            ### (foreperiod != False) this will happen.
+            '''
+            in case it is the response of the participant, we don't want to give him a notice that the force was too low and make him redo the trial.
+            the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid response,
+            and eliminates the warning and redoing of the trial.
+            The response_flag is False by defalut. only when it is the response window, which means there is a value in the foreperiod
+            (foreperiod != False) this will happen.
+            '''
             if foreperiod != False and abs(pylsl.local_clock() - timeout_end) >= foreperiod * 0.10:
                 response_flag = True
 
@@ -773,6 +776,8 @@ class Motor_reproduction_task(object):
 
         #  Main function collecting all the other functions useful for a trial
         self.Does_he_want_out()  # checks if ESCAPE was pressed
+        self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
+        self.trigg_outlet.push_sample(['trial_start'])
         self.total_trial_num = self.total_trial_num + 1
         self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
 
@@ -798,8 +803,6 @@ class Motor_reproduction_task(object):
             self.wait_code(0.6)
         # permanent display
         self.permanent_display()
-        self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['trial_start'])
         if not Only_visual:
             # Force calibration start
             self.force_calibration(force_lvl, 1, indicator=True, pr=Pr, foreperiod=Foreperiod)
@@ -852,18 +855,6 @@ class Motor_reproduction_task(object):
             text_str_5='To start the test, press SPACE')
         self.wait_for_press()
 
-    # def MVC_force_calibration(self, time_delay=force_calibration_green_time):
-    #     '''
-    #     Shows a force calibration bar.
-    #     Recieves data from the NI_data_collection proccess.
-    #     Runs on a continuos loop. Everytime the loop runs and the force is in the green area,
-    #     adds 1 to a list. If the force is outside the greeen area - clears list.
-    #     After a set ammout of repetitions (defined in time_delay) in which the force is in the green,
-    #     continiues automatically to next line of code.
-    #     :param time_delay: int, number of repetitions within green area. acts as a time delay.
-    #     :return:
-    #     '''
-
     def MVC_collect(self):
         '''
         Create the bar on the screen and collect each time the mean of the force
@@ -884,7 +875,7 @@ class Motor_reproduction_task(object):
             pygame.draw.line(self.screen, RED,
                              (self.screen.get_rect().centerx - 75, self.screen_centery + 250 - (force * 50)),
                              (self.screen.get_rect().centerx + 75, self.screen_centery + 250 - (force * 50)),
-                             width=2)  ##change ot 250
+                             width=2)
             pygame.display.flip()
             # pygame.time.delay(50)
             force = between_process_force_list[-1]
@@ -898,11 +889,8 @@ class Motor_reproduction_task(object):
             if len(event) != 0:
                 if event[-1].type == pygame.KEYDOWN or event[-1].type == pygame.KEYUP:
                     if event[-1].key == pygame.K_SPACE:
-                        cur_key = "SPACE"
                         self.trigg_outlet.push_sample(['calibration_end'])
-                        continue_flag = False
                     if event[-1].key == pygame.K_ESCAPE:
-                        continue_flag = False
                         pygame.display.quit()
                         pygame.quit()
                         exit()
@@ -933,8 +921,6 @@ class Motor_reproduction_task(object):
         self.display_text_on_screen(text_str='RELAX!',
                                     text_str_5='Press space')
         self.wait_for_press()
-
-    ######## mvc ##########
 
 
 if __name__ == '__main__':
@@ -1017,8 +1003,6 @@ if __name__ == '__main__':
         Experiment.MVC_CSV['MVC_mean'] = Experiment.subj_MVC
         Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) +'MVC'+ '.csv',
                                        index=False)
-        # Experiment.MVC_CSV.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) +'MVC' + '.csv',
-        #                                index=False)
 
     else:
         Experiment.subj_MVC = 6
@@ -1051,8 +1035,6 @@ if __name__ == '__main__':
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
-                # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                #                                index=False)
 
             if Active_Block == len(foreperiods_pool_PR) - 1:
                 Experiment.display_text_on_screen(text_str='Good! You finished the practice',
@@ -1089,8 +1071,6 @@ if __name__ == '__main__':
                 if not Only_visual:
                     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
-                    # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                    #                                index=False)
 
             if Active_Block == len(foreperiods_pool) - 1:
                 Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
@@ -1102,6 +1082,8 @@ if __name__ == '__main__':
                 Experiment.display_text_on_screen(text_str='Good! Take a break',
                                                   text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
                                                   text_str_5='to continue, Press SPACE key')
+                #  add a mandatory pause during the break
+                Experiment.wait_code(0.2)
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
 
