@@ -56,9 +56,9 @@ if Only_visual == False and Ni_card == True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = False  # False = skip the instructions
-Practice_f = False  # False = Skip the practice
-Practice_nf = False  # False = Skip the practice
+Instructions = True  # False = skip the instructions
+Practice_f = True  # False = Skip the practice
+Practice_nf = True  # False = Skip the practice
 Experiment_mood = True
 MVC_param = True   # To MVC or not to MVC, that is the question: False = skip MVC
 
@@ -183,8 +183,6 @@ def pool_creation():
             np.random.shuffle(force_pool)
             Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
 
-
-
 if not Only_visual and Ni_card is True:
     def Ni_data_collection(between_process_force_list):
         '''
@@ -306,6 +304,30 @@ class Motor_reproduction_task(object):
             text_str_2='This will help you to understand how to use the force correctly throughout the experiment.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
+
+    ######## mvc ##########
+
+    def MVC_instructions(self):
+        self.display_text_on_screen(
+            text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='You will a screen with the word "READY?" followed by a second screen with the word "PRESS".',
+            text_str_2='When you will see the word "PRESS", what you have to do is to press AS MUCH AS YOU CAN the force transducer',
+            text_str_3='A yellow bar on the screen will show you how much force are you using (you should try to reach the top of the bar!)',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='When the bar is gone, you will have 7 second of a relaxation. After that, a new trial will start.',
+            text_str_2='You will perform 3 trials in total ',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='Remember, press for all the period in which the word PRESS will appear on the screen',
+            text_str_5='To start the test, press SPACE')
+        self.wait_for_press()
+
 
     def force_instruction_practice(self):
         self.display_text_on_screen(
@@ -834,26 +856,6 @@ class Motor_reproduction_task(object):
 
 
     ######## mvc ##########
-
-    def MVC_instructions(self):
-        self.display_text_on_screen(
-            text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='You will a screen with the word "READY?" followed by a second screen with the word "PRESS".',
-            text_str_2='When you will see the word "PRESS", what you have to do is to press AS MUCH AS YOU CAN the force transducer',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='After pressing, you will have 7 second of a relaxation, and a new trial will start.',
-            text_str_2='You will perform 3 trials in total ',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='Remember, press for all the period in which the word PRESS will appear on the screen',
-            text_str_5='To start the test, press SPACE')
-        self.wait_for_press()
 
     def MVC_collect(self):
         '''
