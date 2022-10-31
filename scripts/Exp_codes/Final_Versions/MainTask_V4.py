@@ -100,15 +100,6 @@ fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
 
-# Bar parameters
-force_calibration_bar_width = 500
-force_calibration_green_time = 30  # time (NOT in sec) you have to stay on the green area
-force_calibration_green_width = 0.5  # Green area range in Voltage (2 for example means +-2V arround the center, so 4 voltage range)
-force_calibration_green_center = 5  # In voltage (5 is 5V and its the center of the bar)
-force_calibration_reset_time = 5  # time (NOT in sec) being outside the green area, after which the count restarts
-force_calibration_trial_number = 2  # amount of trials after which a calibration is done
-force_calibration_delay = 200
-
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
@@ -150,8 +141,10 @@ def pool_creation():
             ''' REAL EXPERIMENT '''
             foreperiods = [2, 3, 4]
             nr_foreperiods_block = 1  # DO NOT CHANGE IT
-            # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
-            # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
+            # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
+            # and half of the tot nr that you want
+            # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
+            # of the number that you want
             nr_blocks = 2  # ONLY ODD NUMBER
 
         if n == 0:
@@ -185,7 +178,6 @@ def pool_creation():
 
 
 if not Only_visual and Ni_card is True:
-
     def Ni_data_collection(between_process_force_list):
         """
         Acquisition of the NI card signal
@@ -307,8 +299,6 @@ class Motor_reproduction_task(object):
             text_str_2='This will help you to understand how to use the force correctly throughout the experiment.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
-
-    '''  MVC instructions '''
 
     def MVC_instructions(self):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
@@ -464,10 +454,10 @@ class Motor_reproduction_task(object):
         self.wait_for_press()
 
     def Does_he_want_out(self):
-        '''
+        """
         Checks last pygame events to see if ESCAPE button was presses.
         if so, moves to the exit screen.
-        '''
+        """
         pygame.event.clear()
         for event in pygame.event.get():
             if event.key == pygame.K_ESCAPE:
@@ -492,9 +482,9 @@ class Motor_reproduction_task(object):
                 quit()
 
     def wait_for_press(self):
-        '''
+        """
         Wait until a key is pressed
-        '''
+        """
         pygame.event.clear()
         continue_flag = True
         while continue_flag:
@@ -699,10 +689,13 @@ class Motor_reproduction_task(object):
             if pylsl.local_clock() > timeout_end:
                 break
             '''
-            in case it is the response of the participant, we don't want to give him a notice that the force was too low and make him redo the trial.
-            the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid response,
+            in case it is the response of the participant, we don't want to give him a notice that the force was too low 
+            and make him redo the trial.
+            the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid 
+            response,
             and eliminates the warning and redoing of the trial.
-            The response_flag is False by default. only when it is the response window, which means there is a value in the foreperiod
+            The response_flag is False by default. only when it is the response window, which means there is a value in 
+            the foreperiod
             (foreperiod != False) this will happen.
             '''
             if foreperiod is not False and abs(pylsl.local_clock() - timeout_end) >= foreperiod * 0.10:
@@ -752,7 +745,7 @@ class Motor_reproduction_task(object):
                     pygame.time.delay(1000)
                     break
 
-            if indicator == True and force_condition == 0 and response_flag == False:
+            if indicator is True and force_condition is 0 and response_flag is False:
                 force = between_process_force_list[-1]
                 if force >= self.force_level[0] + self.force_margin_nf[pr]:
                     pygame.draw.circle(self.screen, BLACK,
@@ -859,9 +852,9 @@ class Motor_reproduction_task(object):
     ''' mvc '''
 
     def MVC_collect(self):
-        '''
+        """
         Create the bar on the screen and collect each time the mean of the force
-        '''
+        """
         MVC_press = []
         t_end = pylsl.local_clock() + MVC_window
         self.screen.fill(Screen_Col)
@@ -899,7 +892,7 @@ class Motor_reproduction_task(object):
         print(self.subj_MVC)
 
     def MVC_trial(self, MVC_trial_num):
-        self.Does_he_want_out()  # checks if ESCAPE was pressed
+        self.Does_he_want_out()
         self.MVC_CSV.loc[MVC_trial_num, 'Trial'] = MVC_trial_num
         self.display_text_on_screen(text_str='Ready?')
         self.wait_code(1.5)
@@ -938,7 +931,7 @@ if __name__ == '__main__':
 
     if not Only_visual:
         if Display2_pc is True:
-            app = App(LabRecorder_path, Keyboard_path, Ni_collect_process)
+            app = App(LabRecorder_path, '', Ni_collect_process)
         else:
             app = App(LabRecorder_path, "", Ni_collect_process)
 
