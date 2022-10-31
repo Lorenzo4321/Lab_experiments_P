@@ -147,15 +147,15 @@ def pool_creation():
         if n == 0:
             ###### PRACTICE #######
             foreperiods = [2.5] 
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 5  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ###### REAL EXPERIMENT #######
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 4  # DO NOT CHANGE IT
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 16  # ONLY ODD NUMBER
 
 
         if n == 0:
@@ -292,8 +292,10 @@ class Motor_reproduction_task(object):
         pygame.display.flip()
 
     def Exp1_intro(self):
-        self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
-                                    text_str_5='To continue, press SPACE')
+        self.display_text_on_screen(
+            text_str='The preparatory step is done!',
+            text_str_2='From now on, the real experiment.',
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='To complete the experiment you will have to use different force levels.',
@@ -308,14 +310,17 @@ class Motor_reproduction_task(object):
     ######## mvc ##########
 
     def MVC_instructions(self):
+        self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
+                                    text_str_5='To continue, press SPACE')
         self.display_text_on_screen(
             text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='You will a screen with the word "READY?" followed by a second screen with the word "PRESS".',
-            text_str_2='When you will see the word "PRESS", what you have to do is to press AS MUCH AS YOU CAN the force transducer',
-            text_str_3='A yellow bar on the screen will show you how much force are you using (you should try to reach the top of the bar!)',
+            text_str='You will a screen with the word "READY?" followed by a yellow bar.',
+            text_str_2='When you will see the yellow bar, what you have to do is to press AS MUCH AS YOU CAN the force transducer',
+            text_str_3='A red line inside the yellow bar  will show you how much force are you using',
+            text_str_4='you should try to reach the top of the bar!',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
@@ -324,7 +329,7 @@ class Motor_reproduction_task(object):
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='Remember, press for all the period in which the word PRESS will appear on the screen',
+            text_str='Remember, press for all the period in which the bar will appear on the screen',
             text_str_5='To start the test, press SPACE')
         self.wait_for_press()
 
@@ -414,17 +419,17 @@ class Motor_reproduction_task(object):
     def real_exp_instructions(self):
         self.display_text_on_screen(
             text_str='WONDERFUL!',
-            text_str_2='Now you are ready for the real experiment!',
+            text_str_2='You are ready for the main part!',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='In the real experiment you will play with both the force conditions',
+            text_str='From now on, you will play with both the force conditions',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='throughout the experiment you will have breaks after a certain amount of trials',
-            text_str_2='During this period you can relax a bit',
-            text_str_3='You can restart automatically a new trial pressing SPACE',
+            text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
+            text_str_2='IMPORTANT: You cannot restart a new block of trial before 20 sec from the previous one.',
+            text_str_3='After 20 secs, you can restart automatically a new trial pressing SPACE',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
@@ -1085,12 +1090,12 @@ if __name__ == '__main__':
                                                   text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
                                                   text_str_5='to continue, Press SPACE key')
                 #  add a mandatory pause during the break
-                Experiment.wait_code(0.2)
+                Experiment.wait_code(20)
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
 
-        Experiment.display_text_on_screen(text_str='Thanks for the participation',
-                                          text_str_2='To finish, Press SPACE key')
+        Experiment.display_text_on_screen(text_str='Thanks for the participation :)',
+                                          text_str_2='Call the experimenter')
         Experiment.wait_for_press()
 
     trigg_outlet.push_sample(['Exp_end'])
