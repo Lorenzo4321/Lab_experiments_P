@@ -576,8 +576,8 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_offs'])
 
-    def force_calibration(self, force_lvl, zone, color=stim_color, col_cal_start=LIGHT_LIGHT_GREY, pr=False,
-                          foreperiod=0):
+    def force_calibration(self, force_lvl, zone, color=stim_color, col_cal_start=LIGHT_LIGHT_GREY, indicator=True,
+                          pr=False, foreperiod=0):
         """
         Shows a force calibration bar.
         Recieves data from the NI_data_collection proccess.
@@ -745,7 +745,7 @@ class Motor_reproduction_task(object):
                     pygame.time.delay(1000)
                     break
 
-            if indicator is True and force_condition is 0 and response_flag is False:
+            if indicator is True and force_condition == 0 and response_flag is False:
                 force = between_process_force_list[-1]
                 if force >= self.force_level[0] + self.force_margin_nf[pr]:
                     pygame.draw.circle(self.screen, BLACK,
@@ -894,6 +894,8 @@ class Motor_reproduction_task(object):
     def MVC_trial(self, MVC_trial_num):
         self.Does_he_want_out()
         self.MVC_CSV.loc[MVC_trial_num, 'Trial'] = MVC_trial_num
+        self.display_text_on_screen(text_str='To start the trial, press space!')
+        self.wait_for_press()
         self.display_text_on_screen(text_str='Ready?')
         self.wait_code(1.5)
         self.display_text_on_screen(text_str='3')
@@ -910,9 +912,6 @@ class Motor_reproduction_task(object):
         self.MVC_CSV.loc[MVC_trial_num, 'Press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!')
         self.wait_code(5)
-        self.display_text_on_screen(text_str='Go!',
-                                    text_str_5='Press space')
-        self.wait_for_press()
 
 
 if __name__ == '__main__':
