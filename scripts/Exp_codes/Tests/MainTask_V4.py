@@ -148,10 +148,11 @@ def pool_creation():
         else:
             ###### REAL EXPERIMENT #######
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 4  # DO NOT CHANGE IT
+            nr_foreperiods_block = 1  # DO NOT CHANGE IT
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number, and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double of the number that you want
-            nr_blocks = 12  # ONLY ODD NUMBERS
+            nr_blocks = 2  # ONLY ODD NUMBER
+
 
         if n == 0:
             ###### PRACTICE #######
@@ -906,7 +907,7 @@ class Motor_reproduction_task(object):
                         pygame.quit()
                         exit()
 
-        [x for x in MVC_press if x > MVC_threshold]
+        # [x for x in MVC_press if x > MVC_threshold]
         self.subj_MVC.append(np.mean(MVC_press))
         print(self.subj_MVC)
 
