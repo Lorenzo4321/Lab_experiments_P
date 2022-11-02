@@ -445,13 +445,6 @@ class Motor_reproduction_task(object):
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
-    def question_screen(self):
-
-        self.display_text_on_screen(text_str='Was the second interval longer or shorter?',
-                                    text_str_2='A = shorter                D = longer',
-                                    text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-
     def Does_he_want_out(self):
         """
         Checks last pygame events to see if ESCAPE button was presses.
