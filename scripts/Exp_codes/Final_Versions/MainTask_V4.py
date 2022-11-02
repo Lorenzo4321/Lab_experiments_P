@@ -32,7 +32,6 @@ if at_lab is True and Display2_pc is True:
     Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                        r"\HBFS\CSV\\ "
-    # csv_output_DataAyelet = r"z:\Experiments\TIMECODE_WP1p3\Force_Experiments_P\data\Data_Display2\HBFS\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
@@ -558,14 +557,8 @@ class Motor_reproduction_task(object):
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_ons'])
-
         self.wait_code(Stimulus_length)
-
-        # if stim_nr == 1 or stim_nr == 3:
         self.permanent_display()
-        # else:
-        #     self.screen.fill(Screen_Col)
-        # pygame.display.flip()
         if stim_nr == 1:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_offs'])
@@ -610,7 +603,7 @@ class Motor_reproduction_task(object):
                 else:
                     self.Does_he_want_out()
                     force = between_process_force_list[-1]
-                    if force > self.force_margin_nf[pr]:  #
+                    if force > self.force_margin_nf[pr]:
                         pygame.draw.circle(self.screen, col_cal_start,
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size)
