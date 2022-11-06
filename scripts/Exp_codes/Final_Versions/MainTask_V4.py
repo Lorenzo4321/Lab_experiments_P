@@ -54,11 +54,14 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = True  # False = skip the instructions
-Practice_f = True  # False = Skip the practice
-Practice_nf = True  # False = Skip the practice
+Instructions = False  # False = skip the instructions
+Practice_f = False  # False = Skip the practice
+Practice_nf = False  # False = Skip the practice
 Experiment_mood = True
 MVC_param = True  # To MVC or not to MVC, that is the question: False = skip MVC
+
+if Only_visual is True:
+    MVC_param = False
 
 # Screen
 Full_screen = False
@@ -92,12 +95,19 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
 Permanent_color = BLACK
 Permanent_size = 30
-# experiment variables:
+
 # Stimuli parameters
 Stimulus_length = 0.1
 fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
+# gradient colours (during force increase)
+Low_grad_col = 50
+High_grad_col = 255
+Ref_grad_col = 180
+
+Wait_blocks = 20
+
 
 # Choose if having the feedback on the response
 Feedback = [1]
@@ -109,8 +119,8 @@ rep_jit_low = 2
 rep_jit_high = 5
 
 # MVC
-nr_MVC = 3
-MVC_window = 4
+nr_MVC = 1
+MVC_window = 3
 MVC_threshold = 0.5  # what is the limited force to be considered a press
 
 force_pool = []
@@ -140,10 +150,12 @@ def pool_creation():
             ''' REAL EXPERIMENT '''
             foreperiods = [2, 3, 4]
             nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
             # of the number that you want
+            '''
             nr_blocks = 2  # ONLY ODD NUMBER
 
         if n == 0:
@@ -566,9 +578,9 @@ class Motor_reproduction_task(object):
                           pr=False, foreperiod=0):
         """
         Shows a force calibration bar.
-        Recieves data from the NI_data_collection proccess.
+        Receives data from the NI_data_collection process.
 
-        Runs on a continuos loop. Everytime the loop runs and the force is in the green area,
+        Runs on a continues loop. Everytime the loop runs and the force is in the green area,
         adds 1 to a list. If the force is outside the green area - clears list.
         After a set amount of repetitions (defined in time_delay) in which the force is in the green,
         continue automatically to next line of code.
@@ -616,9 +628,8 @@ class Motor_reproduction_task(object):
             while calibration:
                 if zone == 1:
                     self.Does_he_want_out()
-                    # force recording
                     force = between_process_force_list[-1]
-                    force_reference_color = 170
+                    force_reference_color = Ref_grad_col
                     force_gradient_color = round(
                         Screen_Col[0] - force * ((force_reference_color - Screen_Col[0]) / force_lvl))
                     if force_gradient_color > force_reference_color:
@@ -626,10 +637,10 @@ class Motor_reproduction_task(object):
                     pygame.draw.circle(self.screen, color,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=1)
-                    if force_gradient_color > 255:
-                        force_gradient_color = 255
-                    elif force_gradient_color < 0:
-                        force_gradient_color = 0
+                    if force_gradient_color > High_grad_col:
+                        force_gradient_color = High_grad_col
+                    elif force_gradient_color < Low_grad_col:
+                        force_gradient_color = Low_grad_col
                     pygame.draw.circle(self.screen, [force_gradient_color, force_gradient_color, force_gradient_color],
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size - 1)
@@ -1070,7 +1081,7 @@ if __name__ == '__main__':
                                                   text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
                                                   text_str_4='Wait...')
                 #  add a mandatory pause during the break
-                Experiment.wait_code(20)
+                Experiment.wait_code(Wait_blocks)
                 Experiment.display_text_on_screen(text_str='To continue, Press SPACE key')
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
