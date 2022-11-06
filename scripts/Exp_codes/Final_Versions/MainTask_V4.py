@@ -54,17 +54,17 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = False  # False = skip the instructions
-Practice_f = False  # False = Skip the practice
-Practice_nf = False  # False = Skip the practice
+Instructions = True  # False = skip the instructions
+Practice_f = True  # False = Skip the practice
+Practice_nf = True  # False = Skip the practice
 Experiment_mood = True
-MVC_param = False  # To MVC or not to MVC, that is the question: False = skip MVC
+MVC_param = True  # To MVC or not to MVC, that is the question: False = skip MVC
 
 if Only_visual is True:
     MVC_param = False
 
 # Screen
-Full_screen = False
+Full_screen = True
 WIDTH = 1400
 HEIGHT = 700
 size = WIDTH, HEIGHT
@@ -88,7 +88,7 @@ Screen_Col = LIGHT_GREY
 text_color = WHITE
 stim_circle_size = 30
 fixation_size = 3
-fixation_color = RED  # color of fixation point.
+fixation_length = 0.3
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
 Permanent_color = BLACK
@@ -242,7 +242,7 @@ class Motor_reproduction_task(object):
         if Full_screen is False:
             self.screen = pygame.display.set_mode(size, vsync=1)
         else:
-            self.screen = pygame.display.set_mode(size, pygame.FULLSCREEN)
+            self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
         self.font = pygame.font.SysFont("Arial", 30)
         self.colors = {'Blue': BLUE, "Red": RED}
@@ -628,7 +628,7 @@ class Motor_reproduction_task(object):
             pygame.display.flip()
             self.trigg_outlet.push_sample(['stim_cal_start_ons'])
             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
-            self.wait_code(Stimulus_length)
+            self.wait_code(fixation_length)  # a little bit longer than a normal stimulus
             self.permanent_display()
             pygame.display.flip()
             self.trigg_outlet.push_sample(['stim_cal_start_offs'])
@@ -745,7 +745,6 @@ class Motor_reproduction_task(object):
                     self.display_text_on_screen('Redo trial')
                     self.wait_code(1)
                     break
-
                 elif force <= self.force_level[0] - self.force_margin_nf[pr]:
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
