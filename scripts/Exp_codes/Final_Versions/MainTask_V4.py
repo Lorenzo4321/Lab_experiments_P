@@ -112,14 +112,14 @@ rep_jit_low = 2
 rep_jit_high = 5
 
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 MVC_threshold = 0.5  # what is the limited force to be considered a press
 
 # Force parameters
 used_force = 30  # % of the MVC average
 lim_force_high = 15
-lim_force_low = 10
+lim_force_low = 15
 lim_no_force_high = 5
 lim_no_force_low = 5
 
@@ -150,19 +150,19 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             foreperiods = [2.5]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 4  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 16  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -320,25 +320,26 @@ class Motor_reproduction_task(object):
     def MVC_instructions(self):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
                                     text_str_5='To continue, press SPACE')
+        self.wait_for_press()
         self.display_text_on_screen(
             text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='You will a screen with the word "READY?" followed by a yellow bar.',
-            text_str_2='When you will see the yellow bar, what you have to do is to press AS MUCH AS YOU CAN the '
+            text_str_2='When you see the yellow bar, you must press AS MUCH AS YOU CAN the '
                        'force transducer',
-            text_str_3='A red line inside the yellow bar  will show you how much force are you using',
+            text_str_3='A red line inside the yellow bar  will show you how much force are you currently using',
             text_str_4='you should try to reach the top of the bar!',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='When the bar is gone, you will have 7 second of a relaxation. After that, a new trial will start.',
-            text_str_2='You will perform 3 trials in total ',
+            text_str_2='You will perform 3 trials in total.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='Remember, press for all the period in which the bar will appear on the screen',
+            text_str='Remember, press for all the period in which the bar will appear on the screen.',
             text_str_5='To start the test, press SPACE')
         self.wait_for_press()
 
