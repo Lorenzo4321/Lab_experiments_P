@@ -87,7 +87,7 @@ LIGHT_BLUE = (0, 255, 255)
 Screen_Col = LIGHT_GREY
 text_color = WHITE
 stim_circle_size = 30
-fixation_size = 3
+fixation_size = 4
 fixation_length = 0.3
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
@@ -118,8 +118,8 @@ MVC_threshold = 0.5  # what is the limited force to be considered a press
 
 # Force parameters
 used_force = 30  # % of the MVC average
-lim_force_high = 15
-lim_force_low = 15
+lim_force_high = 23
+lim_force_low = 23
 lim_no_force_high = 5
 lim_no_force_low = 5
 
