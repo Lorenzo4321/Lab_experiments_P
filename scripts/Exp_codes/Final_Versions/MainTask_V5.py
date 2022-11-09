@@ -17,8 +17,6 @@ import numpy as np
 import itertools
 import subprocess
 import matplotlib.pyplot as plt
-import ctypes
-from ctypes import windll  # for the parallel drivers
 
 at_lab = True
 Display2_pc = True
@@ -63,7 +61,7 @@ if Only_visual is True:
     MVC_param = False
 
 # Screen
-Full_screen = True
+Full_screen = False
 WIDTH = 1400
 HEIGHT = 700
 size = WIDTH, HEIGHT
@@ -687,8 +685,6 @@ class Motor_reproduction_task(object):
                             self.screen.fill(Screen_Col)
                             break
 
-
-
     def practice_task(self, condition, indicator):
         self.redo_trial = False
         trial_SOA = random.randint(1,2)
@@ -706,12 +702,12 @@ class Motor_reproduction_task(object):
         # which level of force to use
         if condition == 'force':
             self.display_text_on_screen(text_str='FORCE')
-            pygame.time.wait(800)
+            self.wait_code(0.8)
             self.display_text_on_screen(text_str='PRESS')
             self.wait_code(0.6)
         else:
             self.display_text_on_screen(text_str='NO FORCE')
-            pygame.time.wait(800)
+            self.wait_code(0.8)
 
         # permanent display
         self.permanent_display()
@@ -735,10 +731,6 @@ class Motor_reproduction_task(object):
         if self.redo_trial:
             self.redo_trial = False
             self.practice_task(condition, indicator)
-
-
-
-
 
     def force_calibration(self, force_lvl, zone, col_cal_start=RED,col_cal_end=LIGHT_LIGHT_GREY,
                           pr=False, foreperiod=0):
