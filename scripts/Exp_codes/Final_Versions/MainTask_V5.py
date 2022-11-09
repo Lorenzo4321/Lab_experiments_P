@@ -50,6 +50,11 @@ else:
 if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
+'''
+'''
+
+
+
 # Choose the modality
 Instructions = True  # False = skip the instructions
 Practice_f = True  # False = Skip the practice
@@ -61,7 +66,7 @@ if Only_visual is True:
     MVC_param = False
 
 # Screen
-Full_screen = False
+Full_screen = True
 WIDTH = 1400
 HEIGHT = 700
 size = WIDTH, HEIGHT
@@ -133,29 +138,7 @@ Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
 foreperiods_pool = []
 nr_blocks = []
-
-# Force parameters
-used_force = 30  # % of the MVC average
-lim_force_high = 23
-lim_force_low = 23
-lim_no_force_high = 5
-lim_no_force_low = 5
-
-# gradient colours (during force increase)
-Low_grad_col = 30
-High_grad_col = 220
-Ref_grad_col = 170
-
-# Experimental arrays
-force_pool = []
-force_pool_PR = []
-foreperiods_pool_PR = []
-Pre_stim_ITI_PR = []
-Pre_stim_ITI = []
-foreperiods_pool = []
-nr_blocks = []
-
-#practice parameters
+# practice parameters
 num_task_practice = 10
 
 def pool_creation():
@@ -170,19 +153,19 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             foreperiods = [2.5]
-            nr_foreperiods_block = 4  # DO NOT CHANGE IT
+            nr_foreperiods_block = 1  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 4  # DO NOT CHANGE IT
+            nr_foreperiods_block = 1  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 16  # ONLY ODD NUMBER
+            nr_blocks = 2  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -521,8 +504,6 @@ class Motor_reproduction_task(object):
 
             return flag
 
-
-
     def wait_for_press(self):
         """
         Wait until a key is pressed
@@ -722,7 +703,7 @@ class Motor_reproduction_task(object):
             if not self.redo_trial:
                 self.stimuli_display(2)
                 # second jitter
-                self.wait_code(PreStim, indicator=indicator, force_condition=force_lvl, pr=Pr)
+                self.wait_code(1, indicator=indicator, force_condition=force_lvl, pr=Pr)
                 if not self.redo_trial:
                     self.stimuli_display(3)
                     if not Only_visual:
@@ -732,8 +713,7 @@ class Motor_reproduction_task(object):
             self.redo_trial = False
             self.practice_task(condition, indicator)
 
-    def force_calibration(self, force_lvl, zone, col_cal_start=RED,col_cal_end=LIGHT_LIGHT_GREY,
-                          pr=False, foreperiod=0):
+    def force_calibration(self, force_lvl, zone, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY, pr=False, foreperiod=0):
         """
         Shows a force calibration bar.
         Receives data from the NI_data_collection process.
@@ -822,7 +802,7 @@ class Motor_reproduction_task(object):
             '''
             in case it is the response of the participant, we don't want to give him a notice that the force was too low 
             and make him redo the trial.
-            the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid 
+          -  the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid 
             response,
             and eliminates the warning and redoing of the trial.
             The response_flag is False by default. only when it is the response window, which means there is a value in 
@@ -984,16 +964,23 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
     def practice_2(self):
-        self.display_text_on_screen('We will start with a short practice.', text_str_5='press SPACE to continue')
+        self.display_text_on_screen(text_str='We will start with a short practice.',
+                                    text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen('First, we will get familiar with the force element of the experiment.', text_str_5='press SPACE to continue')
+        self.display_text_on_screen(text_str='First, we will get familiar with the force element of the experiment.',
+                                    text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen('You will see a circle.', text_str_2='The more force you put on the sensor the more dark it will get.', text_str_5='press SPACE to continue')
+        self.display_text_on_screen(text_str='You will see a circle.',
+                                    text_str_2='The stroger you press on the sensor the darker it will get.',
+                                    text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen('Lets try it out! play around with the pressure on the sensor.', text_str_5='press SPACE to continue')
+        self.display_text_on_screen(text_str='Lets try it out! play around with the pressure on the sensor.',
+                                    text_str_5='press SPACE to continue')
         self.wait_for_press()
         self.practice_force_calibration(practice_part=1)
-        self.display_text_on_screen('Great!', text_str_2='Now, you will have the same circle, but when you reach a specific amount of force,', text_str_3='a red dot will appear.',
+        self.display_text_on_screen(text_str='Great!',
+                                    text_str_2='Now, you will have the same circle, but when you reach a specific amount of force,',
+                                    text_str_3='a red dot will appear.',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
         self.display_text_on_screen('This red dot in the middle tells you that you reached the right amount of force.',
@@ -1001,34 +988,36 @@ class Motor_reproduction_task(object):
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
         self.practice_force_calibration(practice_part=2)
-        self.display_text_on_screen('Wonderful!', text_str_2='Now we will make sure you can keep a stable force.', text_str_5='press SPACE to continue')
+        self.display_text_on_screen(text_str='Wonderful!',
+                                    text_str_2='Now we will make sure you can keep a stable force.',
+                                    text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen('We will do the same thing, only if you slightly change the amount of force - the circle will become red.',
+        self.display_text_on_screen(text_str='We will do the same thing, only if you slightly change the amount of force - the circle will become red.',
                                     text_str_2='If you put MORE force, the UPPER half will be red.',
                                     text_str_3='If you put LESS force, the LOWER half will be red',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen('Try to stay as steady as possible.',
+        self.display_text_on_screen(text_str='Try to stay as steady as possible.',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
         self.practice_force_calibration(practice_part=3)
-        self.display_text_on_screen('Amazing!',
+        self.display_text_on_screen(text_str='Amazing!',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen('Now we know how to use our force.',
+        self.display_text_on_screen(text_str='Now that we know how to use our force.',
                                     text_str_2='We will learn now what to do in the experiment.',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen('start by pressing gently until the red dot appears like we did before.',
-                                    text_str_2='This time after the red dot,You will see TWO BLACK CIRCLES one after the oher with a time gap between them.',
+        self.display_text_on_screen(text_str='Start by pressing gently until the red dot appears like we did before.',
+                                    text_str_2='This time after the red dot,you will see TWO BLACK CIRCLES one after the other with a time gap between them.',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen('You need to tell us how much time was between the BLACK CIRCLES.',
+        self.display_text_on_screen(text_str='You need to tell us how much time was between the BLACK CIRCLES.',
                                     text_str_2='after the two black circles, a GREY CIRCLE will appear.',
                                     text_str_3='Start counting the time from the GREY CIRCLE.',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen('When you think the same amount of time has passed as between the BLACK DOTS,',
+        self.display_text_on_screen(text_str='When you think the same amount of time has passed as between the BLACK DOTS,',
                                     text_str_2='RELEASE THE SENSOR COMPLETELY.',
                                     text_str_3='Try to keep the force as stable as possible untill you release.',
                                     text_str_5='press SPACE to continue')
@@ -1039,11 +1028,11 @@ class Motor_reproduction_task(object):
             self.practice_task('force', indicator=False)
             self.Does_he_want_out()
 
-        self.display_text_on_screen('Perfect! ',
+        self.display_text_on_screen(text_str='Perfect!',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
         self.display_text_on_screen(
-            'We will do the same, but if your force IS NOT STABLE, the same half red circle will appear.',
+            text_str='We will do the same, but if your force IS NOT STABLE, the same half red circle will appear.',
             text_str_2='If you put MORE force, the UPPER half will be red.',
             text_str_3='If you put LESS force, the LOWER half will be red',
             text_str_5='press SPACE to continue')
@@ -1053,10 +1042,10 @@ class Motor_reproduction_task(object):
             self.practice_task('force', indicator=True)
             self.Does_he_want_out()
 
-        self.display_text_on_screen('Magnificant! Now for the last and easy part.',
+        self.display_text_on_screen(text_str='Magnificant! Now for the last and easy part.',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen('The task is the same, but you DO NOT NEED TO PRESS THE WHOLE TIME.',
+        self.display_text_on_screen(text_str='The task is the same, but you DO NOT NEED TO PRESS THE WHOLE TIME.',
                                     text_str_2='This time, when you think the time has passed simply PRESS THE SENSOR LIKE A BUTTON.',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
@@ -1064,17 +1053,17 @@ class Motor_reproduction_task(object):
             pygame.event.clear()
             self.practice_task('no_force', indicator=False)
             self.Does_he_want_out()
-            self.display_text_on_screen('During the experiment, some trial sequences will say FORCE before they start.',
-                                        text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we practiced.',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen('Some trial sequences will say NO FORCE before they start.',
-                                        text_str_2='This means you need to USE THE SENSOR LIKE A BUTTON, like in the final part of the practice.',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen('You finished the Practice!',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
+        self.display_text_on_screen(text_str='During the experiment, some trial sequences will say FORCE before they start.',
+                                    text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we practiced.',
+                                    text_str_5='press SPACE to continue')
+        self.wait_for_press()
+        self.display_text_on_screen(text_str='Some trial sequences will say NO FORCE before they start.',
+                                    text_str_2='This means you need to USE THE SENSOR LIKE A BUTTON, like in the final part of the practice.',
+                                    text_str_5='press SPACE to continue')
+        self.wait_for_press()
+        self.display_text_on_screen(text_str='You finished the Practice!',
+                                    text_str_5='press SPACE to continue')
+        self.wait_for_press()
 
     ''' mvc '''
 
@@ -1242,7 +1231,9 @@ if __name__ == '__main__':
 
 
     '''
-    practice
+    ###############################
+     ##### PRACTICE #######
+    ###############################
     '''
     Experiment.practice_2()
 
