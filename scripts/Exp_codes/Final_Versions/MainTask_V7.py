@@ -50,14 +50,11 @@ else:
 if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
-'''
-'''
-
 # Choose the modality
-Instructions = False  # False = skip the instructions
-Practice_mood = False
+Instructions = True  # False = skip the instructions
+Practice_mood = True
 Experiment_mood = True
-MVC_mood = False  # To MVC or not to MVC, that is the question: False = skip MVC
+MVC_mood = True
 
 if Only_visual is True:
     MVC_mood = False
@@ -99,7 +96,7 @@ fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
 
-Wait_blocks = 3  # seconds to wait before restart each block
+Wait_blocks = 15  # seconds to wait before restart each block
 
 # Choose if having the feedback on the response
 Feedback = [1]
@@ -123,10 +120,10 @@ lim_no_force_high = 5
 lim_no_force_low = 5
 
 # the time window in which a response is possible
-response_window = 5
+response_window = 4
 
 # practice parameters
-num_task_practice = 7
+num_task_practice = 6
 
 # gradient colours (during force increase)
 Low_grad_col = 30
@@ -160,14 +157,14 @@ def pool_creation():
         else:
             ''' REAL EXPERIMENT '''
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 16  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
