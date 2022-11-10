@@ -959,8 +959,7 @@ class Motor_reproduction_task(object):
             if not self.redo_trial:
                 self.stimuli_display(2)
                 # second jitter
-                self.wait_code(0.5, force_condition=force_lvl, pr=Pr, indicator=indicator)
-                # self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
+                self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
                 if not self.redo_trial:
                     self.stimuli_display(3)
                     if not Only_visual:

@@ -54,10 +54,8 @@ if Only_visual is False and Ni_card is True:
 '''
 
 # Choose the modality
-Instructions = True  # False = skip the instructions
+Instructions = False  # False = skip the instructions
 Practice_mood = False
-# Practice_f = True  # False = Skip the practice
-# Practice_nf = True  # False = Skip the practice
 Experiment_mood = True
 MVC_mood = False  # To MVC or not to MVC, that is the question: False = skip MVC
 
@@ -869,7 +867,7 @@ class Motor_reproduction_task(object):
                     self.wait_code(1)
                     break
 
-            if indicator is True and force_condition == 0 and response_flag is False:
+            if indicator is False and force_condition == 0 and response_flag is False:
                 force = between_process_force_list[-1]
                 if force >= self.force_level[0] + self.force_margin_nf[pr]:
                     pygame.draw.circle(self.screen, BLACK,
@@ -919,6 +917,7 @@ class Motor_reproduction_task(object):
                 indicator = False
             else:
                 indicator = True
+
         self.Does_he_want_out()  # checks if ESCAPE was pressed
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
