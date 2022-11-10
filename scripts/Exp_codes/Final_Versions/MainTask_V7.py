@@ -104,11 +104,11 @@ Wait_blocks = 3  # seconds to wait before restart each block
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 1
-jit_high = 1.5
+# jit_low = 1
+# jit_high = 1.5
 # Choose the jitter between the fixation and the stimulus start
-rep_jit_low = 2
-rep_jit_high = 5
+# rep_jit_low = 2
+# rep_jit_high = 5
 
 # MVC parameters
 nr_MVC = 3
@@ -959,7 +959,8 @@ class Motor_reproduction_task(object):
             if not self.redo_trial:
                 self.stimuli_display(2)
                 # second jitter
-                self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
+                self.wait_code(0.5, force_condition=force_lvl, pr=Pr, indicator=indicator)
+                # self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
                 if not self.redo_trial:
                     self.stimuli_display(3)
                     if not Only_visual:
@@ -1081,8 +1082,6 @@ class Motor_reproduction_task(object):
         self.display_text_on_screen(text_str='You finished the Practice!',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
-
-    ''' mvc '''
 
     def MVC_collect(self):
         """
