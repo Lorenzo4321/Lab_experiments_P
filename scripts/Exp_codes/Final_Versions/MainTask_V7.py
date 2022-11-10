@@ -122,7 +122,7 @@ lim_no_force_low = 5
 # the time window in which a response is possible
 response_window = 4
 
-# practice parameters
+# practice paramete rs
 num_task_practice = 6
 
 # gradient colours (during force increase)
