@@ -65,7 +65,7 @@ if Only_visual is True:
     MVC_mood = False
 
 # Screen
-Full_screen = True
+Full_screen = False
 WIDTH = 1400
 HEIGHT = 700
 size = WIDTH, HEIGHT
@@ -581,6 +581,7 @@ class Motor_reproduction_task(object):
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_ons'])
+            self.new_clock = pylsl.local_clock()
         self.wait_code(Stimulus_length)
         self.permanent_display()
         if stim_nr == 1:
@@ -810,8 +811,19 @@ class Motor_reproduction_task(object):
             the foreperiod
             (foreperiod != False) this will happen.
             '''
-            if foreperiod is not False and abs(pylsl.local_clock() - timeout_end) >= foreperiod * 0.10:
-                response_flag = True
+            if foreperiod is not False:
+                if pylsl.local_clock() - self.new_clock <= 2:
+                    print(pylsl.local_clock() - self.new_clock)
+                    response_flag = True
+                elif pylsl.local_clock() - self.new_clock > 2:
+                    print(pylsl.local_clock() - self.new_clock)
+                    # response_flag = True
+                    self.screen.fill(Screen_Col)
+                    pygame.display.flip()
+                    self.redo_trial = True
+                    self.display_text_on_screen(text_str='Too slow! stay inside the response window')
+                    self.wait_code(1)
+                    break
 
             if indicator is True and force_condition > 0 and response_flag is False:
                 force = between_process_force_list[-1]
@@ -899,76 +911,6 @@ class Motor_reproduction_task(object):
                     self.display_text_on_screen('Redo trial')
                     self.wait_code(1)
                     break
-
-            # if indicator is True and response_flag is False:
-            #
-            #     force = between_process_force_list[-1]
-            #     # Force trials
-            #     if force >= self.force_level[1] + self.force_margin_f[pr]:
-            #         pygame.draw.circle(self.screen, BLACK,
-            #                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                            stim_circle_size, width=1)
-            #         clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
-            #         self.screen.set_clip(clip)
-            #         pygame.draw.circle(self.screen, RED,
-            #                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                            stim_circle_size)
-            #     elif force <= self.force_level[1] - self.force_margin_f[pr]:
-            #         pygame.draw.circle(self.screen, BLACK,
-            #                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                            stim_circle_size, width=1)
-            #         clip = pygame.Rect(
-            #             (0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
-            #         self.screen.set_clip(clip)
-            #         pygame.draw.circle(self.screen, RED,
-            #                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                            stim_circle_size)
-            #     # No force trials
-            #     elif force >= self.force_level[0] + self.force_margin_nf[pr]:
-            #         pygame.draw.circle(self.screen, BLACK,
-            #                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                            stim_circle_size, width=1)
-            #         clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
-            #         self.screen.set_clip(clip)
-            #         pygame.draw.circle(self.screen, RED,
-            #                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                            stim_circle_size)
-            #     elif force <= self.force_level[0] - self.force_margin_nf[pr]:
-            #         pygame.draw.circle(self.screen, BLACK,
-            #                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                            stim_circle_size, width=1)
-            #         clip = pygame.Rect(
-            #             (0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
-            #         self.screen.set_clip(clip)
-            #         pygame.draw.circle(self.screen, RED,
-            #                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                            stim_circle_size)
-            #
-            #     self.screen.set_clip(None)
-            #     pygame.display.flip()
-            #     self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-            #     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-            #     self.wait_code(0.2)
-            #     self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-            #     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-            #     self.redo_trial = True
-            #     self.display_text_on_screen('Redo trial')
-            #     self.wait_code(1)
-            #     break
-
-            if  response_flag is False and abs(pylsl.local_clock() - timeout_end) > 2:
-                # response_flag = True
-                self.screen.fill(Screen_Col)
-                pygame.display.flip()
-                # self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                # self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                # self.wait_code(0.2)
-                # self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                # self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                self.redo_trial = True
-                self.display_text_on_screen(text_str='Too slow! stay inside the response window')
-                self.wait_code(1)
-                break
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
         #  Main function collecting all the other functions useful for a trial
