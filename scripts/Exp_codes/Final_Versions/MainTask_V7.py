@@ -99,7 +99,7 @@ fixation_time = 0.4  # amount of time the fixation point is displayed
 inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
 
-Wait_blocks = 20  # seconds to wait before restart each block
+Wait_blocks = 3  # seconds to wait before restart each block
 
 # Choose if having the feedback on the response
 Feedback = [1]
@@ -122,8 +122,11 @@ lim_force_low = 23
 lim_no_force_high = 5
 lim_no_force_low = 5
 
-# the time window in which a response is allow
-response_window = 10
+# the time window in which a response is possible
+response_window = 5
+
+# practice parameters
+num_task_practice = 7
 
 # gradient colours (during force increase)
 Low_grad_col = 30
@@ -138,8 +141,6 @@ Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
 foreperiods_pool = []
 nr_blocks = []
-# practice parameters
-num_task_practice = 10
 
 
 def pool_creation():
@@ -715,8 +716,7 @@ class Motor_reproduction_task(object):
             self.redo_trial = False
             self.practice_task(condition, indicator)
 
-    def force_calibration(self, force_lvl, zone, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY, pr=False,
-                          foreperiod=0):
+    def force_calibration(self, force_lvl, zone, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY, pr=False, foreperiod=0):
         """
         Shows a force calibration bar.
         Receives data from the NI_data_collection process.
@@ -796,7 +796,7 @@ class Motor_reproduction_task(object):
             self.wait_code(after_response_time, indicator=True, force_condition=force_lvl, pr=pr,
                            foreperiod=foreperiod)
 
-    def wait_code(self, wait_period, indicator=False, force_condition=0, pr=1, foreperiod=False):
+    def wait_code(self, wait_period,  indicator=False, force_condition=0, pr=1, foreperiod=False):
         response_flag = False
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
@@ -813,10 +813,10 @@ class Motor_reproduction_task(object):
             (foreperiod != False) this will happen.
             '''
             if foreperiod is not False:
-                if pylsl.local_clock() - self.new_clock <= response_window:
+                if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
                     print(pylsl.local_clock() - self.new_clock)
                     response_flag = True
-                elif pylsl.local_clock() - self.new_clock > response_window:
+                elif pylsl.local_clock() - self.new_clock > foreperiod + response_window:
                     print(pylsl.local_clock() - self.new_clock)
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
