@@ -139,7 +139,6 @@ Pre_stim_ITI = []
 foreperiods_pool = []
 nr_blocks = []
 
-
 def pool_creation():
     global force_pool
     global force_pool_PR

@@ -1236,7 +1236,7 @@ if __name__ == '__main__':
      ##### PRACTICE #######
     ###############################
     '''
-    Experiment.practice_2()
+    # Experiment.practice_2()
 
     '''
     ###############################
