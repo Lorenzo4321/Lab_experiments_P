@@ -53,8 +53,6 @@ if Only_visual is False and Ni_card is True:
 '''
 '''
 
-
-
 # Choose the modality
 Instructions = True  # False = skip the instructions
 Practice_f = True  # False = Skip the practice
@@ -140,6 +138,7 @@ foreperiods_pool = []
 nr_blocks = []
 # practice parameters
 num_task_practice = 10
+
 
 def pool_creation():
     global force_pool
@@ -617,7 +616,7 @@ class Motor_reproduction_task(object):
                                stim_circle_size - 1)
             pygame.display.flip()
             calibration = self.Does_he_want_out(manual=True)
-            if practice_part in [2,3,4] and force > force_lvl+0.2:
+            if practice_part in [2, 3, 4] and force > force_lvl + 0.2:
                 fixation_param = True
                 pygame.draw.circle(self.screen, RED,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -625,7 +624,7 @@ class Motor_reproduction_task(object):
                 pygame.display.flip()
                 pygame.time.wait(200)
 
-                if practice_part in [3,4]:
+                if practice_part in [3, 4]:
                     fixation_param = True
                     while fixation_param:
                         force = between_process_force_list[-1]
@@ -668,15 +667,15 @@ class Motor_reproduction_task(object):
 
     def practice_task(self, condition, indicator):
         self.redo_trial = False
-        trial_SOA = random.randint(1,2)
+        trial_SOA = random.randint(1, 2)
         PreStim = 0.5
         if condition == 'force':
             force_lvl = self.force_level[1]
         else:
             force_lvl = self.force_level[0]
         Feed_back = 1
-        Pr=0
-        Foreperiod = trial_SOA*2
+        Pr = 0
+        Foreperiod = trial_SOA * 2
 
         self.Does_he_want_out()  # checks if ESCAPE was pressed
 
@@ -696,10 +695,10 @@ class Motor_reproduction_task(object):
             # Force calibration start
             self.force_calibration(force_lvl, 1, pr=Pr, foreperiod=Foreperiod)
         # first jitter
-        self.wait_code(PreStim, indicator=indicator,force_condition=force_lvl, pr=Pr)
+        self.wait_code(PreStim, indicator=indicator, force_condition=force_lvl, pr=Pr)
         if not self.redo_trial:
             self.stimuli_display(1)
-            self.wait_code(trial_SOA, indicator=indicator,force_condition=force_lvl, pr=Pr)
+            self.wait_code(trial_SOA, indicator=indicator, force_condition=force_lvl, pr=Pr)
             if not self.redo_trial:
                 self.stimuli_display(2)
                 # second jitter
@@ -713,7 +712,8 @@ class Motor_reproduction_task(object):
             self.redo_trial = False
             self.practice_task(condition, indicator)
 
-    def force_calibration(self, force_lvl, zone, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY, pr=False, foreperiod=0):
+    def force_calibration(self, force_lvl, zone, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY, pr=False,
+                          foreperiod=0):
         """
         Shows a force calibration bar.
         Receives data from the NI_data_collection process.
@@ -992,10 +992,11 @@ class Motor_reproduction_task(object):
                                     text_str_2='Now we will make sure you can keep a stable force.',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen(text_str='We will do the same thing, only if you slightly change the amount of force - the circle will become red.',
-                                    text_str_2='If you put MORE force, the UPPER half will be red.',
-                                    text_str_3='If you put LESS force, the LOWER half will be red',
-                                    text_str_5='press SPACE to continue')
+        self.display_text_on_screen(
+            text_str='We will do the same thing, only if you slightly change the amount of force - the circle will become red.',
+            text_str_2='If you put MORE force, the UPPER half will be red.',
+            text_str_3='If you put LESS force, the LOWER half will be red',
+            text_str_5='press SPACE to continue')
         self.wait_for_press()
         self.display_text_on_screen(text_str='Try to stay as steady as possible.',
                                     text_str_5='press SPACE to continue')
@@ -1017,10 +1018,11 @@ class Motor_reproduction_task(object):
                                     text_str_3='Start counting the time from the GREY CIRCLE.',
                                     text_str_5='press SPACE to continue')
         self.wait_for_press()
-        self.display_text_on_screen(text_str='When you think the same amount of time has passed as between the BLACK DOTS,',
-                                    text_str_2='RELEASE THE SENSOR COMPLETELY.',
-                                    text_str_3='Try to keep the force as stable as possible untill you release.',
-                                    text_str_5='press SPACE to continue')
+        self.display_text_on_screen(
+            text_str='When you think the same amount of time has passed as between the BLACK DOTS,',
+            text_str_2='RELEASE THE SENSOR COMPLETELY.',
+            text_str_3='Try to keep the force as stable as possible untill you release.',
+            text_str_5='press SPACE to continue')
         self.wait_for_press()
 
         for i in range(5):
@@ -1053,9 +1055,10 @@ class Motor_reproduction_task(object):
             pygame.event.clear()
             self.practice_task('no_force', indicator=False)
             self.Does_he_want_out()
-        self.display_text_on_screen(text_str='During the experiment, some trial sequences will say FORCE before they start.',
-                                    text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we practiced.',
-                                    text_str_5='press SPACE to continue')
+        self.display_text_on_screen(
+            text_str='During the experiment, some trial sequences will say FORCE before they start.',
+            text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we practiced.',
+            text_str_5='press SPACE to continue')
         self.wait_for_press()
         self.display_text_on_screen(text_str='Some trial sequences will say NO FORCE before they start.',
                                     text_str_2='This means you need to USE THE SENSOR LIKE A BUTTON, like in the final part of the practice.',
@@ -1128,8 +1131,7 @@ class Motor_reproduction_task(object):
         # Relax period
         self.MVC_CSV.loc[MVC_trial_num, 'Press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!')
-        #self.wait_code(5)
-
+        # self.wait_code(5)
 
 
 if __name__ == '__main__':
@@ -1229,14 +1231,12 @@ if __name__ == '__main__':
         Experiment.force_margin_f = [1, 1]
         Experiment.force_margin_nf = [0.5, 0.5]
 
-
     '''
     ###############################
      ##### PRACTICE #######
     ###############################
     '''
     Experiment.practice_2()
-
 
     '''
     ###############################
