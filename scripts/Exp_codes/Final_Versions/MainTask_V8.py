@@ -962,7 +962,6 @@ class Motor_reproduction_task(object):
         for Active_trial in range(num_task_practice):
             pygame.event.clear()
             self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-            # self.run_trial('force', indicator=True)
             self.Does_he_want_out()
 
         self.practice_inst(practice_part=6)
@@ -970,7 +969,6 @@ class Motor_reproduction_task(object):
         for Active_trial in range(num_task_practice):
             pygame.event.clear()
             self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-            # self.run_trial('no_force', indicator=False)
             self.Does_he_want_out()
         self.practice_inst(practice_part=7)
 
@@ -1145,37 +1143,36 @@ if __name__ == '__main__':
         # This is the introductory
         Experiment.practice_2()
         # The practice trials use the same main experiment's triggers
-        # pool_creation()
-        # Experiment.practice_inst(practice_part=6)
-        # trigg_outlet.push_sample(['Pr_instr_f_start'])
-        # Experiment.force_instruction_practice()
-        # trigg_outlet.push_sample(['Pr_instr_f_end'])
-        #     # Experiment.ready_screen()
-        #
-        #     for Active_Block in range(len(foreperiods_pool_PR)):
-        #         for Active_trial in range(len(foreperiods_pool_PR[0])):
-        #             trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
-        #             Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
-        #             Trial_force = force_pool_PR[Active_Block, Active_trial]
-        #             Trial_feed = Feedback[0]
-        #             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-        #             Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-        #                                            index=False)
-        #         if Active_Block == len(foreperiods_pool_PR) - 1:
-        #             Experiment.display_text_on_screen(text_str='Good! You finished the practice',
-        #                                               text_str_2='to continue, Press SPACE key')
-        #             Experiment.wait_for_press()
-        #         else:
-        #             if Practice_nf is True:
-        #                 Practice = 1
-        #                 if Instructions is True:
-        #                     trigg_outlet.push_sample(['Pr_instr_nf_start'])
-        #                     Experiment.no_force_instruction_practice()
-        #                     trigg_outlet.push_sample(['Pr_instr_nf_end'])
-        #                 Experiment.ready_screen()
-        #                 trigg_outlet.push_sample(['Pr_instr_nf_start'])
-        #
-        # trigg_outlet.push_sample(['Pr_end'])
+        pool_creation()
+        trigg_outlet.push_sample(['Pr_instr_f_start'])
+        Experiment.practice_inst(practice_part=5)
+        trigg_outlet.push_sample(['Pr_instr_f_end'])
+
+        for Active_Block in range(len(foreperiods_pool_PR)):
+            for Active_trial in range(len(foreperiods_pool_PR[0])):
+                trial_SOA = foreperiods_pool_PR[Active_Block][Active_trial]
+                Trial_PreStim = Pre_stim_ITI_PR[Active_Block][Active_trial]
+                Trial_force = force_pool_PR[Active_Block][Active_trial]
+                Trial_feed = Feedback[0]
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                               index=False)
+            if Active_Block == len(foreperiods_pool_PR) - 1:
+                Experiment.display_text_on_screen(text_str='Good! You finished the practice',
+                                                  text_str_2='to continue, Press SPACE key')
+                Experiment.wait_for_press()
+            else:
+                if Practice_nf is True:
+                    Practice = 1
+                    if Instructions is True:
+                        trigg_outlet.push_sample(['Pr_instr_nf_start'])
+                        Experiment.practice_inst(practice_part=6)
+                        trigg_outlet.push_sample(['Pr_instr_nf_end'])
+                    Experiment.ready_screen()
+                    trigg_outlet.push_sample(['Pr_instr_nf_start'])
+
+    Experiment.practice_inst(practice_part=7)
+    trigg_outlet.push_sample(['Pr_end'])
 
     '''
     ###############################
