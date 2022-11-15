@@ -945,30 +945,31 @@ class Motor_reproduction_task(object):
         self.practice_inst(practice_part=3)
         self.practice_force_calibration(practice_part=3)
         self.practice_inst(practice_part=4)
-        for i in range(5):
+        for i in range(1):
             pygame.event.clear()
             self.practice_task('force', indicator=False)
             self.Does_he_want_out()
         self.wait_for_press()
 
-        # Foreperiod = random.randint(1, 2)
-        PreStim = 1.5
-        Feed_back = 1
-        Pr = 1
+        trial_SOA = random.randint(1, 2)
+        Trial_PreStim = 1.5
+        Trial_feed = 1
+        Practice = 1
+
         # # # Training with the 2 complete conditions
         self.practice_inst(practice_part=5)
-        force_lvl = self.force_level[1]
-        for i in range(num_task_practice):
+        Trial_force = self.force_level[1]
+        for Active_trial in range(num_task_practice):
             pygame.event.clear()
-            self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
+            self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
             # self.run_trial('force', indicator=True)
             self.Does_he_want_out()
 
         self.practice_inst(practice_part=6)
-        force_lvl = self.force_level[0]
-        for i in range(num_task_practice):
+        Trial_force = self.force_level[0]
+        for Active_trial in range(num_task_practice):
             pygame.event.clear()
-            self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
+            self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
             # self.run_trial('no_force', indicator=False)
             self.Does_he_want_out()
         self.practice_inst(practice_part=7)
