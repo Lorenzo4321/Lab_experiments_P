@@ -113,7 +113,7 @@ MVC_window = 3
 MVC_threshold = 0.5  # what is the limited force to be considered a press
 
 # Force parameters
-used_force = 30  # % of the MVC average
+level_of_force = 30  # % of the MVC average
 lim_force_high = 23
 lim_force_low = 23
 lim_no_force_high = 5
@@ -217,7 +217,6 @@ if not Only_visual and Ni_card is True:
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
-
 elif not Only_visual and Ni_card is False:
     def fake_data(between_process_force_list):
         """
@@ -245,11 +244,11 @@ class Motor_reproduction_task(object):
         else:
             self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
-        self.font = pygame.font.SysFont("Arial", 30)
-        self.colors = {'Blue': BLUE, "Red": RED}
+        self.font = pygame.font.SysFont("Georgia", 30)
+        # self.colors = {'Blue': BLUE, "Red": RED}
         self.total_trial_num = 0
         self.cur_key = ''
-        self.trigg_outlet = ''
+        self.trigg_outlet = trigg_outlet
 
         # experiments parameters
         self.screen_centery = self.screen.get_rect().centery
@@ -265,42 +264,71 @@ class Motor_reproduction_task(object):
         self.force_margin_f = False  # updates later
         self.force_margin_nf = False  # updates later
 
+    """
+    BASE SCREENS
+    """
+
     def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
 
         self.screen.fill(Screen_Col)
         pygame.display.flip()
 
-        text = self.font.render(text_str, True, text_color)
-        textrect = text.get_rect()
-        textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery - 50
-        self.screen.blit(text, textrect)
-
-        text = self.font.render(text_str_2, True, text_color)
-        textrect = text.get_rect()
-        textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery
-        self.screen.blit(text, textrect)
-
-        text = self.font.render(text_str_3, True, text_color)
-        textrect = text.get_rect()
-        textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 50
-        self.screen.blit(text, textrect)
-
-        text = self.font.render(text_str_4, True, text_color)
-        textrect = text.get_rect()
-        textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 100
-        self.screen.blit(text, textrect)
-
-        text = self.font.render(text_str_5, True, text_color)
-        textrect = text.get_rect()
-        textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 150
-        self.screen.blit(text, textrect)
+        for i in range(0, 5):
+            if i == 1:
+                text = self.font.render(text_str, True, text_color)
+            elif i == 2:
+                text = self.font.render(text_str_2, True, text_color)
+            elif i == 3:
+                text = self.font.render(text_str_3, True, text_color)
+            elif i == 4:
+                text = self.font.render(text_str_4, True, text_color)
+            else:
+                text = self.font.render(text_str_5, True, text_color)
+            textrect = text.get_rect()
+            textrect.centerx = self.screen.get_rect().centerx
+            if i == 1:
+                textrect.centery = self.screen.get_rect().centery - 50
+            elif i == 2:
+                textrect.centery = self.screen.get_rect().centery
+            elif i == 3:
+                textrect.centery = self.screen.get_rect().centery + 50
+            elif i == 4:
+                textrect.centery = self.screen.get_rect().centery + 100
+            else:
+                textrect.centery = self.screen.get_rect().centery + 150
 
         pygame.display.flip()
+
+        # text = self.font.render(text_str, True, text_color)
+        # textrect = text.get_rect()
+        # textrect.centerx = self.screen.get_rect().centerx
+        # textrect.centery = self.screen.get_rect().centery - 50
+        # self.screen.blit(text, textrect)
+        #
+        # text = self.font.render(text_str_2, True, text_color)
+        # textrect = text.get_rect()
+        # textrect.centerx = self.screen.get_rect().centerx
+        # textrect.centery = self.screen.get_rect().centery
+        # self.screen.blit(text, textrect)
+        #
+        # text = self.font.render(text_str_3, True, text_color)
+        # textrect = text.get_rect()
+        # textrect.centerx = self.screen.get_rect().centerx
+        # textrect.centery = self.screen.get_rect().centery + 50
+        # self.screen.blit(text, textrect)
+        #
+        # text = self.font.render(text_str_4, True, text_color)
+        # textrect = text.get_rect()
+        # textrect.centerx = self.screen.get_rect().centerx
+        # textrect.centery = self.screen.get_rect().centery + 100
+        # self.screen.blit(text, textrect)
+        #
+        # text = self.font.render(text_str_5, True, text_color)
+        # textrect = text.get_rect()
+        # textrect.centerx = self.screen.get_rect().centerx
+        # textrect.centery = self.screen.get_rect().centery + 150
+        # self.screen.blit(text, textrect)
+        # pygame.display.flip()
 
     def wait_for_press(self):
         """
@@ -337,6 +365,10 @@ class Motor_reproduction_task(object):
                             if app.Keyboard_var != 0:
                                 os.system("taskkill /f /im Keyboard.exe")
                         quit()
+
+    """
+    INSTRUCTIONS
+    """
 
     def MVC_instructions(self):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
@@ -498,6 +530,10 @@ class Motor_reproduction_task(object):
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
+    """
+    BASIC DEFINITIONS
+    """
+
     def Does_he_want_out(self, manual=False):
         """
         Checks last pygame events to see if ESCAPE button was presses.
@@ -534,6 +570,77 @@ class Motor_reproduction_task(object):
                         flag = False
 
             return flag
+
+    """
+    MVC DEFINITIONS
+    """
+
+    def MVC_collect(self):
+        """
+        Create the bar on the screen and collect each time the mean of the force
+        """
+        MVC_press = []
+        t_end = pylsl.local_clock() + MVC_window
+        self.screen.fill(Screen_Col)
+        pygame.display.flip()
+        while pylsl.local_clock() < t_end:
+            # create bar
+            self.screen.fill(Screen_Col)
+            pygame.draw.rect(self.screen, (0, 0, 0), [self.screen.get_rect().centerx - 80,
+                                                      self.screen.get_rect().centery - 255,
+                                                      160, 510])
+            pygame.draw.rect(self.screen, (243, 188, 61), [self.screen.get_rect().centerx - 75,
+                                                           self.screen.get_rect().centery - 250,
+                                                           150, 500])
+            force = between_process_force_list[-1]
+            pygame.draw.line(self.screen, RED,
+                             (self.screen.get_rect().centerx - 75, self.screen_centery + 250 - (force * 50)),
+                             (self.screen.get_rect().centerx + 75, self.screen_centery + 250 - (force * 50)),
+                             width=2)
+            pygame.display.flip()
+            force = between_process_force_list[-1]
+            # Collect the force
+            MVC_press.append(force)
+            pygame.display.flip()
+            self.wait_code(0.08)
+            # Exiting if keys are pressed
+            event = pygame.event.get()
+            if len(event) != 0:
+                if event[-1].type == pygame.KEYDOWN or event[-1].type == pygame.KEYUP:
+                    if event[-1].key == pygame.K_ESCAPE:
+                        pygame.display.quit()
+                        pygame.quit()
+                        exit()
+        # [x for x in MVC_press if x > MVC_threshold]
+        self.subj_MVC.append(np.mean(MVC_press))
+        print(self.subj_MVC)
+
+    def MVC_trial(self, MVC_trial_num):
+        self.Does_he_want_out()
+        self.MVC_CSV.loc[MVC_trial_num, 'Trial'] = MVC_trial_num
+        self.display_text_on_screen(text_str='To start the trial, press space!')
+        self.wait_for_press()
+        self.display_text_on_screen(text_str='Ready?')
+        self.wait_code(1.5)
+        self.display_text_on_screen(text_str='3')
+        self.wait_code(1)
+        self.display_text_on_screen(text_str='2')
+        self.wait_code(1)
+        self.display_text_on_screen(text_str='1')
+        self.wait_code(1)
+        self.display_text_on_screen(text_str='PRESS!')
+        self.wait_code(1)
+        self.trigg_outlet.push_sample(["MVC_press_start"])
+        self.MVC_collect()
+        self.trigg_outlet.push_sample(['MVC_press_end'])
+        # Relax period
+        self.MVC_CSV.loc[MVC_trial_num, 'Press_end'] = pylsl.local_clock()
+        self.display_text_on_screen(text_str='RELAX!')
+        # self.wait_code(5)
+
+    """
+    EXPERIMENT DEFINITIONS
+    """
 
     def permanent_display(self, color=Permanent_color, size=Permanent_size):
         """
@@ -825,53 +932,6 @@ class Motor_reproduction_task(object):
                 self.wait_code(1)
                 break
 
-    def practice_task(self, condition, indicator):
-        self.redo_trial = False
-        trial_SOA = random.randint(1, 2)
-        PreStim = 1.5
-        if condition == 'force':
-            force_lvl = self.force_level[1]
-        else:
-            force_lvl = self.force_level[0]
-        Feed_back = 1
-        Pr = 0
-        Foreperiod = trial_SOA * 2
-
-        self.Does_he_want_out()  # checks if ESCAPE was pressed
-
-        # which level of force to use
-        if condition == 'force':
-            self.display_text_on_screen(text_str='FORCE')
-            self.wait_code(0.8)
-            self.display_text_on_screen(text_str='PRESS')
-            self.wait_code(0.6)
-        else:
-            self.display_text_on_screen(text_str='NO FORCE')
-            self.wait_code(0.8)
-
-        # permanent display
-        self.permanent_display()
-        if not Only_visual:
-            # Force calibration start
-            self.force_calibration(force_lvl, 1, pr=Pr, foreperiod=Foreperiod)
-        # first jitter
-        self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
-        if not self.redo_trial:
-            self.stimuli_display(1)
-            self.wait_code(trial_SOA, force_condition=force_lvl, pr=Pr, indicator=indicator)
-            if not self.redo_trial:
-                self.stimuli_display(2)
-                # second jitter
-                self.wait_code(1, force_condition=force_lvl, pr=Pr, indicator=indicator)
-                if not self.redo_trial:
-                    self.stimuli_display(3)
-                    if not Only_visual:
-                        # Force calibration end
-                        self.force_calibration(force_lvl, 2, pr=Pr, foreperiod=Foreperiod)
-        if self.redo_trial:
-            self.redo_trial = False
-            self.practice_task(condition, indicator)
-
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
         if Pr == 1:
@@ -945,98 +1005,45 @@ class Motor_reproduction_task(object):
         self.practice_inst(practice_part=3)
         self.practice_force_calibration(practice_part=3)
         self.practice_inst(practice_part=4)
-        for i in range(1):
-            pygame.event.clear()
-            self.practice_task('force', indicator=False)
-            self.Does_he_want_out()
-        self.wait_for_press()
 
         trial_SOA = random.randint(1, 2)
         Trial_PreStim = 1.5
         Trial_feed = 1
         Practice = 1
 
-        # # # Training with the 2 complete conditions
-        self.practice_inst(practice_part=5)
-        Trial_force = self.force_level[1]
-        for Active_trial in range(num_task_practice):
+        force_lvl = self.force_level[0]
+
+        for i in range(1):
             pygame.event.clear()
-            self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+            # self.practice_task('force', indicator=False)
+            self.force_calibration(force_lvl, 1, Practice, trial_SOA)
+            self.stimuli_display(1)
+            self.stimuli_display(2)
+            self.stimuli_display(3)
+            self.force_calibration(force_lvl, 2, Practice, trial_SOA)
             self.Does_he_want_out()
-
-        self.practice_inst(practice_part=6)
-        Trial_force = self.force_level[0]
-        for Active_trial in range(num_task_practice):
-            pygame.event.clear()
-            self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-            self.Does_he_want_out()
-        self.practice_inst(practice_part=7)
-
-    def MVC_collect(self):
-        """
-        Create the bar on the screen and collect each time the mean of the force
-        """
-        MVC_press = []
-        t_end = pylsl.local_clock() + MVC_window
-        self.screen.fill(Screen_Col)
-        pygame.display.flip()
-        while pylsl.local_clock() < t_end:
-            self.screen.fill(Screen_Col)
-            pygame.draw.rect(self.screen, (0, 0, 0), [self.screen.get_rect().centerx - 80,
-                                                      self.screen.get_rect().centery - 255,
-                                                      160, 510])
-            pygame.draw.rect(self.screen, (243, 188, 61), [self.screen.get_rect().centerx - 75,
-                                                           self.screen.get_rect().centery - 250,
-                                                           150, 500])
-            force = between_process_force_list[-1]
-            pygame.draw.line(self.screen, RED,
-                             (self.screen.get_rect().centerx - 75, self.screen_centery + 250 - (force * 50)),
-                             (self.screen.get_rect().centerx + 75, self.screen_centery + 250 - (force * 50)),
-                             width=2)
-            pygame.display.flip()
-            force = between_process_force_list[-1]
-            # Collect the force
-            MVC_press.append(force)
-            pygame.display.flip()
-            pygame.time.delay(80)
-            # Exiting if keys are pressed
-            event = pygame.event.get()
-            if len(event) != 0:
-                if event[-1].type == pygame.KEYDOWN or event[-1].type == pygame.KEYUP:
-                    if event[-1].key == pygame.K_SPACE:
-                        self.trigg_outlet.push_sample(['calibration_end'])
-                    if event[-1].key == pygame.K_ESCAPE:
-                        pygame.display.quit()
-                        pygame.quit()
-                        exit()
-        self.subj_MVC.append(np.mean(MVC_press))
-        print(self.subj_MVC)
-
-    def MVC_trial(self, MVC_trial_num):
-        self.Does_he_want_out()
-        self.MVC_CSV.loc[MVC_trial_num, 'Trial'] = MVC_trial_num
-        self.display_text_on_screen(text_str='To start the trial, press space!')
         self.wait_for_press()
-        self.display_text_on_screen(text_str='Ready?')
-        self.wait_code(1.5)
-        self.display_text_on_screen(text_str='3')
-        self.wait_code(1)
-        self.display_text_on_screen(text_str='2')
-        self.wait_code(1)
-        self.display_text_on_screen(text_str='1')
-        self.wait_code(1)
-        self.display_text_on_screen(text_str='PRESS!')
-        self.wait_code(1)
-        self.trigg_outlet.push_sample(['MVC_press_start'])
-        self.MVC_collect()
-        self.trigg_outlet.push_sample(['MVC_press_end'])
-        # Relax period
-        self.MVC_CSV.loc[MVC_trial_num, 'Press_end'] = pylsl.local_clock()
-        self.display_text_on_screen(text_str='RELAX!')
-        # self.wait_code(5)
+
+        # # # # Training with the 2 complete conditions
+        # self.practice_inst(practice_part=5)
+        # Trial_force = self.force_level[1]
+        # for Active_trial in range(num_task_practice):
+        #     pygame.event.clear()
+        #     self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+        #     self.Does_he_want_out()
+        #
+        # self.practice_inst(practice_part=6)
+        # Trial_force = self.force_level[0]
+        # for Active_trial in range(num_task_practice):
+        #     pygame.event.clear()
+        #     self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+        #     self.Does_he_want_out()
+        # self.practice_inst(practice_part=7)
 
 
 if __name__ == '__main__':
+
+    ''' CREATION TRIGGER STREAM'''
 
     trigg_info = pylsl.stream_info('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
     trigg_outlet = pylsl.stream_outlet(trigg_info)
@@ -1052,7 +1059,7 @@ if __name__ == '__main__':
 
     if not Only_visual:
         if Display2_pc is True:
-            app = App(LabRecorder_path, '', Ni_collect_process)
+            app = App(LabRecorder_path, "", Ni_collect_process)
         else:
             app = App(LabRecorder_path, "", Ni_collect_process)
 
@@ -1078,15 +1085,6 @@ if __name__ == '__main__':
                     quit()
             else:
                 s = socket.create_connection(("", 22345))
-
-            # message if Keyboard is not activated
-            if app.Keyboard_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='Keyboard.exe is not active. \n Do you wish to proceed?', )
-                if result is False:
-                    quit()
 
         else:
             quit()
@@ -1122,7 +1120,7 @@ if __name__ == '__main__':
 
         trigg_outlet.push_sample(['MVC_end'])
         #  Force levels (calibrated on the subjects' MVC)
-        Experiment.force_level = [0, (Experiment.subj_MVC * used_force) / 100]
+        Experiment.force_level = [0, (Experiment.subj_MVC * level_of_force) / 100]
         Experiment.force_margin_f = [(Experiment.subj_MVC * lim_force_low) / 100,
                                      (Experiment.subj_MVC * lim_force_high) / 100]
         Experiment.force_margin_nf = [(Experiment.subj_MVC * lim_no_force_low) / 100,
