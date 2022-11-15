@@ -2,6 +2,52 @@
 
 
 
+
+
+# permanent display
+self.permanent_display()
+if not Only_visual:
+    # Force calibration start
+    self.force_calibration(force_lvl, 1, pr=Pr, foreperiod=Foreperiod)
+# first jitter
+self.wait_code(PreStim, indicator=indicator, force_condition=force_lvl, pr=Pr)
+if not self.redo_trial:
+    self.stimuli_display(1)
+    self.wait_code(trial_SOA, indicator=indicator, force_condition=force_lvl, pr=Pr)
+    if not self.redo_trial:
+        self.stimuli_display(2)
+        # second jitter
+        self.wait_code(1, indicator=indicator, force_condition=force_lvl, pr=Pr)
+        if not self.redo_trial:
+            self.stimuli_display(3)
+            if not Only_visual:
+                # Force calibration end
+                self.force_calibration(force_lvl, 2, pr=Pr, foreperiod=Foreperiod)
+if self.redo_trial:
+    self.redo_trial = False
+    self.practice_task(condition, indicator)
+
+# permanent display
+self.permanent_display()
+if not Only_visual:
+    # Force calibration start
+    self.force_calibration(force_lvl, 1, pr=Pr, foreperiod=Foreperiod)
+# first jitter
+self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
+if not self.redo_trial:
+    self.stimuli_display(1)
+    self.wait_code(trial_SOA, force_condition=force_lvl, pr=Pr, indicator=indicator)
+    if not self.redo_trial:
+        self.stimuli_display(2)
+        # second jitter
+        self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
+        if not self.redo_trial:
+            self.stimuli_display(3)
+            if not Only_visual:
+                # Force calibration end
+                self.force_calibration(force_lvl, 2, pr=Pr, foreperiod=Foreperiod)
+
+
 def force_calibration(self, force_lvl, zone, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY, pr=False, foreperiod=0):
     self.permanent_display()
     pygame.event.clear()

@@ -998,9 +998,6 @@ if __name__ == '__main__':
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
-                # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                #                                index=False)
-
             if Active_Block == len(foreperiods_pool_PR) - 1:
                 Experiment.display_text_on_screen(text_str='Good! You finished the practice',
                                                   text_str_2='to continue, Press SPACE key')
@@ -1036,9 +1033,6 @@ if __name__ == '__main__':
                 if not Only_visual:
                     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
-                    # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                    #                                index=False)
-
             if Active_Block == len(foreperiods_pool) - 1:
                 Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
                                                   text_str_5='to continue, Press SPACE key')

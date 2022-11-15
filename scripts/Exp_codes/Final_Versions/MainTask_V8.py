@@ -54,13 +54,13 @@ if Only_visual is False and Ni_card is True:
 Instructions = True  # False = skip the instructions
 Practice_mood = True
 Experiment_mood = True
-MVC_mood = True
+MVC_mood = False
 
 if Only_visual is True:
     MVC_mood = False
 
 # Screen
-Full_screen = True
+Full_screen = False
 WIDTH = 1400
 HEIGHT = 700
 size = WIDTH, HEIGHT
@@ -151,7 +151,7 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             foreperiods = [2.5]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 6  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
@@ -364,9 +364,9 @@ class Motor_reproduction_task(object):
             text_str_5='To start the test, press SPACE')
         self.wait_for_press()
 
-    def practice_inst(self, Pr_part):
+    def practice_inst(self, practice_part):
 
-        if Pr_part == 1:
+        if practice_part == 1:
             self.display_text_on_screen(text_str='We will start with a short practice.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -381,7 +381,7 @@ class Motor_reproduction_task(object):
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
 
-        if Pr_part == 2:
+        if practice_part == 2:
             self.display_text_on_screen(text_str='Great!',
                                         text_str_2='Now, you will have the same circle, but when you reach a specific amount of force,',
                                         text_str_3='a red dot will appear.',
@@ -392,8 +392,7 @@ class Motor_reproduction_task(object):
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
 
-        if Pr_part == 3:
-            self.practice_force_calibration(practice_part=2)
+        if practice_part == 3:
             self.display_text_on_screen(text_str='Wonderful!',
                                         text_str_2='Now we will make sure you can keep a stable force.',
                                         text_str_5='press SPACE to continue')
@@ -409,7 +408,7 @@ class Motor_reproduction_task(object):
             self.wait_for_press()
             self.practice_force_calibration(practice_part=3)
 
-        if Pr_part == 4:
+        if practice_part == 4:
             self.display_text_on_screen(text_str='Amazing!',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -433,7 +432,7 @@ class Motor_reproduction_task(object):
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
 
-        if Pr_part == 5:
+        if practice_part == 5:
             self.display_text_on_screen(text_str='Perfect!',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -444,7 +443,7 @@ class Motor_reproduction_task(object):
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
 
-        if Pr_part == 6:
+        if practice_part == 6:
             self.display_text_on_screen(text_str='Magnificant! Now for the last and easy part.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -453,7 +452,7 @@ class Motor_reproduction_task(object):
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
 
-        if Pr_part == 7:
+        if practice_part == 7:
             self.display_text_on_screen(
                 text_str='During the experiment, some trial sequences will say FORCE before they start.',
                 text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we practiced.',
@@ -596,11 +595,11 @@ class Motor_reproduction_task(object):
         #####################
         '''
 
-
     def practice_force_calibration(self, practice_part, pr=1):
+
         self.permanent_display()
         pygame.event.clear()
-        force_lvl = self.force_level[1] # static force level
+        force_lvl = self.force_level[1]
         calibration = True
         while calibration:
             force = between_process_force_list[-1]
@@ -829,7 +828,7 @@ class Motor_reproduction_task(object):
     def practice_task(self, condition, indicator):
         self.redo_trial = False
         trial_SOA = random.randint(1, 2)
-        PreStim = 0.5
+        PreStim = 1.5
         if condition == 'force':
             force_lvl = self.force_level[1]
         else:
@@ -856,14 +855,14 @@ class Motor_reproduction_task(object):
             # Force calibration start
             self.force_calibration(force_lvl, 1, pr=Pr, foreperiod=Foreperiod)
         # first jitter
-        self.wait_code(PreStim, indicator=indicator, force_condition=force_lvl, pr=Pr)
+        self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
         if not self.redo_trial:
             self.stimuli_display(1)
-            self.wait_code(trial_SOA, indicator=indicator, force_condition=force_lvl, pr=Pr)
+            self.wait_code(trial_SOA, force_condition=force_lvl, pr=Pr, indicator=indicator)
             if not self.redo_trial:
                 self.stimuli_display(2)
                 # second jitter
-                self.wait_code(1, indicator=indicator, force_condition=force_lvl, pr=Pr)
+                self.wait_code(1, force_condition=force_lvl, pr=Pr, indicator=indicator)
                 if not self.redo_trial:
                     self.stimuli_display(3)
                     if not Only_visual:
@@ -874,12 +873,13 @@ class Motor_reproduction_task(object):
             self.practice_task(condition, indicator)
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
-        #  Main function collecting all the other functions useful for a trial
-        if Pr == 0:
-            if force_lvl == self.force_level[0]:
-                indicator = False
-            else:
-                indicator = True
+
+        # if Pr == 0:
+        #     if force_lvl == self.force_level[0]:
+        #         indicator = False
+        #     else:
+        #         indicator = True
+
         self.Does_he_want_out()  # checks if ESCAPE was pressed
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
@@ -938,25 +938,40 @@ class Motor_reproduction_task(object):
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
     def practice_2(self):
+        self.practice_inst(practice_part=1)
         self.practice_force_calibration(practice_part=1)
+        self.practice_inst(practice_part=2)
         self.practice_force_calibration(practice_part=2)
+        self.practice_inst(practice_part=3)
         self.practice_force_calibration(practice_part=3)
-
+        self.practice_inst(practice_part=4)
         for i in range(5):
             pygame.event.clear()
             self.practice_task('force', indicator=False)
             self.Does_he_want_out()
         self.wait_for_press()
-        # Training with the 2 complete conditions
+
+        # Foreperiod = random.randint(1, 2)
+        PreStim = 1.5
+        Feed_back = 1
+        Pr = 1
+        # # # Training with the 2 complete conditions
+        self.practice_inst(practice_part=5)
+        force_lvl = self.force_level[1]
         for i in range(num_task_practice):
             pygame.event.clear()
-            self.practice_task('force', indicator=True)
+            self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
+            # self.run_trial('force', indicator=True)
             self.Does_he_want_out()
 
+        self.practice_inst(practice_part=6)
+        force_lvl = self.force_level[0]
         for i in range(num_task_practice):
             pygame.event.clear()
-            self.practice_task('no_force', indicator=False)
+            self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
+            # self.run_trial('no_force', indicator=False)
             self.Does_he_want_out()
+        self.practice_inst(practice_part=7)
 
     def MVC_collect(self):
         """
@@ -1020,7 +1035,6 @@ class Motor_reproduction_task(object):
         self.MVC_CSV.loc[MVC_trial_num, 'Press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!')
         # self.wait_code(5)
-
 
 
 if __name__ == '__main__':
@@ -1092,7 +1106,7 @@ if __name__ == '__main__':
      ##### MVC task #######
     ###############################
     '''
-    if Practice_mood is True:
+    if MVC_mood is True:
         trigg_outlet.push_sample(['MVC_start'])
         MVC_trial_num = 1
         trigg_outlet.push_sample(['MVC_instr_start'])
@@ -1126,7 +1140,41 @@ if __name__ == '__main__':
     ###############################
     '''
     if Practice_mood is True:
+        # trigg_outlet.push_sample(['Pr_start'])
+        # This is the introductory
         Experiment.practice_2()
+        # The practice trials use the same main experiment's triggers
+        # pool_creation()
+        # Experiment.practice_inst(practice_part=6)
+        # trigg_outlet.push_sample(['Pr_instr_f_start'])
+        # Experiment.force_instruction_practice()
+        # trigg_outlet.push_sample(['Pr_instr_f_end'])
+        #     # Experiment.ready_screen()
+        #
+        #     for Active_Block in range(len(foreperiods_pool_PR)):
+        #         for Active_trial in range(len(foreperiods_pool_PR[0])):
+        #             trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
+        #             Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
+        #             Trial_force = force_pool_PR[Active_Block, Active_trial]
+        #             Trial_feed = Feedback[0]
+        #             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+        #             Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+        #                                            index=False)
+        #         if Active_Block == len(foreperiods_pool_PR) - 1:
+        #             Experiment.display_text_on_screen(text_str='Good! You finished the practice',
+        #                                               text_str_2='to continue, Press SPACE key')
+        #             Experiment.wait_for_press()
+        #         else:
+        #             if Practice_nf is True:
+        #                 Practice = 1
+        #                 if Instructions is True:
+        #                     trigg_outlet.push_sample(['Pr_instr_nf_start'])
+        #                     Experiment.no_force_instruction_practice()
+        #                     trigg_outlet.push_sample(['Pr_instr_nf_end'])
+        #                 Experiment.ready_screen()
+        #                 trigg_outlet.push_sample(['Pr_instr_nf_start'])
+        #
+        # trigg_outlet.push_sample(['Pr_end'])
 
     '''
     ###############################

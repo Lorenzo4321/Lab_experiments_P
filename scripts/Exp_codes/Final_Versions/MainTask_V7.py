@@ -1136,10 +1136,8 @@ class Motor_reproduction_task(object):
         self.trigg_outlet.push_sample(['MVC_press_start'])
         self.MVC_collect()
         self.trigg_outlet.push_sample(['MVC_press_end'])
-        # Relax period
         self.MVC_CSV.loc[MVC_trial_num, 'Press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!')
-        # self.wait_code(5)
 
 
 if __name__ == '__main__':
