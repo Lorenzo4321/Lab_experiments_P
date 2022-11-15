@@ -1,22 +1,18 @@
 # External packages
-import time
-import os
-import pygame
-import random
-import pandas as pd
-import tkinter as tk
-from tkinter import messagebox
 import multiprocessing
-import nidaqmx
-from nidaqmx import constants
-from nidaqmx.constants import TerminalConfiguration, AcquisitionType
-from sys import exit
+import os
+import random
 import socket
-import pylsl
+import time
+import tkinter as tk
+from sys import exit
+from tkinter import messagebox
+import nidaqmx
 import numpy as np
-import itertools
-import subprocess
-import matplotlib.pyplot as plt
+import pandas as pd
+import pygame
+import pylsl
+from nidaqmx.constants import TerminalConfiguration, AcquisitionType
 
 at_lab = True
 Display2_pc = True
@@ -139,6 +135,7 @@ Pre_stim_ITI = []
 foreperiods_pool = []
 nr_blocks = []
 
+
 def pool_creation():
     global force_pool
     global force_pool_PR
@@ -233,7 +230,7 @@ elif not Only_visual and Ni_card is False:
             between_process_force_list.append(fake_force)
 
 
-class Motor_reproduction_task(object):
+class MotorReproductionTask(object):
 
     def __init__(self):
         pygame.init()
@@ -264,9 +261,7 @@ class Motor_reproduction_task(object):
         self.force_margin_f = False  # updates later
         self.force_margin_nf = False  # updates later
 
-    """
-    BASE SCREENS
-    """
+    """ BASE SCREENS """
 
     def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
 
@@ -366,9 +361,7 @@ class Motor_reproduction_task(object):
                                 os.system("taskkill /f /im Keyboard.exe")
                         quit()
 
-    """
-    INSTRUCTIONS
-    """
+    """ INSTRUCTIONS """
 
     def MVC_instructions(self):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
@@ -402,8 +395,9 @@ class Motor_reproduction_task(object):
             self.display_text_on_screen(text_str='We will start with a short practice.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='First, we will get familiar with the force element of the experiment.',
-                                        text_str_5='press SPACE to continue')
+            self.display_text_on_screen(
+                text_str='First, we will get familiar with the force element of the experiment.',
+                text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='You will see a circle.',
                                         text_str_2='The stroger you press on the sensor the darker it will get.',
@@ -419,9 +413,10 @@ class Motor_reproduction_task(object):
                                         text_str_3='a red dot will appear.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen('This red dot in the middle tells you that you reached the right amount of force.',
-                                        text_str_2='Try to FEEL AT WHAT FORCE THE RED DOT APPEARS. keep the red dot steady for as long as possible!',
-                                        text_str_5='press SPACE to continue')
+            self.display_text_on_screen(
+                'This red dot in the middle tells you that you reached the right amount of force.',
+                text_str_2='Try to FEEL AT WHAT FORCE THE RED DOT APPEARS. keep the red dot steady for as long as possible!',
+                text_str_5='press SPACE to continue')
             self.wait_for_press()
 
         if practice_part == 3:
@@ -448,9 +443,10 @@ class Motor_reproduction_task(object):
                                         text_str_2='We will learn now what to do in the experiment.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='Start by pressing gently until the red dot appears like we did before.',
-                                        text_str_2='This time after the red dot,you will see TWO BLACK CIRCLES one after the other with a time gap between them.',
-                                        text_str_5='press SPACE to continue')
+            self.display_text_on_screen(
+                text_str='Start by pressing gently until the red dot appears like we did before.',
+                text_str_2='This time after the red dot,you will see TWO BLACK CIRCLES one after the other with a time gap between them.',
+                text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='You need to tell us how much time was between the BLACK CIRCLES.',
                                         text_str_2='after the two black circles, a GREY CIRCLE will appear.',
@@ -530,17 +526,15 @@ class Motor_reproduction_task(object):
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
-    """
-    BASIC DEFINITIONS
-    """
+    """ BASIC DEFINITIONS """
 
-    def Does_he_want_out(self, manual=False):
+    def does_he_want_out(self, manual=False):
         """
         Checks last pygame events to see if ESCAPE button was presses.
         if so, moves to the exit screen.
         """
         flag = True
-        if manual == False:
+        if not manual:
             for event in pygame.event.get():
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
@@ -571,15 +565,14 @@ class Motor_reproduction_task(object):
 
             return flag
 
-    """
-    MVC DEFINITIONS
-    """
+    """ MVC DEFINITIONS """
 
-    def MVC_collect(self):
+    def mvc_collect(self):
         """
         Create the bar on the screen and collect each time the mean of the force
         """
-        MVC_press = []
+        self.does_he_want_out()
+        mvc_press = []
         t_end = pylsl.local_clock() + MVC_window
         self.screen.fill(Screen_Col)
         pygame.display.flip()
@@ -600,24 +593,24 @@ class Motor_reproduction_task(object):
             pygame.display.flip()
             force = between_process_force_list[-1]
             # Collect the force
-            MVC_press.append(force)
+            mvc_press.append(force)
             pygame.display.flip()
             self.wait_code(0.08)
             # Exiting if keys are pressed
-            event = pygame.event.get()
-            if len(event) != 0:
-                if event[-1].type == pygame.KEYDOWN or event[-1].type == pygame.KEYUP:
-                    if event[-1].key == pygame.K_ESCAPE:
-                        pygame.display.quit()
-                        pygame.quit()
-                        exit()
+            # event = pygame.event.get()
+            # if len(event) != 0:
+            #     if event[-1].type == pygame.KEYDOWN or event[-1].type == pygame.KEYUP:
+            #         if event[-1].key == pygame.K_ESCAPE:
+            #             pygame.display.quit()
+            #             pygame.quit()
+            #             exit()
         # [x for x in MVC_press if x > MVC_threshold]
-        self.subj_MVC.append(np.mean(MVC_press))
-        print(self.subj_MVC)
+        self.subj_MVC.append(np.mean(mvc_press))
+        # print(self.subj_MVC)
 
-    def MVC_trial(self, MVC_trial_num):
-        self.Does_he_want_out()
-        self.MVC_CSV.loc[MVC_trial_num, 'Trial'] = MVC_trial_num
+    def mvc_trial(self, mcv_trial_num):
+        self.does_he_want_out()
+        self.MVC_CSV.loc[mcv_trial_num, 'Trial'] = mcv_trial_num
         self.display_text_on_screen(text_str='To start the trial, press space!')
         self.wait_for_press()
         self.display_text_on_screen(text_str='Ready?')
@@ -631,76 +624,13 @@ class Motor_reproduction_task(object):
         self.display_text_on_screen(text_str='PRESS!')
         self.wait_code(1)
         self.trigg_outlet.push_sample(["MVC_press_start"])
-        self.MVC_collect()
+        self.mvc_collect()
         self.trigg_outlet.push_sample(['MVC_press_end'])
-        # Relax period
-        self.MVC_CSV.loc[MVC_trial_num, 'Press_end'] = pylsl.local_clock()
+        self.MVC_CSV.loc[mcv_trial_num, 'Press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!')
-        # self.wait_code(5)
+        self.wait_code(5)
 
-    """
-    EXPERIMENT DEFINITIONS
-    """
-
-    def permanent_display(self, color=Permanent_color, size=Permanent_size):
-        """
-        Displays a fixation dot.
-        :param color: tuple, color (default defined in the beggining of the code)
-        :param size: int, size (default defined in the beggining of the code)
-        :return:
-        """
-        pygame.event.clear()
-        self.screen.fill(Screen_Col)
-        pygame.display.flip()
-        pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size,
-                           width=1)
-        pygame.display.flip()
-
-    def stimuli_display(self, stim_nr, stim_EI=BLACK, stim_RI=LIGHT_LIGHT_GREY):
-        """
-        Displays the stimuli on screen.
-        :param stim_nr:
-        :return:
-        """
-        # Display the stimuli for period of time
-        pygame.event.clear()
-        self.permanent_display()
-        # show the stimulus
-        if stim_nr == 1 or stim_nr == 2:
-            pygame.draw.circle(self.screen, stim_EI, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                               stim_circle_size)
-        else:
-            pygame.draw.circle(self.screen, stim_RI,
-                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                               stim_circle_size)
-        pygame.display.flip()
-        if stim_nr == 1:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim1_ons'])
-        elif stim_nr == 2:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim2_ons'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim2_ons'])
-        else:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim3_ons'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim3_ons'])
-            self.new_clock = pylsl.local_clock()
-        self.wait_code(Stimulus_length)
-        self.permanent_display()
-        if stim_nr == 1:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim1_offs'])
-        elif stim_nr == 2:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim2_offs'])
-        else:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim3_offs'])
-
-        '''
-        #####################
-        Practice definitions
-        #####################
-        '''
+    """ PRACTICE DEFINITIONS """
 
     def practice_force_calibration(self, practice_part, pr=1):
 
@@ -776,7 +706,114 @@ class Motor_reproduction_task(object):
                             self.screen.fill(Screen_Col)
                             break
 
-    def force_calibration(self, force_lvl, zone, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY, pr=False, foreperiod=0):
+    def practice_2(self):
+        self.practice_inst(practice_part=1)
+        self.practice_force_calibration(practice_part=1)
+        self.practice_inst(practice_part=2)
+        self.practice_force_calibration(practice_part=2)
+        self.practice_inst(practice_part=3)
+        self.practice_force_calibration(practice_part=3)
+        self.practice_inst(practice_part=4)
+
+        trial_SOA = random.randint(1, 2)
+        Trial_PreStim = 1.5
+        Trial_feed = 1
+        Practice = 1
+
+        force_lvl = self.force_level[0]
+
+        for i in range(1):
+            pygame.event.clear()
+            # self.practice_task('force', indicator=False)
+            self.force_calibration(force_lvl, 1, Practice, trial_SOA)
+            self.stimuli_display(1)
+            self.stimuli_display(2)
+            self.stimuli_display(3)
+            self.force_calibration(force_lvl, 2, Practice, trial_SOA)
+            self.Does_he_want_out()
+        self.wait_for_press()
+
+        # # # # Training with the 2 complete conditions
+        # self.practice_inst(practice_part=5)
+        # Trial_force = self.force_level[1]
+        # for Active_trial in range(num_task_practice):
+        #     pygame.event.clear()
+        #     self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+        #     self.Does_he_want_out()
+        #
+        # self.practice_inst(practice_part=6)
+        # Trial_force = self.force_level[0]
+        # for Active_trial in range(num_task_practice):
+        #     pygame.event.clear()
+        #     self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+        #     self.Does_he_want_out()
+        # self.practice_inst(practice_part=7)
+
+    """ EXPERIMENT DEFINITIONS """
+
+    def permanent_display(self, color=Permanent_color, size=Permanent_size):
+        """
+        Displays a fixation dot.
+        :param color: tuple, color (default defined in the beggining of the code)
+        :param size: int, size (default defined in the beggining of the code)
+        :return:
+        """
+        pygame.event.clear()
+        self.screen.fill(Screen_Col)
+        pygame.display.flip()
+        pygame.draw.circle(self.screen, color, (self.screen.get_rect().centerx, self.screen.get_rect().centery), size,
+                           width=1)
+        pygame.display.flip()
+
+    def stimuli_display(self, stim_nr, stim_EI=BLACK, stim_RI=LIGHT_LIGHT_GREY):
+        """
+        Displays the stimuli on screen.
+        :param stim_nr:
+        :return:
+        """
+        # Display the stimuli for period of time
+        pygame.event.clear()
+        self.permanent_display()
+        # show the stimulus
+        if stim_nr == 1 or stim_nr == 2:
+            pygame.draw.circle(self.screen, stim_EI, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                               stim_circle_size)
+        else:
+            pygame.draw.circle(self.screen, stim_RI,
+                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                               stim_circle_size)
+        pygame.display.flip()
+        if stim_nr == 1:
+            self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim1_ons'])
+        elif stim_nr == 2:
+            self.CSV_df_local.loc[self.total_trial_num, 'stim2_ons'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim2_ons'])
+        else:
+            self.CSV_df_local.loc[self.total_trial_num, 'stim3_ons'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim3_ons'])
+            self.new_clock = pylsl.local_clock()
+        self.wait_code(Stimulus_length)
+        self.permanent_display()
+        if stim_nr == 1:
+            self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim1_offs'])
+        elif stim_nr == 2:
+            self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim2_offs'])
+        else:
+            self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim3_offs'])
+
+        '''
+        #####################
+        Practice definitions
+        #####################
+        '''
+
+
+    def force_calibration(self, force_lvl, zone, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY, pr=False,
+                          foreperiod=0):
         """
         :return:
         """
@@ -997,49 +1034,6 @@ class Motor_reproduction_task(object):
                 self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
-    def practice_2(self):
-        self.practice_inst(practice_part=1)
-        self.practice_force_calibration(practice_part=1)
-        self.practice_inst(practice_part=2)
-        self.practice_force_calibration(practice_part=2)
-        self.practice_inst(practice_part=3)
-        self.practice_force_calibration(practice_part=3)
-        self.practice_inst(practice_part=4)
-
-        trial_SOA = random.randint(1, 2)
-        Trial_PreStim = 1.5
-        Trial_feed = 1
-        Practice = 1
-
-        force_lvl = self.force_level[0]
-
-        for i in range(1):
-            pygame.event.clear()
-            # self.practice_task('force', indicator=False)
-            self.force_calibration(force_lvl, 1, Practice, trial_SOA)
-            self.stimuli_display(1)
-            self.stimuli_display(2)
-            self.stimuli_display(3)
-            self.force_calibration(force_lvl, 2, Practice, trial_SOA)
-            self.Does_he_want_out()
-        self.wait_for_press()
-
-        # # # # Training with the 2 complete conditions
-        # self.practice_inst(practice_part=5)
-        # Trial_force = self.force_level[1]
-        # for Active_trial in range(num_task_practice):
-        #     pygame.event.clear()
-        #     self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-        #     self.Does_he_want_out()
-        #
-        # self.practice_inst(practice_part=6)
-        # Trial_force = self.force_level[0]
-        # for Active_trial in range(num_task_practice):
-        #     pygame.event.clear()
-        #     self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-        #     self.Does_he_want_out()
-        # self.practice_inst(practice_part=7)
-
 
 if __name__ == '__main__':
 
@@ -1089,12 +1083,9 @@ if __name__ == '__main__':
         else:
             quit()
 
-    ''' 
-    @@@@@@@@@@@@@@@@@@@@@@@@
-    EXPERIMENT START
-    @@@@@@@@@@@@@@@@@@@@@@@@
-    '''
-    Experiment = Motor_reproduction_task()
+    ''' EXPERIMENT START '''
+
+    Experiment = MotorReproductionTask()
     Experiment.trigg_outlet = trigg_outlet
     pygame.mouse.set_visible(False)
 
@@ -1110,21 +1101,23 @@ if __name__ == '__main__':
         Experiment.MVC_instructions()
         trigg_outlet.push_sample(['MVC_instr_end'])
         for i in range(nr_MVC):
-            Experiment.MVC_trial(MVC_trial_num)
+            Experiment.mvc_trial(MVC_trial_num)
             Experiment.MVC_CSV['MVC' + str(i + 1)] = Experiment.subj_MVC[i]
             MVC_trial_num += 1
-        Experiment.subj_MVC = np.mean(Experiment.subj_MVC)
+        Experiment.subj_MVC_mean = np.mean(Experiment.subj_MVC)
         Experiment.MVC_CSV['MVC_mean'] = Experiment.subj_MVC
         Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
                                   index=False)
 
         trigg_outlet.push_sample(['MVC_end'])
-        #  Force levels (calibrated on the subjects' MVC)
-        Experiment.force_level = [0, (Experiment.subj_MVC * level_of_force) / 100]
-        Experiment.force_margin_f = [(Experiment.subj_MVC * lim_force_low) / 100,
-                                     (Experiment.subj_MVC * lim_force_high) / 100]
-        Experiment.force_margin_nf = [(Experiment.subj_MVC * lim_no_force_low) / 100,
-                                      (Experiment.subj_MVC * lim_no_force_high) / 100]
+
+        """ Here are set the force parameters for the experiment """
+
+        Experiment.force_level = [0, (Experiment.subj_MVC_mean * level_of_force) / 100]
+        Experiment.force_margin_f = [(Experiment.subj_MVC_mean * lim_force_low) / 100,
+                                     (Experiment.subj_MVC_mean * lim_force_high) / 100]
+        Experiment.force_margin_nf = [(Experiment.subj_MVC_mean * lim_no_force_low) / 100,
+                                      (Experiment.subj_MVC_mean * lim_no_force_high) / 100]
     else:
         #  Force levels (use standard force level)
         Experiment.force_level = [0, 2]
@@ -1137,7 +1130,8 @@ if __name__ == '__main__':
     ###############################
     '''
     if Practice_mood is True:
-        # trigg_outlet.push_sample(['Pr_start'])
+        Practice = 1
+        trigg_outlet.push_sample(['Pr_start'])
         # This is the introductory
         Experiment.practice_2()
         # The practice trials use the same main experiment's triggers
@@ -1151,7 +1145,7 @@ if __name__ == '__main__':
                 trial_SOA = foreperiods_pool_PR[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI_PR[Active_Block][Active_trial]
                 Trial_force = force_pool_PR[Active_Block][Active_trial]
-                Trial_feed = Feedback[0]
+                Trial_feed = Feedback[1]
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
@@ -1160,26 +1154,23 @@ if __name__ == '__main__':
                                                   text_str_2='to continue, Press SPACE key')
                 Experiment.wait_for_press()
             else:
-                if Practice_nf is True:
-                    Practice = 1
-                    if Instructions is True:
-                        trigg_outlet.push_sample(['Pr_instr_nf_start'])
-                        Experiment.practice_inst(practice_part=6)
-                        trigg_outlet.push_sample(['Pr_instr_nf_end'])
-                    Experiment.ready_screen()
+                if Instructions is True:
                     trigg_outlet.push_sample(['Pr_instr_nf_start'])
+                    Experiment.practice_inst(practice_part=6)
+                    trigg_outlet.push_sample(['Pr_instr_nf_end'])
+                trigg_outlet.push_sample(['Pr_instr_nf_start'])
 
-    Experiment.practice_inst(practice_part=7)
-    trigg_outlet.push_sample(['Pr_end'])
+        Experiment.practice_inst(practice_part=7)
+        trigg_outlet.push_sample(['Pr_end'])
 
     '''
     ###############################
      ##### MAIN EXPERIMENT #######
     ###############################
     '''
-    pool_creation()
-    Practice = 0
     if Experiment_mood is True:
+        pool_creation()
+        Practice = 0
         # if Instructions is True:
         Experiment.exp_instructions()
         Experiment.start_exp_screen()
@@ -1218,7 +1209,7 @@ if __name__ == '__main__':
                                           text_str_2='Call the experimenter')
         Experiment.wait_for_press()
 
-    # To be sure that
+    # To be sure that the data are saved
     time.sleep(3)
     # End of the experiment
     pygame.display.quit()
