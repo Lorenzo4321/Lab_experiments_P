@@ -742,7 +742,7 @@ class Motor_reproduction_task(object):
             self.wait_code(after_response_time, indicator=True, force_condition=force_lvl, pr=pr,
                            foreperiod=foreperiod)
 
-    def wait_code(self, wait_period,  indicator=False, force_condition=0, pr=1, foreperiod=False):
+    def wait_code(self, wait_period, force_condition=0, pr=1, indicator=False, foreperiod=False):
         response_flag = False
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
@@ -874,11 +874,11 @@ class Motor_reproduction_task(object):
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
-        # if Pr == 0:
-        #     if force_lvl == self.force_level[0]:
-        #         indicator = False
-        #     else:
-        #         indicator = True
+        if Pr == 1:
+            if force_lvl == self.force_level[0]:
+                indicator = False
+            else:
+                indicator = True
 
         self.Does_he_want_out()  # checks if ESCAPE was pressed
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
@@ -911,31 +911,31 @@ class Motor_reproduction_task(object):
         if not Only_visual:
             # Force calibration start
             self.force_calibration(force_lvl, 1, pr=Pr, foreperiod=Foreperiod)
-        # first jitter
-        self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
-        if not self.redo_trial:
-            self.stimuli_display(1)
-            self.wait_code(trial_SOA, force_condition=force_lvl, pr=Pr, indicator=indicator)
+            # first jitter
+            self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
             if not self.redo_trial:
-                self.stimuli_display(2)
-                # second jitter
-                self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
+                self.stimuli_display(1)
+                self.wait_code(Foreperiod, force_condition=force_lvl, pr=Pr, indicator=indicator)
                 if not self.redo_trial:
-                    self.stimuli_display(3)
-                    if not Only_visual:
-                        # Force calibration end
-                        self.force_calibration(force_lvl, 2, pr=Pr, foreperiod=Foreperiod)
-        if self.redo_trial:
-            self.redo_trial = False
-            self.trigg_outlet.push_sample(['trial_end'])
-            self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
-            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
-            self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
+                    self.stimuli_display(2)
+                    # second jitter
+                    self.wait_code(PreStim, force_condition=force_lvl, pr=Pr, indicator=indicator)
+                    if not self.redo_trial:
+                        self.stimuli_display(3)
+                        if not Only_visual:
+                            # Force calibration end
+                            self.force_calibration(force_lvl, 2, pr=Pr, foreperiod=Foreperiod)
+            if self.redo_trial:
+                self.redo_trial = False
+                self.trigg_outlet.push_sample(['trial_end'])
+                self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
+                self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
+                self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
 
-        else:
-            self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['trial_end'])
-            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
+                self.trigg_outlet.push_sample(['trial_end'])
+                self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
     def practice_2(self):
         self.practice_inst(practice_part=1)
