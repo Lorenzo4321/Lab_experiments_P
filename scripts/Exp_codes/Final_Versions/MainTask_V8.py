@@ -295,37 +295,6 @@ class MotorReproductionTask(object):
 
         pygame.display.flip()
 
-        # text = self.font.render(text_str, True, text_color)
-        # textrect = text.get_rect()
-        # textrect.centerx = self.screen.get_rect().centerx
-        # textrect.centery = self.screen.get_rect().centery - 50
-        # self.screen.blit(text, textrect)
-        #
-        # text = self.font.render(text_str_2, True, text_color)
-        # textrect = text.get_rect()
-        # textrect.centerx = self.screen.get_rect().centerx
-        # textrect.centery = self.screen.get_rect().centery
-        # self.screen.blit(text, textrect)
-        #
-        # text = self.font.render(text_str_3, True, text_color)
-        # textrect = text.get_rect()
-        # textrect.centerx = self.screen.get_rect().centerx
-        # textrect.centery = self.screen.get_rect().centery + 50
-        # self.screen.blit(text, textrect)
-        #
-        # text = self.font.render(text_str_4, True, text_color)
-        # textrect = text.get_rect()
-        # textrect.centerx = self.screen.get_rect().centerx
-        # textrect.centery = self.screen.get_rect().centery + 100
-        # self.screen.blit(text, textrect)
-        #
-        # text = self.font.render(text_str_5, True, text_color)
-        # textrect = text.get_rect()
-        # textrect.centerx = self.screen.get_rect().centerx
-        # textrect.centery = self.screen.get_rect().centery + 150
-        # self.screen.blit(text, textrect)
-        # pygame.display.flip()
-
     def wait_for_press(self):
         """
         Wait until a key is pressed
@@ -771,7 +740,7 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, force_lvl, zone,  pr, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY, foreperiod=0):
+    def force_calibration(self, force_lvl, zone, SOA, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
 
         """
         :return:
@@ -840,9 +809,9 @@ class MotorReproductionTask(object):
             self.trigg_outlet.push_sample(['stim_cal_end_offs'])
             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
             # response window
-            self.wait_code(after_response_time, force_lvl, foreperiod=foreperiod, indicator=True)
+            self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
 
-    def wait_code(self, wait_period, force_condition=0, indicator=False, foreperiod=False):
+    def wait_code(self, wait_period, indicator=False, foreperiod=False):
         response_flag = False
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
@@ -871,7 +840,7 @@ class MotorReproductionTask(object):
                     self.wait_code(1)
                     break
 
-            if indicator is True and force_condition == 0 and response_flag is False:
+            if indicator is True and response_flag is False:
                 force = between_process_force_list[-1]
                 # Force trials
                 if force >= self.force_level[1] + self.force_margin_f:
@@ -945,29 +914,8 @@ class MotorReproductionTask(object):
         #     self.does_he_want_out()
         # self.wait_for_press()
 
-        # # # # Training with the 2 complete conditions
-        # self.practice_inst(practice_part=5)
-        # Trial_force = self.force_level[1]
-        # for Active_trial in range(num_task_practice):
-        #     pygame.event.clear()
-        #     self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-        #     self.Does_he_want_out()
-        #
-        # self.practice_inst(practice_part=6)
-        # Trial_force = self.force_level[0]
-        # for Active_trial in range(num_task_practice):
-        #     pygame.event.clear()
-        #     self.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-        #     self.Does_he_want_out()
-        # self.practice_inst(practice_part=7)
-
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
-        # if Pr == 1:
-        #     if force_lvl == self.force_level[0]:
-        #         indicator = False
-        #     else:
-        #         indicator = True
         self.does_he_want_out()  # checks if ESCAPE was pressed
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
@@ -998,21 +946,21 @@ class MotorReproductionTask(object):
         self.permanent_display()
         if not Only_visual:
             # Force calibration start
-            self.force_calibration(force_lvl, 1, pr=Pr, foreperiod=Foreperiod)
+            self.force_calibration(force_lvl, 1, foreperiod=Foreperiod)
             # first jitter
-            self.wait_code(PreStim, force_lvl, indicator=True)
+            self.wait_code(PreStim, indicator=True)
             if not self.redo_trial:
                 self.stimuli_display(1)
-                self.wait_code(Foreperiod, force_lvl, indicator=True)
+                self.wait_code(Foreperiod, indicator=True)
                 if not self.redo_trial:
                     self.stimuli_display(2)
                     # second jitter
-                    self.wait_code(PreStim, force_lvl, indicator=True)
+                    self.wait_code(PreStim,  indicator=True)
                     if not self.redo_trial:
                         self.stimuli_display(3)
                         if not Only_visual:
                             # Force calibration end
-                            self.force_calibration(force_lvl, 2, pr=Pr, foreperiod=Foreperiod)
+                            self.force_calibration(force_lvl, 2, foreperiod=Foreperiod)
             if self.redo_trial:
                 self.redo_trial = False
                 self.trigg_outlet.push_sample(['trial_end'])
