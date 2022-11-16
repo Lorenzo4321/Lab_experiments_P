@@ -269,29 +269,35 @@ class MotorReproductionTask(object):
         self.screen.fill(Screen_Col)
         pygame.display.flip()
 
-        for i in range(0, 5):
-            if i == 1:
-                text = self.font.render(text_str, True, text_color)
-            elif i == 2:
-                text = self.font.render(text_str_2, True, text_color)
-            elif i == 3:
-                text = self.font.render(text_str_3, True, text_color)
-            elif i == 4:
-                text = self.font.render(text_str_4, True, text_color)
-            else:
-                text = self.font.render(text_str_5, True, text_color)
-            textrect = text.get_rect()
-            textrect.centerx = self.screen.get_rect().centerx
-            if i == 1:
-                textrect.centery = self.screen.get_rect().centery - 50
-            elif i == 2:
-                textrect.centery = self.screen.get_rect().centery
-            elif i == 3:
-                textrect.centery = self.screen.get_rect().centery + 50
-            elif i == 4:
-                textrect.centery = self.screen.get_rect().centery + 100
-            else:
-                textrect.centery = self.screen.get_rect().centery + 150
+        text = self.font.render(text_str, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery - 50
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_2, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_3, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 50
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_4, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 100
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_5, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 150
+        self.screen.blit(text, textrect)
 
         pygame.display.flip()
 
@@ -379,13 +385,15 @@ class MotorReproductionTask(object):
 
         if practice_part == 2:
             self.display_text_on_screen(text_str='Great!',
-                                        text_str_2='Now, you will have the same circle, but when you reach a specific amount of force,',
+                                        text_str_2='Now, you will have the same circle, but when you reach a specific '
+                                                   'amount of force,',
                                         text_str_3='a red dot will appear.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
                 'This red dot in the middle tells you that you reached the right amount of force.',
-                text_str_2='Try to FEEL AT WHAT FORCE THE RED DOT APPEARS. keep the red dot steady for as long as possible!',
+                text_str_2='Try to FEEL AT WHAT FORCE THE RED DOT APPEARS. keep the red dot steady for as long as '
+                           'possible!',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
 
@@ -395,7 +403,8 @@ class MotorReproductionTask(object):
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='We will do the same thing, only if you slightly change the amount of force - the circle will become red.',
+                text_str='We will do the same thing, only if you slightly change the amount of force - the circle '
+                         'will become red.',
                 text_str_2='If you put MORE force, the UPPER half will be red.',
                 text_str_3='If you put LESS force, the LOWER half will be red',
                 text_str_5='press SPACE to continue')
@@ -415,7 +424,8 @@ class MotorReproductionTask(object):
             self.wait_for_press()
             self.display_text_on_screen(
                 text_str='Start by pressing gently until the red dot appears like we did before.',
-                text_str_2='This time after the red dot,you will see TWO BLACK CIRCLES one after the other with a time gap between them.',
+                text_str_2='This time after the red dot,you will see TWO BLACK CIRCLES one after the other with a '
+                           'time gap between them.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='You need to tell us how much time was between the BLACK CIRCLES.',
@@ -446,18 +456,21 @@ class MotorReproductionTask(object):
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='The task is the same, but you DO NOT NEED TO PRESS THE WHOLE TIME.',
-                                        text_str_2='This time, when you think the time has passed simply PRESS THE SENSOR LIKE A BUTTON.',
+                                        text_str_2='This time, when you think the time has passed simply PRESS THE '
+                                                   'SENSOR LIKE A BUTTON.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
 
         if practice_part == 7:
             self.display_text_on_screen(
                 text_str='During the experiment, some trial sequences will say FORCE before they start.',
-                text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we practiced.',
+                text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we '
+                           'practiced.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='Some trial sequences will say NO FORCE before they start.',
-                                        text_str_2='This means you need to USE THE SENSOR LIKE A BUTTON, like in the final part of the practice.',
+                                        text_str_2='This means you need to USE THE SENSOR LIKE A BUTTON, like in the '
+                                                   'final part of the practice.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='You finished the Practice!',
@@ -775,13 +788,13 @@ class MotorReproductionTask(object):
                     if force > force_lvl:
                         break
             # create the stimulus
-            pygame.draw.circle(self.screen, col_cal_start,
+            pygame.draw.circle(self.screen, RED,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                fixation_size)
             pygame.display.flip()
             self.trigg_outlet.push_sample(['stim_cal_start_ons'])
             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
-            self.wait_code(fixation_length)  # a little bit longer than a normal stimulus
+            self.wait_code(fixation_length)
             self.permanent_display()
             pygame.display.flip()
             self.trigg_outlet.push_sample(['stim_cal_start_offs'])
@@ -893,7 +906,7 @@ class MotorReproductionTask(object):
                 self.wait_code(1)
                 break
 
-    def practice_2(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
+    def practice_2(self):
 
         self.practice_inst(practice_part=1)
         self.practice_force_calibration(practice_part=1)
@@ -903,16 +916,21 @@ class MotorReproductionTask(object):
         self.practice_force_calibration(practice_part=3)
         self.practice_inst(practice_part=4)
 
-        # for i in range(1):
-        #     pygame.event.clear()
-        #     # self.practice_task('force', indicator=False)
-        #     self.practice_force_calibration(force_lvl, 1, Practice, trial_SOA)
-        #     self.stimuli_display(1)
-        #     self.stimuli_display(2)
-        #     self.stimuli_display(3)
-        #     self.practice_force_calibration(force_lvl, 2, Practice, trial_SOA)
-        #     self.does_he_want_out()
-        # self.wait_for_press()
+        for trial_pr_comp in range(2):
+            pygame.event.clear()
+            # self.practice_task('force', indicator=False)
+            force_lvl = self.force_level[1]
+            pr_SOA = 2.5
+            self.force_calibration(force_lvl, 1, Practice, pr_SOA)
+            self.wait_code(1)
+            self.stimuli_display(1)
+            self.wait_code(pr_SOA)
+            self.stimuli_display(2)
+            self.wait_code(1.5)
+            self.stimuli_display(3)
+            self.force_calibration(force_lvl, 2, Practice, pr_SOA)
+            self.does_he_want_out()
+        self.wait_for_press()
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
@@ -1088,7 +1106,7 @@ if __name__ == '__main__':
                 trial_SOA = foreperiods_pool_PR[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI_PR[Active_Block][Active_trial]
                 Trial_force = force_pool_PR[Active_Block][Active_trial]
-                Trial_feed = Feedback[1]
+                Trial_feed = Feedback
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
@@ -1125,7 +1143,6 @@ if __name__ == '__main__':
                     Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
                     Trial_force = force_pool[Active_Block][Active_trial]
                     Trial_feed = Feedback
-
                     Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                     if not Only_visual:
                         Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
