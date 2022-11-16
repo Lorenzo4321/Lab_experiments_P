@@ -47,10 +47,11 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = True  # False = skip the instructions
-Practice_mood = True
+Instructions = True
+Practice_1_mood = False
+Practice_2_mood = True
 Experiment_mood = True
-MVC_mood = False
+MVC_mood = True
 
 if Only_visual is True:
     MVC_mood = False
@@ -97,14 +98,14 @@ Wait_blocks = 15  # seconds to wait before restart each block
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-# jit_low = 1
-# jit_high = 1.5
+jit_low = 1
+jit_high = 1.5
 # Choose the jitter between the fixation and the stimulus start
 # rep_jit_low = 2
 # rep_jit_high = 5
 
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 MVC_threshold = 0.5  # what is the limited force to be considered a press
 
@@ -148,19 +149,19 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             foreperiods = [2.5]
-            nr_foreperiods_block = 6  # DO NOT CHANGE IT
+            nr_foreperiods_block = 1  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 4  # DO NOT CHANGE IT
+            nr_foreperiods_block = 1  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 16  # ONLY ODD NUMBER
+            nr_blocks = 2  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -173,7 +174,7 @@ def pool_creation():
             force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
                                    Experiment.force_level[1])
             force_pool_PR = np.vstack((force_pool_2, force_pool_1))
-            Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
+            Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), random.uniform(jit_low, jit_high))
         else:
             ''' REAL EXPERIMENT '''
             foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
@@ -189,7 +190,7 @@ def pool_creation():
                                    Experiment.force_level[1])
             force_pool = np.vstack((force_pool_1, force_pool_2))
             np.random.shuffle(force_pool)
-            Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
+            Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), random.uniform(jit_low, jit_high))
 
 
 if not Only_visual and Ni_card is True:
@@ -824,7 +825,7 @@ class MotorReproductionTask(object):
             # response window
             self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
 
-    def wait_code(self, wait_period, indicator=False, foreperiod=False):
+    def wait_code(self, wait_period, force_condition=0, indicator=False, foreperiod=False):
         response_flag = False
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
@@ -853,9 +854,8 @@ class MotorReproductionTask(object):
                     self.wait_code(1)
                     break
 
-            if indicator is True and response_flag is False:
+            if indicator is True and force_condition > 0 and response_flag is False:
                 force = between_process_force_list[-1]
-                # Force trials
                 if force >= self.force_level[1] + self.force_margin_f:
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -865,6 +865,18 @@ class MotorReproductionTask(object):
                     pygame.draw.circle(self.screen, RED,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size)
+                    self.screen.set_clip(None)
+                    pygame.display.flip()
+                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                    self.wait_code(0.2)
+                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                    self.redo_trial = True
+                    self.display_text_on_screen('Redo trial')
+                    self.wait_code(1)
+                    break
+
                 elif force <= self.force_level[1] - self.force_margin_f:
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -874,8 +886,21 @@ class MotorReproductionTask(object):
                     pygame.draw.circle(self.screen, RED,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size)
-                # No force trials
-                elif force >= self.force_level[0] + self.force_margin_nf:
+                    self.screen.set_clip(None)
+                    pygame.display.flip()
+                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                    self.wait_code(0.2)
+                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                    self.redo_trial = True
+                    self.display_text_on_screen('Redo trial')
+                    self.wait_code(1)
+                    break
+
+            if indicator is True and force_condition == 0 and response_flag is False:
+                force = between_process_force_list[-1]
+                if force >= self.force_level[0] + self.force_margin_nf:
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=1)
@@ -884,6 +909,17 @@ class MotorReproductionTask(object):
                     pygame.draw.circle(self.screen, RED,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size)
+                    self.screen.set_clip(None)
+                    pygame.display.flip()
+                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                    self.wait_code(0.2)
+                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                    self.redo_trial = True
+                    self.display_text_on_screen('Redo trial')
+                    self.wait_code(1)
+                    break
                 elif force <= self.force_level[0] - self.force_margin_nf:
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -893,18 +929,17 @@ class MotorReproductionTask(object):
                     pygame.draw.circle(self.screen, RED,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size)
-
-                self.screen.set_clip(None)
-                pygame.display.flip()
-                self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                self.wait_code(0.2)
-                self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                self.redo_trial = True
-                self.display_text_on_screen('Redo trial')
-                self.wait_code(1)
-                break
+                    self.screen.set_clip(None)
+                    pygame.display.flip()
+                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                    self.wait_code(0.2)
+                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                    self.redo_trial = True
+                    self.display_text_on_screen('Redo trial')
+                    self.wait_code(1)
+                    break
 
     def practice_2(self):
 
@@ -964,21 +999,21 @@ class MotorReproductionTask(object):
         self.permanent_display()
         if not Only_visual:
             # Force calibration start
-            self.force_calibration(force_lvl, 1, foreperiod=Foreperiod)
+            self.force_calibration(force_lvl, 1, Foreperiod)
             # first jitter
-            self.wait_code(PreStim, indicator=True)
+            self.wait_code(PreStim, force_lvl, indicator=True)
             if not self.redo_trial:
                 self.stimuli_display(1)
-                self.wait_code(Foreperiod, indicator=True)
+                self.wait_code(Foreperiod, force_lvl, indicator=True)
                 if not self.redo_trial:
                     self.stimuli_display(2)
                     # second jitter
-                    self.wait_code(PreStim,  indicator=True)
+                    self.wait_code(1.5, force_lvl,  indicator=True)
                     if not self.redo_trial:
                         self.stimuli_display(3)
                         if not Only_visual:
                             # Force calibration end
-                            self.force_calibration(force_lvl, 2, foreperiod=Foreperiod)
+                            self.force_calibration(force_lvl, 2, Foreperiod)
             if self.redo_trial:
                 self.redo_trial = False
                 self.trigg_outlet.push_sample(['trial_end'])
@@ -1090,17 +1125,16 @@ if __name__ == '__main__':
      ##### PRACTICE #######
     ###############################
     '''
-    if Practice_mood is True:
+    if Practice_1_mood is True:
         Practice = 1
         trigg_outlet.push_sample(['Pr_start'])
-        # This is the introductory
         Experiment.practice_2()
-        # The practice trials use the same main experiment's triggers
+    if Practice_2_mood is True:
+        Practice = 1
         pool_creation()
         trigg_outlet.push_sample(['Pr_instr_f_start'])
         Experiment.practice_inst(practice_part=5)
         trigg_outlet.push_sample(['Pr_instr_f_end'])
-
         for Active_Block in range(len(foreperiods_pool_PR)):
             for Active_trial in range(len(foreperiods_pool_PR[0])):
                 trial_SOA = foreperiods_pool_PR[Active_Block][Active_trial]
