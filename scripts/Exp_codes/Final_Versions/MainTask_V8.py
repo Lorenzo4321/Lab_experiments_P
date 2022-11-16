@@ -57,7 +57,7 @@ if Only_visual is True:
     MVC_mood = False
 
 # Screen
-Full_screen = False
+Full_screen = True
 WIDTH = 1400
 HEIGHT = 700
 size = WIDTH, HEIGHT
@@ -121,6 +121,9 @@ Low_grad_col = 30
 High_grad_col = 220
 Ref_grad_col = 170
 
+
+trial_pr_comp = 4
+
 # Experimental arrays
 force_pool = []
 force_pool_PR = []
@@ -143,19 +146,19 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             foreperiods = [2.5]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 5  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 16  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -938,7 +941,7 @@ class MotorReproductionTask(object):
         self.practice_force_calibration(practice_part=3)
         self.practice_inst(practice_part=4)
 
-        for trial_pr_comp in range(4):
+        for c in range(trial_pr_comp):
             pygame.event.clear()
             force_lvl = self.force_level[1]
             pr_SOA = 2.5
