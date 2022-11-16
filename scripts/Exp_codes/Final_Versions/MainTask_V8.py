@@ -48,7 +48,7 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-Practice_1_mood = False
+Practice_1_mood = True
 Practice_2_mood = True
 Experiment_mood = True
 MVC_mood = True
@@ -100,9 +100,6 @@ Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
 jit_low = 1
 jit_high = 1.5
-# Choose the jitter between the fixation and the stimulus start
-# rep_jit_low = 2
-# rep_jit_high = 5
 
 # MVC parameters
 nr_MVC = 1
@@ -118,9 +115,6 @@ lim_no_force_low = 5
 
 # the time window in which a response is possible
 response_window = 4
-
-# practice paramete rs
-num_task_practice = 6
 
 # gradient colours (during force increase)
 Low_grad_col = 30
@@ -200,7 +194,6 @@ if not Only_visual and Ni_card is True:
         :param between_process_force_list:
         :return:
         """
-
         sample_rate = 1024
         # Defining stream info:
         info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
@@ -243,7 +236,6 @@ class MotorReproductionTask(object):
             self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
         self.font = pygame.font.SysFont("Georgia", 30)
-        # self.colors = {'Blue': BLUE, "Red": RED}
         self.total_trial_num = 0
         self.cur_key = ''
         self.trigg_outlet = trigg_outlet
@@ -580,17 +572,8 @@ class MotorReproductionTask(object):
             mvc_press.append(force)
             pygame.display.flip()
             self.wait_code(0.08)
-            # Exiting if keys are pressed
-            # event = pygame.event.get()
-            # if len(event) != 0:
-            #     if event[-1].type == pygame.KEYDOWN or event[-1].type == pygame.KEYUP:
-            #         if event[-1].key == pygame.K_ESCAPE:
-            #             pygame.display.quit()
-            #             pygame.quit()
-            #             exit()
         # [x for x in MVC_press if x > MVC_threshold]
         self.subj_MVC.append(np.mean(mvc_press))
-        # print(self.subj_MVC)
 
     def mvc_trial(self, mcv_trial_num):
         self.does_he_want_out()
@@ -951,9 +934,8 @@ class MotorReproductionTask(object):
         self.practice_force_calibration(practice_part=3)
         self.practice_inst(practice_part=4)
 
-        for trial_pr_comp in range(2):
+        for trial_pr_comp in range(4):
             pygame.event.clear()
-            # self.practice_task('force', indicator=False)
             force_lvl = self.force_level[1]
             pr_SOA = 2.5
             self.force_calibration(force_lvl, 1, Practice, pr_SOA)
@@ -1108,17 +1090,11 @@ if __name__ == '__main__':
         Experiment.force_level = [0, (Experiment.subj_MVC_mean * level_of_force) / 100]
         Experiment.force_margin_f = (Experiment.subj_MVC_mean * lim_force_low) / 100
         Experiment.force_margin_nf = (Experiment.subj_MVC_mean * lim_no_force_low) / 100
-        # Experiment.force_margin_f = [(Experiment.subj_MVC_mean * lim_force_low) / 100,
-        #                              (Experiment.subj_MVC_mean * lim_force_high) / 100]
-        # Experiment.force_margin_nf = [(Experiment.subj_MVC_mean * lim_no_force_low) / 100,
-        #                               (Experiment.subj_MVC_mean * lim_no_force_high) / 100]
     else:
         #  Force levels (use standard force level)
         Experiment.force_level = [0, 2]
         Experiment.force_margin_f = 1
         Experiment.force_margin_nf = 0.5
-        # Experiment.force_margin_f = [1, 1]
-        # Experiment.force_margin_nf = [0.5, 0.5]
 
     '''
     ###############################
