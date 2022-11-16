@@ -737,7 +737,7 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, force_lvl, zone, SOA, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
+    def force_calibration(self, force_lvl, zone, SOA, mark=True, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
 
         """
         :return:
@@ -777,11 +777,13 @@ class MotorReproductionTask(object):
                                fixation_size)
             pygame.display.flip()
             self.trigg_outlet.push_sample(['stim_cal_start_ons'])
-            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
+            if mark is True:
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
             self.wait_code(fixation_length)
             self.permanent_display()
             pygame.display.flip()
-            self.trigg_outlet.push_sample(['stim_cal_start_offs'])
+            if mark is True:
+                self.trigg_outlet.push_sample(['stim_cal_start_offs'])
             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
         else:
             while calibration:
@@ -798,12 +800,14 @@ class MotorReproductionTask(object):
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                stim_circle_size)
             pygame.display.flip()
-            self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+            if mark is True:
+                self.trigg_outlet.push_sample(['stim_cal_end_ons'])
             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
             self.wait_code(Stimulus_length)
             self.screen.fill(Screen_Col)
             pygame.display.flip()
-            self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+            if mark is True:
+                self.trigg_outlet.push_sample(['stim_cal_end_offs'])
             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
             # response window
             self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
@@ -938,14 +942,14 @@ class MotorReproductionTask(object):
             pygame.event.clear()
             force_lvl = self.force_level[1]
             pr_SOA = 2.5
-            self.force_calibration(force_lvl, 1, Practice, pr_SOA)
+            self.force_calibration(force_lvl, 1, pr_SOA, mark=False)
             self.wait_code(1)
             self.stimuli_display(1)
             self.wait_code(pr_SOA)
             self.stimuli_display(2)
             self.wait_code(1.5)
             self.stimuli_display(3)
-            self.force_calibration(force_lvl, 2, Practice, pr_SOA)
+            self.force_calibration(force_lvl, 2, pr_SOA, mark=False)
             self.does_he_want_out()
         self.wait_for_press()
 
@@ -989,7 +993,7 @@ class MotorReproductionTask(object):
                 self.wait_code(Foreperiod, force_lvl, indicator=True)
                 if not self.redo_trial:
                     self.stimuli_display(2)
-                    # second jitter
+                    # Middle gap. IMPORTANT: this was taken from Kononowicz design (2019, 2020)
                     self.wait_code(1.5, force_lvl,  indicator=True)
                     if not self.redo_trial:
                         self.stimuli_display(3)
@@ -1121,9 +1125,8 @@ if __name__ == '__main__':
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
             if Active_Block == len(foreperiods_pool_PR) - 1:
-                Experiment.display_text_on_screen(text_str='Good! You finished the practice',
-                                                  text_str_2='to continue, Press SPACE key')
-                Experiment.wait_for_press()
+                Experiment.practice_inst(practice_part=7)
+                trigg_outlet.push_sample(['Pr_end'])
             else:
                 if Instructions is True:
                     trigg_outlet.push_sample(['Pr_instr_nf_start'])
@@ -1131,8 +1134,6 @@ if __name__ == '__main__':
                     trigg_outlet.push_sample(['Pr_instr_nf_end'])
                 trigg_outlet.push_sample(['Pr_instr_nf_start'])
 
-        Experiment.practice_inst(practice_part=7)
-        trigg_outlet.push_sample(['Pr_end'])
 
     '''
     ###############################
