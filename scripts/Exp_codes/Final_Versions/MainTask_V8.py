@@ -48,10 +48,10 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
+MVC_mood = True
 Practice_1_mood = True
 Practice_2_mood = True
 Experiment_mood = True
-MVC_mood = True
 
 if Only_visual is True:
     MVC_mood = False
@@ -102,7 +102,7 @@ jit_low = 1
 jit_high = 1.5
 
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 MVC_threshold = 0.5  # what is the limited force to be considered a press
 
@@ -120,7 +120,6 @@ response_window = 4
 Low_grad_col = 30
 High_grad_col = 220
 Ref_grad_col = 170
-
 
 trial_pr_comp = 4
 
