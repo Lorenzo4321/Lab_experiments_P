@@ -98,8 +98,8 @@ Wait_blocks = 15  # seconds to wait before restart each block
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 1
-jit_high = 1.5
+jit_low = 2
+jit_high = 3
 
 # MVC parameters
 nr_MVC = 3
@@ -145,19 +145,19 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             foreperiods = [2.5]
-            nr_foreperiods_block = 5  # DO NOT CHANGE IT
+            nr_foreperiods_block = 1  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 4  # DO NOT CHANGE IT
+            nr_foreperiods_block = 1  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 16  # ONLY ODD NUMBER
+            nr_blocks = 2  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -739,7 +739,7 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, force_lvl, zone, SOA, mark=True, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
+    def force_calibration(self, force_lvl, zone, SOA, mark, Pre_fix_Stim,  col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
 
         """
         :return:
@@ -750,7 +750,7 @@ class MotorReproductionTask(object):
             while calibration:
                 self.does_he_want_out()
                 if force_lvl == self.force_level[0]:  # NO FORCE
-                    self.wait_code(0.4)
+                    self.wait_code(Pre_fix_Stim)
                     break
                 else:  # FORCE
                     force = between_process_force_list[-1]
@@ -944,14 +944,14 @@ class MotorReproductionTask(object):
             pygame.event.clear()
             force_lvl = self.force_level[1]
             pr_SOA = 2.5
-            self.force_calibration(force_lvl, 1, pr_SOA, mark=False)
+            self.force_calibration(force_lvl, 1, pr_SOA, False)
             self.wait_code(1)
             self.stimuli_display(1)
             self.wait_code(pr_SOA)
             self.stimuli_display(2)
             self.wait_code(1.5)
             self.stimuli_display(3)
-            self.force_calibration(force_lvl, 2, pr_SOA, mark=False)
+            self.force_calibration(force_lvl, 2, pr_SOA, False)
             self.does_he_want_out()
         self.wait_for_press()
 
@@ -987,9 +987,9 @@ class MotorReproductionTask(object):
         self.permanent_display()
         if not Only_visual:
             # Force calibration start
-            self.force_calibration(force_lvl, 1, Foreperiod)
+            self.force_calibration(force_lvl, 1, Foreperiod, True, PreStim)
             # first jitter
-            self.wait_code(PreStim, force_lvl, indicator=True)
+            self.wait_code(1.5, force_lvl, indicator=True)
             if not self.redo_trial:
                 self.stimuli_display(1)
                 self.wait_code(Foreperiod, force_lvl, indicator=True)
@@ -1001,7 +1001,7 @@ class MotorReproductionTask(object):
                         self.stimuli_display(3)
                         if not Only_visual:
                             # Force calibration end
-                            self.force_calibration(force_lvl, 2, Foreperiod)
+                            self.force_calibration(force_lvl, 2, Foreperiod, True, PreStim)
             if self.redo_trial:
                 self.redo_trial = False
                 self.trigg_outlet.push_sample(['trial_end'])
