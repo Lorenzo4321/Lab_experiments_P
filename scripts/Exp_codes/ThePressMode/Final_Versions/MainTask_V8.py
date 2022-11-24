@@ -504,8 +504,6 @@ class MotorReproductionTask(object):
             text_str='You can call the experimenter in every moment during the experiment.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
-
-    def start_exp_screen(self):
         self.display_text_on_screen(text_str='Ready?',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
@@ -1156,7 +1154,6 @@ if __name__ == '__main__':
         Practice = 0
         if Instructions is True:
             Experiment.exp_instructions()
-            Experiment.start_exp_screen()
             trigg_outlet.push_sample(['Exp_start'])
             Nr_curr_block = 0
             for Active_Block in range(len(foreperiods_pool)):
