@@ -345,9 +345,9 @@ class MotorReproductionTask(object):
         self.display_text_on_screen(
             text_str='You will a screen with the word "READY?" followed by a yellow bar.',
             text_str_2='When you see the yellow bar, you must press AS MUCH AS YOU CAN the '
-                       'force transducer',
-            text_str_3='A red line inside the yellow bar  will show you how much force are you currently using',
-            text_str_4='you should try to reach the top of the bar!',
+                       'force transducer.',
+            text_str_3='A red line inside the yellow bar  will show you how much force are you currently using.',
+            text_str_4='You should try to reach the top of the bar!',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
@@ -381,8 +381,7 @@ class MotorReproductionTask(object):
         if practice_part == 2:
             self.display_text_on_screen(text_str='Great!',
                                         text_str_2='Now, you will have the same circle, but when you reach a specific '
-                                                   'amount of force,',
-                                        text_str_3='a red dot will appear.',
+                                                   'amount of force, a red dot will appear.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
@@ -398,10 +397,10 @@ class MotorReproductionTask(object):
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='We will do the same thing, only if you slightly change the amount of force - the circle '
+                text_str='We will do the same thing, only if you slightly change the amount of force, the circle '
                          'will become red.',
                 text_str_2='If you put MORE force, the UPPER half will be red.',
-                text_str_3='If you put LESS force, the LOWER half will be red',
+                text_str_3='If you put LESS force, the LOWER half will be red.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='Try to stay as steady as possible.',
@@ -1185,7 +1184,7 @@ if __name__ == '__main__':
                                                       text_str_4='Wait...')
                     #  mandatory pause during the break
                     Experiment.wait_code(Wait_blocks)
-                    Experiment.display_text_on_screen(text_str='Remember: if it is a FORCE block, try to reach the'
+                    Experiment.display_text_on_screen(text_str='Remember: if it is a FORCE block, try to reach the '
                                                                'right force level as fast as you can',
                                                       text_str_5='To continue, Press SPACE key')
                     Experiment.wait_for_press()
