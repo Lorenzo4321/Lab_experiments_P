@@ -89,42 +89,41 @@ Permanent_size = 30
 
 # Stimuli parameters
 Stimulus_length = 0.1
-fixation_time = 0.4  # amount of time the fixation point is displayed
-inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
-
-Wait_blocks = 15  # seconds to wait before restart each block
 
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 1
-jit_high = 1.5
+jit_low = 1.5
+jit_high = 2
 
-# MVC parameters
-nr_MVC = 3
-MVC_window = 3
-MVC_threshold = 0.5  # what is the limited force to be considered a press
-
-# Force parameters - average
-level_of_force_1 = 15  # % of the MVC average
-level_of_force_2 = 35  # % of the MVC average
-level_of_force_3 = 45  # % of the MVC average
-# Force parameters - limits
+# Force parameters
+level_of_force = 30  # % of the MVC average
 lim_force_high = 23
 lim_force_low = 23
 lim_no_force_high = 5
 lim_no_force_low = 5
-
-# the time window in which a response is possible
-response_window = 4
 
 # gradient colours (during force increase)
 Low_grad_col = 30
 High_grad_col = 220
 Ref_grad_col = 170
 
+'''
+#### IMPORTANT PARAMETERS  #####
+'''
+# MVC parameters
+nr_MVC = 3
+MVC_window = 3
+MVC_threshold = 0.5
+# Number of trials in the second last part of the practice
 trial_pr_comp = 4
+# the time window in which a response is possible
+response_window = 4
+# seconds to wait before restart each block
+Wait_blocks = 15
+
+''''''
 
 # Experimental arrays
 force_pool = []
@@ -148,19 +147,19 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             foreperiods = [2.5]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
-            nr_blocks = 3  # ONLY ODD NUMBERS
+            nr_foreperiods_block = 6  # DO NOT CHANGE IT
+            nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
-            # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the TRIPLE
+            # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 3
+            nr_blocks = 18  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -174,7 +173,7 @@ def pool_creation():
                                    Experiment.force_level[1])
             force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
                                    Experiment.force_level[2])
-            force_pool_PR = np.vstack((force_pool_3, force_pool_2, force_pool_1))
+            force_pool_PR = np.vstack((force_pool_1, force_pool_2, force_pool_3))
             Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), random.uniform(jit_low, jit_high))
         else:
             ''' REAL EXPERIMENT '''
@@ -191,7 +190,7 @@ def pool_creation():
                                    Experiment.force_level[1])
             force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
                                    Experiment.force_level[2])
-            force_pool = np.vstack((force_pool_3, force_pool_1, force_pool_2))
+            force_pool = np.vstack((force_pool_1, force_pool_2, force_pool_3))
             np.random.shuffle(force_pool)
             Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), random.uniform(jit_low, jit_high))
 
@@ -233,7 +232,7 @@ elif not Only_visual and Ni_card is False:
             between_process_force_list.append(fake_force)
 
 
-class Harder_Better_Faster_Stronger(object):
+class MotorReproductionTask(object):
 
     def __init__(self):
         pygame.init()
@@ -260,9 +259,9 @@ class Harder_Better_Faster_Stronger(object):
         self.redo_trial = False
         # MVC
         self.subj_MVC = []  # updates later
-        self.force_level = False  # updates later
-        self.force_margin_f = False  # updates later
-        self.force_margin_nf = False  # updates later
+        self.force_level = []  # updates later
+        self.force_margin_f = []  # updates later
+        self.force_margin_nf = []  # updates later
 
     """ BASE SCREENS """
 
@@ -352,9 +351,9 @@ class Harder_Better_Faster_Stronger(object):
         self.display_text_on_screen(
             text_str='You will a screen with the word "READY?" followed by a yellow bar.',
             text_str_2='When you see the yellow bar, you must press AS MUCH AS YOU CAN the '
-                       'force transducer',
-            text_str_3='A red line inside the yellow bar  will show you how much force are you currently using',
-            text_str_4='you should try to reach the top of the bar!',
+                       'force transducer.',
+            text_str_3='A red line inside the yellow bar  will show you how much force are you currently using.',
+            text_str_4='You should try to reach the top of the bar!',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
@@ -378,7 +377,7 @@ class Harder_Better_Faster_Stronger(object):
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='You will see a circle.',
-                                        text_str_2='The stroger you press on the sensor the darker it will get.',
+                                        text_str_2='The stronger you press on the sensor the darker it will get.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='Lets try it out! play around with the pressure on the sensor.',
@@ -388,8 +387,7 @@ class Harder_Better_Faster_Stronger(object):
         if practice_part == 2:
             self.display_text_on_screen(text_str='Great!',
                                         text_str_2='Now, you will have the same circle, but when you reach a specific '
-                                                   'amount of force,',
-                                        text_str_3='a red dot will appear.',
+                                                   'amount of force, a red dot will appear.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
@@ -405,10 +403,10 @@ class Harder_Better_Faster_Stronger(object):
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='We will do the same thing, only if you slightly change the amount of force - the circle '
+                text_str='We will do the same thing, only if you slightly change the amount of force, the circle '
                          'will become red.',
                 text_str_2='If you put MORE force, the UPPER half will be red.',
-                text_str_3='If you put LESS force, the LOWER half will be red',
+                text_str_3='If you put LESS force, the LOWER half will be red.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='Try to stay as steady as possible.',
@@ -438,7 +436,7 @@ class Harder_Better_Faster_Stronger(object):
             self.display_text_on_screen(
                 text_str='When you think the same amount of time has passed as between the BLACK DOTS,',
                 text_str_2='RELEASE THE SENSOR COMPLETELY.',
-                text_str_3='Try to keep the force as stable as possible untill you release.',
+                text_str_3='Try to keep the force as stable as possible until you release.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
 
@@ -449,12 +447,12 @@ class Harder_Better_Faster_Stronger(object):
             self.display_text_on_screen(
                 text_str='We will do the same, but if your force IS NOT STABLE, the same half red circle will appear.',
                 text_str_2='If you put MORE force, the UPPER half will be red.',
-                text_str_3='If you put LESS force, the LOWER half will be red',
+                text_str_3='If you put LESS force, the LOWER half will be red.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
 
         if practice_part == 6:
-            self.display_text_on_screen(text_str='Magnificant! Now for the last and easy part.',
+            self.display_text_on_screen(text_str='Magnificent! Now for the last and easy part.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='The task is the same, but you DO NOT NEED TO PRESS THE WHOLE TIME.',
@@ -464,17 +462,6 @@ class Harder_Better_Faster_Stronger(object):
             self.wait_for_press()
 
         if practice_part == 7:
-            self.display_text_on_screen(
-                text_str='During the experiment, some trial sequences will say FORCE before they start.',
-                text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we '
-                           'practiced.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(text_str='Some trial sequences will say NO FORCE before they start.',
-                                        text_str_2='This means you need to USE THE SENSOR LIKE A BUTTON, like in the '
-                                                   'final part of the practice.',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
             self.display_text_on_screen(text_str='You finished the Practice!',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -492,21 +479,32 @@ class Harder_Better_Faster_Stronger(object):
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='From now on, you will play with both the force conditions',
-            text_str_5='To continue, press SPACE')
+            text_str='During the experiment, some trial sequences will say FORCE before they start.',
+            text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we '
+                       'practiced.',
+            text_str_5='press SPACE to continue')
+        self.wait_for_press()
+        self.display_text_on_screen(text_str='Some trial sequences will say NO FORCE before they start.',
+                                    text_str_2='This means you need to USE THE SENSOR LIKE A BUTTON, like in the '
+                                               'final part of the practice.',
+                                    text_str_5='press SPACE to continue')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
-            text_str_2='IMPORTANT: You cannot restart a new block of trial before 20 sec from the previous one.',
-            text_str_3='After 20 secs, you can restart automatically a new trial pressing SPACE',
+            text_str_2='You cannot restart a new block of trial before 20 sec from the previous one.',
+            text_str_3='After 20 secs, you can restart automatically a new trial pressing SPACE.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='You can call the experimenter in every moment during the experiment',
+            text_str='The last 2 important points:',
+            text_str_2='1) Try TO NOT COUNT during the trials, or to not use other strategies (ex. tapping).',
+            text_str_3='2) Leave your arm on the armrest for all the block period. You can rest it during the breaks.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
-
-    def start_exp_screen(self):
+        self.display_text_on_screen(
+            text_str='You can call the experimenter in every moment during the experiment.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
         self.display_text_on_screen(text_str='Ready?',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
@@ -698,9 +696,11 @@ class Harder_Better_Faster_Stronger(object):
                            width=1)
         pygame.display.flip()
 
-    def stimuli_display(self, stim_nr, stim_EI=BLACK, stim_RI=LIGHT_LIGHT_GREY):
+    def stimuli_display(self, stim_nr, mark,  stim_EI=BLACK, stim_RI=LIGHT_LIGHT_GREY):
+
         """
         Displays the stimuli on screen.
+        :param mark:
         :param stim_RI:
         :param stim_EI:
         :param stim_nr:
@@ -718,25 +718,26 @@ class Harder_Better_Faster_Stronger(object):
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                stim_circle_size)
         pygame.display.flip()
-        if stim_nr == 1:
+        if stim_nr == 1 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_ons'])
-        elif stim_nr == 2:
+        elif stim_nr == 2 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_ons'])
-        else:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim3_ons'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim3_ons'])
+        elif stim_nr == 3:
             self.new_clock = pylsl.local_clock()
+            if mark is True:
+                self.CSV_df_local.loc[self.total_trial_num, 'stim3_ons'] = pylsl.local_clock()
+                self.trigg_outlet.push_sample(['stim3_ons'])
         self.wait_code(Stimulus_length)
         self.permanent_display()
-        if stim_nr == 1:
+        if stim_nr == 1 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_offs'])
-        elif stim_nr == 2:
+        elif stim_nr == 2 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_offs'])
-        else:
+        elif stim_nr == 3 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_offs'])
 
@@ -746,7 +747,7 @@ class Harder_Better_Faster_Stronger(object):
         #####################
         '''
 
-    def force_calibration(self, force_lvl, zone, SOA, mark=True, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
+    def force_calibration(self, force_lvl, zone, SOA, mark, Pre_fix_Stim,  col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
 
         """
         :return:
@@ -756,10 +757,11 @@ class Harder_Better_Faster_Stronger(object):
         if zone == 1:
             while calibration:
                 self.does_he_want_out()
-                if force_lvl == self.force_level[0]:  # NO FORCE
-                    self.wait_code(0.4)
+                # ------ NO FORCE ------ #
+                if force_lvl == self.force_level[0]:
+                    self.wait_code(Pre_fix_Stim)
                     break
-                else:  # FORCE
+                else:  # ------ FORCE ------ #
                     force = between_process_force_list[-1]
                     force_reference_color = Ref_grad_col
                     force_gradient_color = round(
@@ -785,23 +787,24 @@ class Harder_Better_Faster_Stronger(object):
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                fixation_size)
             pygame.display.flip()
-            self.trigg_outlet.push_sample(['stim_cal_start_ons'])
             if mark is True:
+                self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                 self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
             self.wait_code(fixation_length)
             self.permanent_display()
             pygame.display.flip()
             if mark is True:
                 self.trigg_outlet.push_sample(['stim_cal_start_offs'])
-            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
         else:
             while calibration:
+                # ------ NO FORCE ------ #
                 self.does_he_want_out()
                 force = between_process_force_list[-1]
-                if force_lvl == self.force_level[0]:  # NO FORCE
+                if force_lvl == self.force_level[0]:
                     if force > self.force_margin_nf:
                         break
-                else:
+                else:  # ------ FORCE ------ #
                     if force <= self.force_level[1] - self.force_margin_f:
                         break
             # create the stimulus
@@ -811,13 +814,13 @@ class Harder_Better_Faster_Stronger(object):
             pygame.display.flip()
             if mark is True:
                 self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
             self.wait_code(Stimulus_length)
             self.screen.fill(Screen_Col)
             pygame.display.flip()
             if mark is True:
                 self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
             # response window
             self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
 
@@ -951,22 +954,20 @@ class Harder_Better_Faster_Stronger(object):
             pygame.event.clear()
             force_lvl = self.force_level[1]
             pr_SOA = 2.5
-            self.force_calibration(force_lvl, 1, pr_SOA, mark=False)
+            PreStim = 1.5
+            self.force_calibration(force_lvl, 1, pr_SOA, False, PreStim)
             self.wait_code(1)
-            self.stimuli_display(1)
+            self.stimuli_display(1, False)
             self.wait_code(pr_SOA)
-            self.stimuli_display(2)
+            self.stimuli_display(2, False)
             self.wait_code(1.5)
-            self.stimuli_display(3)
-            self.force_calibration(force_lvl, 2, pr_SOA, mark=False)
+            self.stimuli_display(3, False)
+            self.force_calibration(force_lvl, 2, pr_SOA, False, PreStim)
             self.does_he_want_out()
-        self.wait_for_press()
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
         self.does_he_want_out()  # checks if ESCAPE was pressed
-        self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['trial_start'])
         self.total_trial_num = self.total_trial_num + 1
         self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
 
@@ -979,6 +980,10 @@ class Harder_Better_Faster_Stronger(object):
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
 
+        # ------- TRIAL STARTS --------- #
+        self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
+        self.trigg_outlet.push_sample(['trial_start'])
+
         # which level of force to use
         if Trial_nr == 0:
             if force_lvl == self.force_level[0]:
@@ -986,7 +991,7 @@ class Harder_Better_Faster_Stronger(object):
             else:
                 self.display_text_on_screen(text_str='FORCE')
 
-        self.wait_code(0.8)
+        self.wait_code(1.1)
         if force_lvl == self.force_level[1]:
             self.display_text_on_screen(text_str='PRESS')
             self.wait_code(0.6)
@@ -994,21 +999,21 @@ class Harder_Better_Faster_Stronger(object):
         self.permanent_display()
         if not Only_visual:
             # Force calibration start
-            self.force_calibration(force_lvl, 1, Foreperiod)
+            self.force_calibration(force_lvl, 1, Foreperiod, True, PreStim)
             # first jitter
-            self.wait_code(PreStim, force_lvl, indicator=True)
+            self.wait_code(1.5, force_lvl, indicator=True)
             if not self.redo_trial:
-                self.stimuli_display(1)
+                self.stimuli_display(1, True)
                 self.wait_code(Foreperiod, force_lvl, indicator=True)
                 if not self.redo_trial:
-                    self.stimuli_display(2)
+                    self.stimuli_display(2, True)
                     # Middle gap. IMPORTANT: this was taken from Kononowicz design (2019, 2020)
                     self.wait_code(1.5, force_lvl,  indicator=True)
                     if not self.redo_trial:
-                        self.stimuli_display(3)
+                        self.stimuli_display(3, True)
                         if not Only_visual:
                             # Force calibration end
-                            self.force_calibration(force_lvl, 2, Foreperiod)
+                            self.force_calibration(force_lvl, 2, Foreperiod, True, PreStim)
             if self.redo_trial:
                 self.redo_trial = False
                 self.trigg_outlet.push_sample(['trial_end'])
@@ -1072,7 +1077,7 @@ if __name__ == '__main__':
 
     ''' EXPERIMENT START '''
 
-    Experiment = Harder_Better_Faster_Stronger()
+    Experiment = MotorReproductionTask()
     Experiment.trigg_outlet = trigg_outlet
     pygame.mouse.set_visible(False)
 
@@ -1100,17 +1105,23 @@ if __name__ == '__main__':
 
         """ Here are set the force parameters for the experiment """
 
-        # Experiment.force_level = [0, (Experiment.subj_MVC_mean * level_of_force) / 100]
-        Experiment.force_level = [(Experiment.subj_MVC_mean * level_of_force_1) / 100,
+        Experiment.force_level = [0,
+                                  (Experiment.subj_MVC_mean * level_of_force_1) / 100,
                                   (Experiment.subj_MVC_mean * level_of_force_2) / 100,
                                   (Experiment.subj_MVC_mean * level_of_force_3) / 100]
         Experiment.force_margin_f = (Experiment.subj_MVC_mean * lim_force_low) / 100
         Experiment.force_margin_nf = (Experiment.subj_MVC_mean * lim_no_force_low) / 100
     else:
         #  Force levels (use standard force level)
-        Experiment.force_level = [1, 2, 3]
+        Experiment.force_level = [0, 1.5, 2.5, 3.5]
         Experiment.force_margin_f = 1
         Experiment.force_margin_nf = 0.5
+
+    '''
+     ##### Trials pool creation #######
+    '''
+
+    pool_creation()
 
     '''
     ###############################
@@ -1123,7 +1134,6 @@ if __name__ == '__main__':
         Experiment.practice_2()
     if Practice_2_mood is True:
         Practice = 1
-        pool_creation()
         trigg_outlet.push_sample(['Pr_instr_f_start'])
         Experiment.practice_inst(practice_part=5)
         trigg_outlet.push_sample(['Pr_instr_f_end'])
@@ -1153,11 +1163,10 @@ if __name__ == '__main__':
     ###############################
     '''
     if Experiment_mood is True:
-        pool_creation()
+        # pool_creation()
         Practice = 0
         if Instructions is True:
             Experiment.exp_instructions()
-            Experiment.start_exp_screen()
             trigg_outlet.push_sample(['Exp_start'])
             Nr_curr_block = 0
             for Active_Block in range(len(foreperiods_pool)):
@@ -1167,9 +1176,9 @@ if __name__ == '__main__':
                     Trial_force = force_pool[Active_Block][Active_trial]
                     Trial_feed = Feedback
                     Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-                    if not Only_visual:
-                        Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                                       index=False)
+                    # if not Only_visual:
+                    Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                                   index=False)
 
                 if Active_Block == len(foreperiods_pool) - 1:
                     trigg_outlet.push_sample(['Exp_end'])
@@ -1182,9 +1191,11 @@ if __name__ == '__main__':
                     Experiment.display_text_on_screen(text_str='Good! Take a break',
                                                       text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
                                                       text_str_4='Wait...')
-                    #  add a mandatory pause during the break
+                    #  mandatory pause during the break
                     Experiment.wait_code(Wait_blocks)
-                    Experiment.display_text_on_screen(text_str='To continue, Press SPACE key')
+                    Experiment.display_text_on_screen(text_str='Remember: if it is a FORCE block, try to reach the '
+                                                               'right force level as fast as you can',
+                                                      text_str_5='To continue, Press SPACE key')
                     Experiment.wait_for_press()
                     trigg_outlet.push_sample(['Break_end'])
 
