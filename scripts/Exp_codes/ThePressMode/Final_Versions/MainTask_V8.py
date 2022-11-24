@@ -89,22 +89,13 @@ Permanent_size = 30
 
 # Stimuli parameters
 Stimulus_length = 0.1
-fixation_time = 0.4  # amount of time the fixation point is displayed
-inter_trial_delay = 0.4  # delay between end of trial and fixation of the next trial.
 after_response_time = 0.8
-
-Wait_blocks = 15  # seconds to wait before restart each block
 
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
 jit_low = 1.5
 jit_high = 2
-
-# MVC parameters
-nr_MVC = 1
-MVC_window = 3
-MVC_threshold = 0.5  # what is the limited force to be considered a press
 
 # Force parameters
 level_of_force = 30  # % of the MVC average
@@ -113,15 +104,26 @@ lim_force_low = 23
 lim_no_force_high = 5
 lim_no_force_low = 5
 
-# the time window in which a response is possible
-response_window = 4
-
 # gradient colours (during force increase)
 Low_grad_col = 30
 High_grad_col = 220
 Ref_grad_col = 170
 
-trial_pr_comp = 3
+'''
+#### IMPORTANT PARAMETERS  #####
+'''
+# MVC parameters
+nr_MVC = 3
+MVC_window = 4
+MVC_threshold = 0.5
+# Number of trials in the second last part of the practice
+trial_pr_comp = 4
+# the time window in which a response is possible
+response_window = 4
+# seconds to wait before restart each block
+Wait_blocks = 15
+
+''''''
 
 # Experimental arrays
 force_pool = []
@@ -145,19 +147,19 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             foreperiods = [2.5]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 6  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            nr_foreperiods_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 18  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
