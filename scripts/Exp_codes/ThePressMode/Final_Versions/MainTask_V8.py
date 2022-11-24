@@ -24,7 +24,7 @@ if at_lab is True and Display2_pc is True:
                        r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
     Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
-                       r"\HBFS\CSV\\ "
+                       r"\ThePressMode\CSV\\ "
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
@@ -32,7 +32,7 @@ elif at_lab is True and Display2_pc is False:
 else:
     LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
                        r"\LabRecorder_Tests.lnk "
-    csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
+    csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\ThePressMode\CSV\\"
 
 # Visualize only visual task
 Only_visual = False
