@@ -49,7 +49,7 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = False
+Practice_1_mood = True
 Practice_2_mood = True
 Experiment_mood = True
 
@@ -98,8 +98,8 @@ Wait_blocks = 15  # seconds to wait before restart each block
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 2
-jit_high = 3
+jit_low = 1.5
+jit_high = 2
 
 # MVC parameters
 nr_MVC = 1
@@ -121,7 +121,7 @@ Low_grad_col = 30
 High_grad_col = 220
 Ref_grad_col = 170
 
-trial_pr_comp = 4
+trial_pr_comp = 3
 
 # Experimental arrays
 force_pool = []
@@ -442,7 +442,7 @@ class MotorReproductionTask(object):
             self.display_text_on_screen(
                 text_str='We will do the same, but if your force IS NOT STABLE, the same half red circle will appear.',
                 text_str_2='If you put MORE force, the UPPER half will be red.',
-                text_str_3='If you put LESS force, the LOWER half will be red',
+                text_str_3='If you put LESS force, the LOWER half will be red.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
 
@@ -691,9 +691,11 @@ class MotorReproductionTask(object):
                            width=1)
         pygame.display.flip()
 
-    def stimuli_display(self, stim_nr, stim_EI=BLACK, stim_RI=LIGHT_LIGHT_GREY):
+    def stimuli_display(self, stim_nr, mark,  stim_EI=BLACK, stim_RI=LIGHT_LIGHT_GREY):
+
         """
         Displays the stimuli on screen.
+        :param mark:
         :param stim_RI:
         :param stim_EI:
         :param stim_nr:
@@ -711,25 +713,26 @@ class MotorReproductionTask(object):
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                stim_circle_size)
         pygame.display.flip()
-        if stim_nr == 1:
+        if stim_nr == 1 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_ons'])
-        elif stim_nr == 2:
+        elif stim_nr == 2 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_ons'])
-        else:
-            self.CSV_df_local.loc[self.total_trial_num, 'stim3_ons'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim3_ons'])
+        elif stim_nr == 3:
             self.new_clock = pylsl.local_clock()
+            if mark is True:
+                self.CSV_df_local.loc[self.total_trial_num, 'stim3_ons'] = pylsl.local_clock()
+                self.trigg_outlet.push_sample(['stim3_ons'])
         self.wait_code(Stimulus_length)
         self.permanent_display()
-        if stim_nr == 1:
+        if stim_nr == 1 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_offs'])
-        elif stim_nr == 2:
+        elif stim_nr == 2 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_offs'])
-        else:
+        elif stim_nr == 3 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim3_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim3_offs'])
 
@@ -779,15 +782,15 @@ class MotorReproductionTask(object):
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                fixation_size)
             pygame.display.flip()
-            self.trigg_outlet.push_sample(['stim_cal_start_ons'])
             if mark is True:
+                self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                 self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
             self.wait_code(fixation_length)
             self.permanent_display()
             pygame.display.flip()
             if mark is True:
                 self.trigg_outlet.push_sample(['stim_cal_start_offs'])
-            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
         else:
             while calibration:
                 # ------ NO FORCE ------ #
@@ -806,13 +809,13 @@ class MotorReproductionTask(object):
             pygame.display.flip()
             if mark is True:
                 self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
             self.wait_code(Stimulus_length)
             self.screen.fill(Screen_Col)
             pygame.display.flip()
             if mark is True:
                 self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
             # response window
             self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
 
@@ -949,14 +952,14 @@ class MotorReproductionTask(object):
             PreStim = 1.5
             self.force_calibration(force_lvl, 1, pr_SOA, False, PreStim)
             self.wait_code(1)
-            self.stimuli_display(1)
+            self.stimuli_display(1, False)
             self.wait_code(pr_SOA)
-            self.stimuli_display(2)
+            self.stimuli_display(2, False)
             self.wait_code(1.5)
-            self.stimuli_display(3)
+            self.stimuli_display(3, False)
             self.force_calibration(force_lvl, 2, pr_SOA, False, PreStim)
             self.does_he_want_out()
-        self.wait_for_press()
+        # self.wait_for_press()
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
@@ -996,14 +999,14 @@ class MotorReproductionTask(object):
             # first jitter
             self.wait_code(1.5, force_lvl, indicator=True)
             if not self.redo_trial:
-                self.stimuli_display(1)
+                self.stimuli_display(1, True)
                 self.wait_code(Foreperiod, force_lvl, indicator=True)
                 if not self.redo_trial:
-                    self.stimuli_display(2)
+                    self.stimuli_display(2, True)
                     # Middle gap. IMPORTANT: this was taken from Kononowicz design (2019, 2020)
                     self.wait_code(1.5, force_lvl,  indicator=True)
                     if not self.redo_trial:
-                        self.stimuli_display(3)
+                        self.stimuli_display(3, True)
                         if not Only_visual:
                             # Force calibration end
                             self.force_calibration(force_lvl, 2, Foreperiod, True, PreStim)
@@ -1124,7 +1127,6 @@ if __name__ == '__main__':
         Experiment.practice_2()
     if Practice_2_mood is True:
         Practice = 1
-
         trigg_outlet.push_sample(['Pr_instr_f_start'])
         Experiment.practice_inst(practice_part=5)
         trigg_outlet.push_sample(['Pr_instr_f_end'])
