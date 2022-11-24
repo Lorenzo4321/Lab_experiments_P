@@ -485,17 +485,23 @@ class MotorReproductionTask(object):
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='From now on, you will play with both the force conditions',
+            text_str='From now on, you will play with both the force conditions.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
-            text_str_2='IMPORTANT: You cannot restart a new block of trial before 20 sec from the previous one.',
-            text_str_3='After 20 secs, you can restart automatically a new trial pressing SPACE',
+            text_str_2='You cannot restart a new block of trial before 20 sec from the previous one.',
+            text_str_3='After 20 secs, you can restart automatically a new trial pressing SPACE.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='You can call the experimenter in every moment during the experiment',
+            text_str='The last 2 important points:',
+            text_str_2='1) Try TO NOT COUNT during the trials, or to not use other strategies (ex. tapping).',
+            text_str_3='2) Leave your arm on the armrest for all the block period. You can rest it during the breaks.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='You can call the experimenter in every moment during the experiment.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
@@ -749,10 +755,11 @@ class MotorReproductionTask(object):
         if zone == 1:
             while calibration:
                 self.does_he_want_out()
-                if force_lvl == self.force_level[0]:  # NO FORCE
+                # ------ NO FORCE ------ #
+                if force_lvl == self.force_level[0]:
                     self.wait_code(Pre_fix_Stim)
                     break
-                else:  # FORCE
+                else:  # ------ FORCE ------ #
                     force = between_process_force_list[-1]
                     force_reference_color = Ref_grad_col
                     force_gradient_color = round(
@@ -789,12 +796,13 @@ class MotorReproductionTask(object):
             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
         else:
             while calibration:
+                # ------ NO FORCE ------ #
                 self.does_he_want_out()
                 force = between_process_force_list[-1]
-                if force_lvl == self.force_level[0]:  # NO FORCE
+                if force_lvl == self.force_level[0]:
                     if force > self.force_margin_nf:
                         break
-                else:
+                else:  # ------ FORCE ------ #
                     if force <= self.force_level[1] - self.force_margin_f:
                         break
             # create the stimulus
@@ -944,14 +952,15 @@ class MotorReproductionTask(object):
             pygame.event.clear()
             force_lvl = self.force_level[1]
             pr_SOA = 2.5
-            self.force_calibration(force_lvl, 1, pr_SOA, False)
+            PreStim = 1.5
+            self.force_calibration(force_lvl, 1, pr_SOA, False, PreStim)
             self.wait_code(1)
             self.stimuli_display(1)
             self.wait_code(pr_SOA)
             self.stimuli_display(2)
             self.wait_code(1.5)
             self.stimuli_display(3)
-            self.force_calibration(force_lvl, 2, pr_SOA, False)
+            self.force_calibration(force_lvl, 2, pr_SOA, False, PreStim)
             self.does_he_want_out()
         self.wait_for_press()
 
