@@ -959,7 +959,6 @@ class MotorReproductionTask(object):
             self.stimuli_display(3, False)
             self.force_calibration(force_lvl, 2, pr_SOA, False, PreStim)
             self.does_he_want_out()
-        # self.wait_for_press()
 
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
@@ -1184,9 +1183,11 @@ if __name__ == '__main__':
                     Experiment.display_text_on_screen(text_str='Good! Take a break',
                                                       text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
                                                       text_str_4='Wait...')
-                    #  add a mandatory pause during the break
+                    #  mandatory pause during the break
                     Experiment.wait_code(Wait_blocks)
-                    Experiment.display_text_on_screen(text_str='To continue, Press SPACE key')
+                    Experiment.display_text_on_screen(text_str='if it is a force block, try to reach the right force '
+                                                               'level as fast as you can',
+                                                      text_str_5='To continue, Press SPACE key')
                     Experiment.wait_for_press()
                     trigg_outlet.push_sample(['Break_end'])
 
