@@ -986,7 +986,7 @@ class MotorReproductionTask(object):
             else:
                 self.display_text_on_screen(text_str='FORCE')
 
-        self.wait_code(0.8)
+        self.wait_code(1.1)
         if force_lvl == self.force_level[1]:
             self.display_text_on_screen(text_str='PRESS')
             self.wait_code(0.6)
@@ -1185,8 +1185,8 @@ if __name__ == '__main__':
                                                       text_str_4='Wait...')
                     #  mandatory pause during the break
                     Experiment.wait_code(Wait_blocks)
-                    Experiment.display_text_on_screen(text_str='if it is a force block, try to reach the right force '
-                                                               'level as fast as you can',
+                    Experiment.display_text_on_screen(text_str='Remember: if it is a FORCE block, try to reach the'
+                                                               'right force level as fast as you can',
                                                       text_str_5='To continue, Press SPACE key')
                     Experiment.wait_for_press()
                     trigg_outlet.push_sample(['Break_end'])
