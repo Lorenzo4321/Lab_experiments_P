@@ -49,7 +49,7 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = True
+Practice_1_mood = False
 Practice_2_mood = True
 Experiment_mood = True
 
@@ -102,7 +102,7 @@ jit_low = 2
 jit_high = 3
 
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 MVC_threshold = 0.5  # what is the limited force to be considered a press
 
@@ -371,7 +371,7 @@ class MotorReproductionTask(object):
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='You will see a circle.',
-                                        text_str_2='The stroger you press on the sensor the darker it will get.',
+                                        text_str_2='The stronger you press on the sensor the darker it will get.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='Lets try it out! play around with the pressure on the sensor.',
@@ -431,7 +431,7 @@ class MotorReproductionTask(object):
             self.display_text_on_screen(
                 text_str='When you think the same amount of time has passed as between the BLACK DOTS,',
                 text_str_2='RELEASE THE SENSOR COMPLETELY.',
-                text_str_3='Try to keep the force as stable as possible untill you release.',
+                text_str_3='Try to keep the force as stable as possible until you release.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
 
@@ -447,7 +447,7 @@ class MotorReproductionTask(object):
             self.wait_for_press()
 
         if practice_part == 6:
-            self.display_text_on_screen(text_str='Magnificant! Now for the last and easy part.',
+            self.display_text_on_screen(text_str='Magnificent! Now for the last and easy part.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='The task is the same, but you DO NOT NEED TO PRESS THE WHOLE TIME.',
@@ -457,17 +457,6 @@ class MotorReproductionTask(object):
             self.wait_for_press()
 
         if practice_part == 7:
-            self.display_text_on_screen(
-                text_str='During the experiment, some trial sequences will say FORCE before they start.',
-                text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we '
-                           'practiced.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(text_str='Some trial sequences will say NO FORCE before they start.',
-                                        text_str_2='This means you need to USE THE SENSOR LIKE A BUTTON, like in the '
-                                                   'final part of the practice.',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
             self.display_text_on_screen(text_str='You finished the Practice!',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -485,8 +474,15 @@ class MotorReproductionTask(object):
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='From now on, you will play with both the force conditions.',
-            text_str_5='To continue, press SPACE')
+            text_str='During the experiment, some trial sequences will say FORCE before they start.',
+            text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we '
+                       'practiced.',
+            text_str_5='press SPACE to continue')
+        self.wait_for_press()
+        self.display_text_on_screen(text_str='Some trial sequences will say NO FORCE before they start.',
+                                    text_str_2='This means you need to USE THE SENSOR LIKE A BUTTON, like in the '
+                                               'final part of the practice.',
+                                    text_str_5='press SPACE to continue')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
@@ -965,8 +961,6 @@ class MotorReproductionTask(object):
     def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
         self.does_he_want_out()  # checks if ESCAPE was pressed
-        self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['trial_start'])
         self.total_trial_num = self.total_trial_num + 1
         self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
 
@@ -978,6 +972,10 @@ class MotorReproductionTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
+
+        # ------- TRIAL STARTS --------- #
+        self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
+        self.trigg_outlet.push_sample(['trial_start'])
 
         # which level of force to use
         if Trial_nr == 0:
@@ -1110,6 +1108,12 @@ if __name__ == '__main__':
         Experiment.force_margin_nf = 0.5
 
     '''
+     ##### Trials pool creation #######
+    '''
+
+    pool_creation()
+
+    '''
     ###############################
      ##### PRACTICE #######
     ###############################
@@ -1120,7 +1124,7 @@ if __name__ == '__main__':
         Experiment.practice_2()
     if Practice_2_mood is True:
         Practice = 1
-        pool_creation()
+
         trigg_outlet.push_sample(['Pr_instr_f_start'])
         Experiment.practice_inst(practice_part=5)
         trigg_outlet.push_sample(['Pr_instr_f_end'])
@@ -1150,7 +1154,7 @@ if __name__ == '__main__':
     ###############################
     '''
     if Experiment_mood is True:
-        pool_creation()
+        # pool_creation()
         Practice = 0
         if Instructions is True:
             Experiment.exp_instructions()
@@ -1163,9 +1167,9 @@ if __name__ == '__main__':
                     Trial_force = force_pool[Active_Block][Active_trial]
                     Trial_feed = Feedback
                     Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-                    if not Only_visual:
-                        Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                                       index=False)
+                    # if not Only_visual:
+                    Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                                   index=False)
 
                 if Active_Block == len(foreperiods_pool) - 1:
                     trigg_outlet.push_sample(['Exp_end'])
