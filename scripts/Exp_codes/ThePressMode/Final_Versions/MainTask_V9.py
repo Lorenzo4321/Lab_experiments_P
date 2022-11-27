@@ -212,26 +212,11 @@ if not Only_visual and Ni_card is True:
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
-# elif not Only_visual and Ni_card is False:
-#     def fake_data(between_process_force_list):
-#         """
-#         Fake data instead of NI card collection proccess.
-#         Allows to run the code witout the NI card.
-#         Fake_force = int, in voltage.
-#         :return:
-#         """
-#         streams = pylsl.resolve_stream()
-#         info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
-#         outlet = pylsl.stream_outlet(info)
-#         fake_force = 2
-#         while True:
-#             between_process_force_list.append(fake_force)
 
     def markers_stream(marker):
         """
-        Fake data instead of NI card collection proccess.
-        Allows to run the code witout the NI card.
-        Fake_force = int, in voltage.
+        Markers stream
+
         :return:
         """
         sample_rate = 1024
@@ -733,6 +718,7 @@ class MotorReproductionTask(object):
         if stim_nr == 1 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_ons'])
+            markers_stream(1)
         elif stim_nr == 2 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_ons'])
@@ -1052,8 +1038,6 @@ if __name__ == '__main__':
 
     if not Only_visual and Ni_card is True:
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
-    elif not Only_visual and Ni_card is False:
-        Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
 
     if not Only_visual:
         if Display2_pc is True:
