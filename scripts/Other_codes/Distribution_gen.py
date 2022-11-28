@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 #  Force levels (use standard force level)
+
 force_level = [1.5, 2.5, 3.5]
 force_margin_f = 1
 force_margin_nf = 0.5
@@ -29,7 +30,7 @@ for n in range(2):
     else:
         ''' REAL EXPERIMENT '''
         foreperiods = [2, 3, 4]
-        nr_foreperiods_block = 4  # DO NOT CHANGE IT
+        nr_foreperiods_block = 1  # DO NOT CHANGE IT
         '''
         # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
         # and half of the tot nr that you want
@@ -52,7 +53,8 @@ for n in range(2):
                                force_level[2])
         force_pool_PR = np.vstack((force_pool_1, force_pool_2, force_pool_3))
         Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high,  nr_blocks*foreperiods_pool_PR.shape[1])
-        Pre_stim_ITI_PR.reshape(nr_blocks, foreperiods_pool_PR.shape[1])
+        Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, foreperiods_pool_PR.shape[1]))
+
     else:
         ''' REAL EXPERIMENT '''
         foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
@@ -71,7 +73,7 @@ for n in range(2):
         force_pool = np.vstack((force_pool_1, force_pool_2, force_pool_3))
         np.random.shuffle(force_pool)
         Pre_stim_ITI = np.random.uniform(jit_low, jit_high,  nr_blocks*foreperiods_pool.shape[1])
-        Pre_stim_ITI.reshape(nr_blocks, foreperiods_pool.shape[1])
+        Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, foreperiods_pool.shape[1]))
 
 # Plot the results
 plt.figure()
