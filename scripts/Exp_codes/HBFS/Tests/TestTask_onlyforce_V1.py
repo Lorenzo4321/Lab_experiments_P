@@ -148,7 +148,7 @@ def pool_creation():
             ''' PRACTICE '''
             foreperiods = [2.5]
             nr_foreperiods_block = 6  # DO NOT CHANGE IT
-            nr_blocks = 2  # ONLY ODD NUMBERS
+            nr_blocks = 4  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             foreperiods = [2, 3, 4]
@@ -159,7 +159,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 18  # ONLY ODD NUMBER
+            nr_blocks = 3  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -216,20 +216,22 @@ if not Only_visual and Ni_card is True:
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
-elif not Only_visual and Ni_card is False:
-    def fake_data(between_process_force_list):
-        """
-        Fake data instead of NI card collection proccess.
-        Allows to run the code witout the NI card.
-        Fake_force = int, in voltage.
-        :return:
-        """
-        streams = pylsl.resolve_stream()
-        info = pylsl.stream_info('Force', 'Data', 1, 1000, 'float32')
-        outlet = pylsl.stream_outlet(info)
-        fake_force = 2
-        while True:
-            between_process_force_list.append(fake_force)
+
+def markers_stream(marker):
+    """
+    Markers stream
+    :return:
+
+    """
+    sample_rate = 1024
+
+    info = pylsl.stream_info('My_markers_2', 'markers', 1, sample_rate, 'float32')
+    markers_outlet = pylsl.stream_outlet(info)
+    while True:
+        marker = 0
+        sample = pylsl.vectorf([marker])
+        timestamps = pylsl.local_clock()
+        markers_outlet.push_sample(sample, timestamps)
 
 
 class MotorReproductionTask(object):
@@ -452,6 +454,17 @@ class MotorReproductionTask(object):
             self.wait_for_press()
 
         if practice_part == 6:
+            self.display_text_on_screen(text_str='Amazing!',
+                                        text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='Now with all the conditions before, we will test different level of force.',
+                text_str_2='You will see the before each trial a word "LOW FORCE", "MIDDLE FORCE" and "HIGH FORCE".',
+                text_str_3='The system is exactly the same as before, with the difference that you have to reach and maintain different force levels.',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+
+        if practice_part == 7:
             self.display_text_on_screen(text_str='Magnificent! Now for the last and easy part.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -986,15 +999,17 @@ class MotorReproductionTask(object):
 
         # which level of force to use
         if Trial_nr == 0:
-            if force_lvl == self.force_level[0]:
-                self.display_text_on_screen(text_str='NO FORCE')
+            if force_lvl == self.force_level[1]:
+                self.display_text_on_screen(text_str='LOW FORCE')
+            elif force_lvl == self.force_level[2]:
+                self.display_text_on_screen(text_str='MEDIUM FORCE')
             else:
-                self.display_text_on_screen(text_str='FORCE')
+                self.display_text_on_screen(text_str='HIGH FORCE')
 
         self.wait_code(1.1)
-        if force_lvl == self.force_level[1]:
-            self.display_text_on_screen(text_str='PRESS')
-            self.wait_code(0.6)
+        # if force_lvl == self.force_level[1]:
+        self.display_text_on_screen(text_str='PRESS')
+        self.wait_code(0.6)
         # permanent display
         self.permanent_display()
         if not Only_visual:
@@ -1040,8 +1055,8 @@ if __name__ == '__main__':
 
     if not Only_visual and Ni_card is True:
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
-    elif not Only_visual and Ni_card is False:
-        Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
+    # elif not Only_visual and Ni_card is False:
+    #     Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
 
     if not Only_visual:
         if Display2_pc is True:
@@ -1105,15 +1120,14 @@ if __name__ == '__main__':
 
         """ Here are set the force parameters for the experiment """
 
-        Experiment.force_level = [0,
-                                  (Experiment.subj_MVC_mean * level_of_force_1) / 100,
+        Experiment.force_level = [(Experiment.subj_MVC_mean * level_of_force_1) / 100,
                                   (Experiment.subj_MVC_mean * level_of_force_2) / 100,
                                   (Experiment.subj_MVC_mean * level_of_force_3) / 100]
         Experiment.force_margin_f = (Experiment.subj_MVC_mean * lim_force_low) / 100
         Experiment.force_margin_nf = (Experiment.subj_MVC_mean * lim_no_force_low) / 100
     else:
         #  Force levels (use standard force level)
-        Experiment.force_level = [0, 1.5, 2.5, 3.5]
+        Experiment.force_level = [1.5, 2.5, 3.5]
         Experiment.force_margin_f = 1
         Experiment.force_margin_nf = 0.5
 

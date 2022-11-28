@@ -123,17 +123,31 @@ response_window = 4
 # seconds to wait before restart each block
 Wait_blocks = 15
 
+
+''' PRACTICE MATRIX'''
+foreperiods_PR = [2.5]
+nr_foreperiods_block_PR = 6  # DO NOT CHANGE IT
+nr_blocks_PR = 2  # ONLY ODD NUMBERS
+''' REAL EXPERIMENT MATRIX
+# IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
+# and half of the tot nr that you want
+# IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
+# of the number that you want
+'''
+foreperiods = [2, 3, 4]
+nr_foreperiods_block = 4  # DO NOT CHANGE IT
+nr_blocks = 18  # ONLY ODD NUMBER
 ''''''
 
 # Experimental arrays
-force_pool = []
-force_pool_PR = []
-foreperiods_pool_PR = []
-Pre_stim_ITI_PR = []
-Pre_stim_ITI = []
-foreperiods_pool = []
-nr_blocks = []
-
+# force_pool = []
+# force_pool_PR = []
+# foreperiods_pool_PR = []
+# Pre_stim_ITI_PR = []
+# Pre_stim_ITI = []
+# foreperiods_pool = []
+# nr_blocks = []
+# nr_blocks_PR = []
 
 def pool_creation():
     global force_pool
@@ -143,52 +157,34 @@ def pool_creation():
     global Pre_stim_ITI
     global foreperiods_pool
     global nr_blocks
-    for n in range(2):
-        if n == 0:
-            ''' PRACTICE '''
-            foreperiods = [2.5]
-            nr_foreperiods_block = 6  # DO NOT CHANGE IT
-            nr_blocks = 2  # ONLY ODD NUMBERS
-        else:
-            ''' REAL EXPERIMENT '''
-            foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 4  # DO NOT CHANGE IT
-            '''
-            # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
-            # and half of the tot nr that you want
-            # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
-            # of the number that you want
-            '''
-            nr_blocks = 18  # ONLY ODD NUMBER
 
-        if n == 0:
-            ''' PRACTICE '''
-            foreperiods_pool = np.full((1, nr_foreperiods_block), foreperiods[0])
-            foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
-            rng = np.random.default_rng()
-            foreperiods_pool_PR = rng.permuted(foreperiods_pool, axis=1)
-            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
-                                   Experiment.force_level[0])
-            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
-                                   Experiment.force_level[1])
-            force_pool_PR = np.vstack((force_pool_2, force_pool_1))
-            Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), random.uniform(jit_low, jit_high))
-        else:
-            ''' REAL EXPERIMENT '''
-            foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
-            foreperiod_pool_2 = np.full((1, nr_foreperiods_block), foreperiods[1])
-            foreperiod_pool_3 = np.full((1, nr_foreperiods_block), foreperiods[2])
-            foreperiods_pool = np.hstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
-            foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
-            rng = np.random.default_rng()
-            foreperiods_pool = rng.permuted(foreperiods_pool, axis=1)
-            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
-                                   Experiment.force_level[0])
-            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
-                                   Experiment.force_level[1])
-            force_pool = np.vstack((force_pool_1, force_pool_2))
-            np.random.shuffle(force_pool)
-            Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), random.uniform(jit_low, jit_high))
+    ''' PRACTICE '''
+    foreperiods_pool = np.full((1, nr_foreperiods_block_PR), foreperiods_PR[0])
+    foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks_PR, axis=0)
+    rng = np.random.default_rng()
+    foreperiods_pool_PR = rng.permuted(foreperiods_pool, axis=1)
+    force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
+                           Experiment.force_level[0])
+    force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
+                           Experiment.force_level[1])
+    force_pool_PR = np.vstack((force_pool_2, force_pool_1))
+    Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), random.uniform(jit_low, jit_high))
+
+    ''' REAL EXPERIMENT '''
+    foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
+    foreperiod_pool_2 = np.full((1, nr_foreperiods_block), foreperiods[1])
+    foreperiod_pool_3 = np.full((1, nr_foreperiods_block), foreperiods[2])
+    foreperiods_pool = np.hstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
+    foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
+    rng = np.random.default_rng()
+    foreperiods_pool = rng.permuted(foreperiods_pool, axis=1)
+    force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
+                           Experiment.force_level[0])
+    force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
+                           Experiment.force_level[1])
+    force_pool = np.vstack((force_pool_1, force_pool_2))
+    np.random.shuffle(force_pool)
+    Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), random.uniform(jit_low, jit_high))
 
 
 if not Only_visual and Ni_card is True:
@@ -256,9 +252,9 @@ class MotorReproductionTask(object):
         self.redo_trial = False
         # MVC
         self.subj_MVC = []  # updates later
-        self.force_level = False  # updates later
-        self.force_margin_f = False  # updates later
-        self.force_margin_nf = False  # updates later
+        self.force_level = []  # updates later
+        self.force_margin_f = []  # updates later
+        self.force_margin_nf = []  # updates later
 
     """ BASE SCREENS """
 
