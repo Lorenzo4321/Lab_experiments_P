@@ -174,7 +174,8 @@ def pool_creation():
             force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
                                    Experiment.force_level[2])
             force_pool_PR = np.vstack((force_pool_1, force_pool_2, force_pool_3))
-            Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), random.uniform(jit_low, jit_high))
+            Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * foreperiods_pool_PR.shape[1])
+            Pre_stim_ITI_PR.reshape(nr_blocks, foreperiods_pool_PR.shape[1])
         else:
             ''' REAL EXPERIMENT '''
             foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
@@ -192,7 +193,8 @@ def pool_creation():
                                    Experiment.force_level[2])
             force_pool = np.vstack((force_pool_1, force_pool_2, force_pool_3))
             np.random.shuffle(force_pool)
-            Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), random.uniform(jit_low, jit_high))
+            Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * foreperiods_pool.shape[1])
+            Pre_stim_ITI.reshape(nr_blocks, foreperiods_pool.shape[1])
 
 
 if not Only_visual and Ni_card is True:
@@ -767,12 +769,31 @@ class MotorReproductionTask(object):
         """
         self.permanent_display()
         calibration = True
+        time_cal_start = pylsl.local_clock()
         if zone == 1:
             while calibration:
                 self.does_he_want_out()
                 # ------ NO FORCE ------ #
                 if force_lvl == self.force_level[0]:
-                    self.wait_code(Pre_fix_Stim)
+                    time_cal_on =  pylsl.local_clock() - time_cal_start
+                    force_reference_color = Ref_grad_col
+                    force_gradient_color = round(
+                        Screen_Col[0] - time_cal_on * ((force_reference_color - Screen_Col[0]) / Pre_fix_Stim))
+                    if force_gradient_color > force_reference_color:
+                        force_gradient_color = force_reference_color
+                    pygame.draw.circle(self.screen, BLACK,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size)
+                    if force_gradient_color > High_grad_col:
+                        force_gradient_color = High_grad_col
+                    elif force_gradient_color < Low_grad_col:
+                        force_gradient_color = Low_grad_col
+                    pygame.draw.circle(self.screen, [force_gradient_color, force_gradient_color, force_gradient_color],
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size - 1)
+                    pygame.display.flip()
+                    self.does_he_want_out()
+                    # self.wait_code(Pre_fix_Stim)
                     break
                 else:  # ------ FORCE ------ #
                     force = between_process_force_list[-1]
@@ -1055,8 +1076,6 @@ if __name__ == '__main__':
 
     if not Only_visual and Ni_card is True:
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
-    # elif not Only_visual and Ni_card is False:
-    #     Ni_collect_process = multiprocessing.Process(target=fake_data, args=(between_process_force_list,))
 
     if not Only_visual:
         if Display2_pc is True:
