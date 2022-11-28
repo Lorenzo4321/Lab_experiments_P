@@ -168,7 +168,8 @@ def pool_creation():
     force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
                            Experiment.force_level[1])
     force_pool_PR = np.vstack((force_pool_2, force_pool_1))
-    Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), random.uniform(jit_low, jit_high))
+    Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * foreperiods_pool_PR.shape[1])
+    Pre_stim_ITI.reshape(nr_blocks, foreperiods_pool.shape[1])
 
     ''' REAL EXPERIMENT '''
     foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
@@ -184,8 +185,8 @@ def pool_creation():
                            Experiment.force_level[1])
     force_pool = np.vstack((force_pool_1, force_pool_2))
     np.random.shuffle(force_pool)
-    Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), random.uniform(jit_low, jit_high))
-
+    Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * foreperiods_pool.shape[1])
+    Pre_stim_ITI.reshape(nr_blocks, foreperiods_pool.shape[1])
 
 if not Only_visual and Ni_card is True:
     def Ni_data_collection(between_process_force_list):

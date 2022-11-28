@@ -1156,7 +1156,6 @@ if __name__ == '__main__':
     ###############################
     '''
     if Experiment_mood is True:
-        # pool_creation()
         Practice = 0
         if Instructions is True:
             Experiment.exp_instructions()
