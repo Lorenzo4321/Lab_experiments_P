@@ -49,9 +49,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+MVC_mood = False
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -125,20 +125,6 @@ trial_pr_comp = 4
 response_window = 4
 # seconds to wait before restart each block
 Wait_blocks = 15
-''' PRACTICE MATRIX'''
-foreperiods_PR = [2.5]
-nr_foreperiods_block_PR = 6  # DO NOT CHANGE IT
-nr_blocks_PR = 2  # ONLY ODD NUMBERS
-''' REAL EXPERIMENT MATRIX
-# IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
-# and half of the tot nr that you want
-# IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
-# of the number that you want
-'''
-foreperiods = [2, 3, 4]
-nr_foreperiods_block = 4  # DO NOT CHANGE IT
-nr_blocks = 18  # ONLY ODD NUMBER
-''''''
 
 #########
 #################
