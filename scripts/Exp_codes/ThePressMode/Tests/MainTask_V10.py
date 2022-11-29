@@ -223,7 +223,6 @@ if not Only_visual and Ni_card is True:
     def markers_stream(marker):
         """
         Markers stream
-7
         :return:
         """
         sample_rate = 1024
@@ -1035,7 +1034,7 @@ class MotorReproductionTask(object):
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
 
-class MotorReproductionTask_Visual(object):
+class MotorReproductionTaskVisual(object):
 
     def __init__(self):
         pygame.init()
@@ -1540,6 +1539,7 @@ class MotorReproductionTask_Visual(object):
         self.trigg_outlet.push_sample(['trial_end'])
         self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
+
 if __name__ == '__main__':
 
     ''' CREATION TRIGGER STREAM'''
@@ -1588,7 +1588,7 @@ if __name__ == '__main__':
     ''' EXPERIMENT START '''
 
     if Only_visual is True:
-        Experiment = MotorReproductionTask_Visual()
+        Experiment = MotorReproductionTaskVisual()
     else:
         Experiment = MotorReproductionTask()
 
