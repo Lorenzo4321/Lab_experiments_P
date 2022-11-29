@@ -110,7 +110,9 @@ High_grad_col = 220
 Ref_grad_col = 170
 
 '''
+#####################################
 #### IMPORTANT PARAMETERS  #####
+###########################
 '''
 # MVC parameters
 nr_MVC = 3
@@ -122,7 +124,6 @@ trial_pr_comp = 4
 response_window = 4
 # seconds to wait before restart each block
 Wait_blocks = 15
-
 ''' PRACTICE MATRIX'''
 foreperiods_PR = [2.5]
 nr_foreperiods_block_PR = 6  # DO NOT CHANGE IT
@@ -781,7 +782,7 @@ class MotorReproductionTask(object):
                     if force > force_lvl:
                         break
             # create the stimulus
-            pygame.draw.circle(self.screen, RED,
+            pygame.draw.circle(self.screen, col_cal_start,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                fixation_size)
             pygame.display.flip()
