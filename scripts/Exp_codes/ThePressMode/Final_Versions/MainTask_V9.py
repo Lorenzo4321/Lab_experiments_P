@@ -123,7 +123,6 @@ response_window = 4
 # seconds to wait before restart each block
 Wait_blocks = 15
 
-
 ''' PRACTICE MATRIX'''
 foreperiods_PR = [2.5]
 nr_foreperiods_block_PR = 6  # DO NOT CHANGE IT
@@ -139,15 +138,18 @@ nr_foreperiods_block = 4  # DO NOT CHANGE IT
 nr_blocks = 18  # ONLY ODD NUMBER
 ''''''
 
+#########
+#################
+
 # Experimental arrays
-# force_pool = []
-# force_pool_PR = []
-# foreperiods_pool_PR = []
-# Pre_stim_ITI_PR = []
-# Pre_stim_ITI = []
-# foreperiods_pool = []
-# nr_blocks = []
-# nr_blocks_PR = []
+force_pool = []
+force_pool_PR = []
+foreperiods_pool_PR = []
+Pre_stim_ITI_PR = []
+Pre_stim_ITI = []
+foreperiods_pool = []
+nr_blocks = []
+nr_blocks_PR = []
 
 def pool_creation():
     global force_pool
@@ -168,8 +170,8 @@ def pool_creation():
     force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
                            Experiment.force_level[1])
     force_pool_PR = np.vstack((force_pool_2, force_pool_1))
-    Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * foreperiods_pool_PR.shape[1])
-    Pre_stim_ITI.reshape(nr_blocks, foreperiods_pool.shape[1])
+    Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * foreperiods_pool_PR.shape[1])
+    Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, foreperiods_pool_PR.shape[1]))
 
     ''' REAL EXPERIMENT '''
     foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
@@ -186,7 +188,8 @@ def pool_creation():
     force_pool = np.vstack((force_pool_1, force_pool_2))
     np.random.shuffle(force_pool)
     Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * foreperiods_pool.shape[1])
-    Pre_stim_ITI.reshape(nr_blocks, foreperiods_pool.shape[1])
+    Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, foreperiods_pool.shape[1]))
+
 
 if not Only_visual and Ni_card is True:
     def Ni_data_collection(between_process_force_list):
