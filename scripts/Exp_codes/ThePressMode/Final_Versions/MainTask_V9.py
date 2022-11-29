@@ -165,8 +165,8 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals = [2.5]
-            nr_intervals_block = 6  # DO NOT CHANGE IT
-            nr_blocks = 4  # ONLY ODD NUMBERS
+            nr_intervals_block = 1  # DO NOT CHANGE IT
+            nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             intervals = [2, 3, 4]
@@ -177,7 +177,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 3  # ONLY ODD NUMBER
+            nr_blocks = 2  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -189,9 +189,7 @@ def pool_creation():
                                    Experiment.force_level[0])
             force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
                                    Experiment.force_level[1])
-            force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-                                   Experiment.force_level[2])
-            force_pool_PR = np.vstack((force_pool_1, force_pool_2, force_pool_3))
+            force_pool_PR = np.vstack((force_pool_1, force_pool_2))
             Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
         else:
@@ -207,9 +205,7 @@ def pool_creation():
                                    Experiment.force_level[0])
             force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
                                    Experiment.force_level[1])
-            force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-                                   Experiment.force_level[2])
-            force_pool = np.vstack((force_pool_1, force_pool_2, force_pool_3))
+            force_pool = np.vstack((force_pool_1, force_pool_2))
             np.random.shuffle(force_pool)
             Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
             Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
