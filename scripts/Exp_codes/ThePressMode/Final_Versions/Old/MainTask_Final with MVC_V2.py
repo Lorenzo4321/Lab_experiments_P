@@ -198,12 +198,12 @@ MVC_threshold = 0.5         #what is the limited force to be considered a press
 
 force_pool = []
 force_pool_PR = []
-foreperiods_pool_PR= []
+intervals_pool_PR= []
 
 def pool_creation():
     global force_pool
     global force_pool_PR
-    global foreperiods_pool_PR
+    global intervals_pool_PR
     global Pre_stim_ITI_PR
     global Pre_stim_ITI
     global foreperiods_pool
@@ -1110,9 +1110,9 @@ if __name__ == '__main__':
             trigg_outlet.push_sample(['Pr_instr_f_end'])
             send_triggers(Pr_instr_f_end)
         Experiment.ready_screen()
-        for Active_Block in range(len(foreperiods_pool_PR)):
-            for Active_trial in range(len(foreperiods_pool_PR[0])):
-                trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
+        for Active_Block in range(len(intervals_pool_PR)):
+            for Active_trial in range(len(intervals_pool_PR[0])):
+                trial_SOA = intervals_pool_PR[Active_Block, Active_trial]
                 Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
                 Trial_force = force_pool_PR[Active_Block, Active_trial]
                 Trial_feed = Feedback[0]
@@ -1122,7 +1122,7 @@ if __name__ == '__main__':
                 Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
 
-            if Active_Block == len(foreperiods_pool_PR) - 1:
+            if Active_Block == len(intervals_pool_PR) - 1:
                 Experiment.display_text_on_screen(text_str='Good! You finished the practice',
                                                   text_str_2='to continue, Press SPACE key')
                 Experiment.wait_for_press()

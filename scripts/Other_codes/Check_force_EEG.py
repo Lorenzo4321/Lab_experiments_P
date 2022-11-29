@@ -100,14 +100,14 @@ nr_blocks = 1  # nr blocks (separated by breaks)
 # Choose the jitter between the fization and the stimulus start
 jit_low = 1.3
 jit_high = 1.4
-foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
+intervals_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
 Pre_stim_ITI = np.resize(Pre_stim_ITI,(nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
 #if Fix_cond_block is True:
 for i in range(nr_blocks):
     random.shuffle(foreperiods)
-    foreperiods_pool[i, :] = np.repeat(foreperiods, nr_foreperiods_block)
+    intervals_pool[i, :] = np.repeat(foreperiods, nr_foreperiods_block)
 # else:
 #    for i in  range(nr_blocks):
 #        For_block = np.repeat(foreperiods, nr_foreperiods_block)
@@ -682,12 +682,12 @@ if __name__ == '__main__':
     #else:
     #    trigg_outlet.push_sample(['Exp2_start'])
 
-    for Active_Block in range(len(foreperiods_pool)):
-        for Active_trial in range(len(foreperiods_pool[0])):
-            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+    for Active_Block in range(len(intervals_pool)):
+        for Active_trial in range(len(intervals_pool[0])):
+            trial_SOA = intervals_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
             Experiment.run_trial(trial_SOA,Trial_PreStim, Practice, Exp_nr)
-        if Active_Block == len(foreperiods_pool) - 1:
+        if Active_Block == len(intervals_pool) - 1:
 
         #if Exp_nr == 0:
             trigg_outlet.push_sample(['Exp_end'])

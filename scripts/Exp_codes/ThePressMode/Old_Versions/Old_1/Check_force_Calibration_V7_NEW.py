@@ -175,7 +175,7 @@ for n in range(2):
     if n == 0:
         # practice
         force_pool_PR  = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        foreperiods_pool_PR = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        intervals_pool_PR = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, (nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         Reproduction_ITI_PR = np.random.uniform(rep_jit_low, rep_jit_high, (nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         for i in range(nr_blocks):
@@ -190,11 +190,11 @@ for n in range(2):
             Cond_Block = np.vstack((Cond_Foreperiod, Cond_Force))
             Cond_Block = np.repeat(Cond_Block, nr_foreperiods_block, axis=1)
             np.random.shuffle(np.transpose(Cond_Block))
-            foreperiods_pool_PR[i, :] = Cond_Block[0, :]
+            intervals_pool_PR[i, :] = Cond_Block[0, :]
             force_pool_PR[i, :] = Cond_Block[1, :]
     else:
         # experiment
-        foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
+        intervals_pool = np.zeros((nr_blocks, len(foreperiods) * len(force_level) * nr_foreperiods_block))
         force_pool  = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         Pre_stim_ITI = np.random.uniform(jit_low, jit_high, (nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         Reproduction_ITI = np.random.uniform(rep_jit_low, rep_jit_high, (nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
@@ -210,7 +210,7 @@ for n in range(2):
             Cond_Block = np.vstack((Cond_Foreperiod, Cond_Force))
             Cond_Block = np.repeat(Cond_Block, nr_foreperiods_block, axis=1)
             np.random.shuffle(np.transpose(Cond_Block))
-            foreperiods_pool[i, :] = Cond_Block[0, :]
+            intervals_pool[i, :] = Cond_Block[0, :]
             force_pool[i, :] = Cond_Block[1, :]
 
 if not Only_visual:
@@ -822,18 +822,18 @@ if __name__ == '__main__':
     Experiment.Exp_start_screen()
     trigg_outlet.push_sample(['Exp_start'])
     send_trigger(EXPERIMENT_START)
-    for Active_Block in range(len(foreperiods_pool)):
-        for Active_trial in range(len(foreperiods_pool[0])):
+    for Active_Block in range(len(intervals_pool)):
+        for Active_trial in range(len(intervals_pool[0])):
             if Random_foreperiods:
                 trial_SOA = Reproduction_ITI[Active_Block, Active_trial]
             else:
-                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+                trial_SOA = intervals_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
             Trial_force = force_pool[Active_Block, Active_trial]
             Trial_feed = Feedback
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
 
-        if Active_Block == len(foreperiods_pool) - 1:
+        if Active_Block == len(intervals_pool) - 1:
             trigg_outlet.push_sample(['Exp_end'])
             send_trigger(EXPERIMENT_END)
             Experiment.display_text_on_screen(text_str='Good! You finished the experiment',

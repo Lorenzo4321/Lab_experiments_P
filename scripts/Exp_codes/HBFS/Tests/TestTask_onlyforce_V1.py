@@ -129,73 +129,73 @@ Wait_blocks = 15
 # Experimental arrays
 force_pool = []
 force_pool_PR = []
-foreperiods_pool_PR = []
+intervals_pool_PR = []
 Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
-foreperiods_pool = []
+intervals_pool = []
 nr_blocks = []
 
 
 def pool_creation():
     global force_pool
     global force_pool_PR
-    global foreperiods_pool_PR
+    global intervals_pool_PR
     global Pre_stim_ITI_PR
     global Pre_stim_ITI
-    global foreperiods_pool
+    global intervals_pool
     global nr_blocks
     for n in range(2):
         if n == 0:
             ''' PRACTICE '''
-            foreperiods = [2.5]
-            nr_foreperiods_block = 6  # DO NOT CHANGE IT
+            intervals = [2.5]
+            nr_intervals_block = 6  # DO NOT CHANGE IT
             nr_blocks = 4  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            foreperiods = [2, 3, 4]
-            nr_foreperiods_block = 1  # DO NOT CHANGE IT
+            intervals = [2, 3, 4]
+            nr_intervals_block = 1  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
-            # IMPORTANT: if you use the block force condition, the nr_foreperiods_block must be the double
+            # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
             nr_blocks = 3  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
-            foreperiods_pool = np.full((1, nr_foreperiods_block), foreperiods[0])
-            foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
+            intervals_pool = np.full((1, nr_intervals_block), intervals[0])
+            intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
-            foreperiods_pool_PR = rng.permuted(foreperiods_pool, axis=1)
-            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
+            intervals_pool_PR = rng.permuted(intervals_pool, axis=1)
+            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
                                    Experiment.force_level[0])
-            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
+            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
                                    Experiment.force_level[1])
-            force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
+            force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
                                    Experiment.force_level[2])
             force_pool_PR = np.vstack((force_pool_1, force_pool_2, force_pool_3))
-            Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * foreperiods_pool_PR.shape[1])
-            Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, foreperiods_pool_PR.shape[1]))
+            Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
+            Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
         else:
             ''' REAL EXPERIMENT '''
-            foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
-            foreperiod_pool_2 = np.full((1, nr_foreperiods_block), foreperiods[1])
-            foreperiod_pool_3 = np.full((1, nr_foreperiods_block), foreperiods[2])
-            foreperiods_pool = np.hstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
-            foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
+            intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
+            intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
+            intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
+            intervals_pool = np.hstack((intervals_pool_1, intervals_pool_2, intervals_pool_3))
+            intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
-            foreperiods_pool = rng.permuted(foreperiods_pool, axis=1)
-            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
+            intervals_pool = rng.permuted(intervals_pool, axis=1)
+            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
                                    Experiment.force_level[0])
-            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
+            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
                                    Experiment.force_level[1])
-            force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), foreperiods_pool.shape[1]),
+            force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
                                    Experiment.force_level[2])
             force_pool = np.vstack((force_pool_1, force_pool_2, force_pool_3))
             np.random.shuffle(force_pool)
-            Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * foreperiods_pool.shape[1])
-            Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, foreperiods_pool.shape[1]))
+            Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
+            Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
 
 
 if not Only_visual and Ni_card is True:
@@ -1177,16 +1177,16 @@ if __name__ == '__main__':
         trigg_outlet.push_sample(['Pr_instr_f_start'])
         Experiment.practice_inst(practice_part=5)
         trigg_outlet.push_sample(['Pr_instr_f_end'])
-        for Active_Block in range(len(foreperiods_pool_PR)):
-            for Active_trial in range(len(foreperiods_pool_PR[0])):
-                trial_SOA = foreperiods_pool_PR[Active_Block][Active_trial]
+        for Active_Block in range(len(intervals_pool_PR)):
+            for Active_trial in range(len(intervals_pool_PR[0])):
+                trial_SOA = intervals_pool_PR[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI_PR[Active_Block][Active_trial]
                 Trial_force = force_pool_PR[Active_Block][Active_trial]
                 Trial_feed = Feedback
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
-            if Active_Block == len(foreperiods_pool_PR) - 1:
+            if Active_Block == len(intervals_pool_PR) - 1:
                 Experiment.practice_inst(practice_part=7)
                 trigg_outlet.push_sample(['Pr_end'])
             else:
@@ -1209,9 +1209,9 @@ if __name__ == '__main__':
             Experiment.exp_instructions()
             trigg_outlet.push_sample(['Exp_start'])
             Nr_curr_block = 0
-            for Active_Block in range(len(foreperiods_pool)):
-                for Active_trial in range(len(foreperiods_pool[0])):
-                    trial_SOA = foreperiods_pool[Active_Block][Active_trial]
+            for Active_Block in range(len(intervals_pool)):
+                for Active_trial in range(len(intervals_pool[0])):
+                    trial_SOA = intervals_pool[Active_Block][Active_trial]
                     Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
                     Trial_force = force_pool[Active_Block][Active_trial]
                     Trial_feed = Feedback
@@ -1220,7 +1220,7 @@ if __name__ == '__main__':
                     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
 
-                if Active_Block == len(foreperiods_pool) - 1:
+                if Active_Block == len(intervals_pool) - 1:
                     trigg_outlet.push_sample(['Exp_end'])
                     Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
                                                       text_str_5='to continue, Press SPACE key')

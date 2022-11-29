@@ -1,18 +1,18 @@
 
 
-foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
+intervals_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 Pre_stim_ITI = np.random.uniform(0.7, 1.3, nr_blocks*len(np.repeat(foreperiods, nr_foreperiods_block)))
 Pre_stim_ITI = np.resize(Pre_stim_ITI,(nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
 
 if Fix_cond_block is True:
     for i in range(nr_blocks):
         random.shuffle(foreperiods)
-        foreperiods_pool[i, :] = np.repeat(foreperiods, nr_foreperiods_block)
+        intervals_pool[i, :] = np.repeat(foreperiods, nr_foreperiods_block)
 else:
     for i in range(nr_blocks):
         For_block = np.repeat(foreperiods, nr_foreperiods_block)
         random.shuffle(For_block)
-        foreperiods_pool[i, :] = For_block
+        intervals_pool[i, :] = For_block
 
 
 

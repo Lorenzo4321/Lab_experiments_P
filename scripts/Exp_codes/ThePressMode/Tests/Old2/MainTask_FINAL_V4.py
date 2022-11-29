@@ -55,7 +55,7 @@ Experiment_mood = True  # False = Skip the experiment
 
 force_level = [0, 1]
 
-global force_pool_PR, force_pool, Pre_stim_ITI_PR, Pre_stim_ITI, foreperiods_pool_PR, foreperiods_pool
+global force_pool_PR, force_pool, Pre_stim_ITI_PR, Pre_stim_ITI, intervals_pool_PR, intervals_pool
 
 for n in range(2):
     if n == 0:
@@ -75,12 +75,12 @@ for n in range(2):
 
     if n == 0:
         ###### PRACTICE #######
-        foreperiods_pool = np.full((1, nr_foreperiods_block), foreperiods[0])
-        foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
+        intervals_pool = np.full((1, nr_foreperiods_block), foreperiods[0])
+        intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
         rng = np.random.default_rng()
-        foreperiods_pool_PR = rng.permuted(foreperiods_pool, axis=1)
-        force_pool_1 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[0])
-        force_pool_2 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[1])
+        intervals_pool_PR = rng.permuted(intervals_pool, axis=1)
+        force_pool_1 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]), force_level[0])
+        force_pool_2 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]), force_level[1])
         # if Practice_f is True and Practice_nf is False:
         #     force_pool_PR = force_pool_2
         # if Practice_f is False and Practice_nf is True:
@@ -88,21 +88,21 @@ for n in range(2):
         # if Practice_f is True and Practice_nf is False:
         force_pool_PR = np.vstack((force_pool_2, force_pool_1))
         #
-        Pre_stim_ITI_PR = np.full((nr_blocks, foreperiods_pool_PR.shape[1]), 1.5)
+        Pre_stim_ITI_PR = np.full((nr_blocks, intervals_pool_PR.shape[1]), 1.5)
     else:
         ###### REAL EXPERIMENT #######
         foreperiod_pool_1 = np.full((1, nr_foreperiods_block), foreperiods[0])
         foreperiod_pool_2 = np.full((1, nr_foreperiods_block), foreperiods[1])
         foreperiod_pool_3 = np.full((1, nr_foreperiods_block), foreperiods[2])
-        foreperiods_pool = np.hstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
-        foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
+        intervals_pool = np.hstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
+        intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
         rng = np.random.default_rng()
-        foreperiods_pool = rng.permuted(foreperiods_pool, axis=1)
-        force_pool_1 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[0])
-        force_pool_2 = np.full((nr_blocks // len(force_level), foreperiods_pool.shape[1]), force_level[1])
+        intervals_pool = rng.permuted(intervals_pool, axis=1)
+        force_pool_1 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]), force_level[0])
+        force_pool_2 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]), force_level[1])
         force_pool = np.vstack((force_pool_1, force_pool_2))
         np.random.shuffle(force_pool)
-        Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
+        Pre_stim_ITI = np.full((nr_blocks, intervals_pool.shape[1]), 1.5)
 
 
 # nr_MVC = 3
@@ -170,9 +170,9 @@ if Practice_f is True:
         trig_col('Pr_instr_f_end')
     Experiment.ready_screen()
     # iterations of the practice trials
-    for Active_Block in range(len(foreperiods_pool_PR)):
-        for Active_trial in range(len(foreperiods_pool_PR[0])):
-            trial_SOA = foreperiods_pool_PR[Active_Block, Active_trial]
+    for Active_Block in range(len(intervals_pool_PR)):
+        for Active_trial in range(len(intervals_pool_PR[0])):
+            trial_SOA = intervals_pool_PR[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI_PR[Active_Block, Active_trial]
             Trial_force = force_pool_PR[Active_Block, Active_trial]
             Trial_feed = Par.Feedback[0]
@@ -181,7 +181,7 @@ if Practice_f is True:
             else:
                 Experiment.run_trial_OnlyStimuli(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
 
-        if Active_Block == len(foreperiods_pool_PR) - 1:
+        if Active_Block == len(intervals_pool_PR) - 1:
             Experiment.pract_end()
         else:
             if Practice_nf is True:
@@ -203,9 +203,9 @@ if Experiment_mood is True:
     trig_col('Exp_start')
     Nr_curr_block = 0
     # iterations of the main experiment trials
-    for Active_Block in range(len(foreperiods_pool)):
-        for Active_trial in range(len(foreperiods_pool)):
-            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+    for Active_Block in range(len(intervals_pool)):
+        for Active_trial in range(len(intervals_pool)):
+            trial_SOA = intervals_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
             Trial_force = force_pool[Active_Block, Active_trial]
             Trial_feed = Par.Feedback[0]
@@ -214,7 +214,7 @@ if Experiment_mood is True:
             else:
                 Experiment.run_trial_OnlyStimuli(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
 
-        if Active_Block == len(foreperiods_pool) - 1:
+        if Active_Block == len(intervals_pool) - 1:
             Experiment.exp_end()
         else:
             trig_col('Break_start')

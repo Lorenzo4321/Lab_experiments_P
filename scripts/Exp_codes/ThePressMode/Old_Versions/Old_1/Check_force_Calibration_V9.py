@@ -179,15 +179,15 @@ for n in range(2):
         # foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         # force_pool  = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
         foreperiod_pool_1 = np.full((1,nr_foreperiods_block), foreperiods[0])
-        foreperiods_pool = foreperiod_pool_1
-        foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
+        intervals_pool = foreperiod_pool_1
+        intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
         rng = np.random.default_rng()
-        foreperiods_pool_PR = rng.permuted(foreperiods_pool, axis=1)
-        force_pool_1 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[0])
-        force_pool_2 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[1])
+        intervals_pool_PR = rng.permuted(intervals_pool, axis=1)
+        force_pool_1 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]), force_level[0])
+        force_pool_2 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]), force_level[1])
         force_pool_PR = np.vstack((force_pool_1, force_pool_2))
         np.random.shuffle(force_pool_PR)
-        Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
+        Pre_stim_ITI = np.full((nr_blocks, intervals_pool.shape[1]), 1.5)
     else:
         # experiment
         # foreperiods_pool = np.zeros((nr_blocks, len(foreperiods)*len(force_level)*nr_foreperiods_block))
@@ -195,15 +195,15 @@ for n in range(2):
         foreperiod_pool_1 = np.full((1,nr_foreperiods_block), foreperiods[0])
         foreperiod_pool_2 = np.full((1,nr_foreperiods_block), foreperiods[1])
         foreperiod_pool_3 = np.full((1, nr_foreperiods_block), foreperiods[2])
-        foreperiods_pool = np.hstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
-        foreperiods_pool = np.repeat(foreperiods_pool, nr_blocks, axis=0)
+        intervals_pool = np.hstack((foreperiod_pool_1, foreperiod_pool_2, foreperiod_pool_3))
+        intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
         rng = np.random.default_rng()
-        foreperiods_pool = rng.permuted(foreperiods_pool, axis=1)
-        force_pool_1 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[0])
-        force_pool_2 = np.full((nr_blocks//len(force_level),foreperiods_pool.shape[1]), force_level[1])
+        intervals_pool = rng.permuted(intervals_pool, axis=1)
+        force_pool_1 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]), force_level[0])
+        force_pool_2 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]), force_level[1])
         force_pool = np.vstack((force_pool_1, force_pool_2))
         np.random.shuffle(force_pool)
-        Pre_stim_ITI = np.full((nr_blocks, foreperiods_pool.shape[1]), 1.5)
+        Pre_stim_ITI = np.full((nr_blocks, intervals_pool.shape[1]), 1.5)
 
 
 if not Only_visual:
@@ -756,18 +756,18 @@ if __name__ == '__main__':
     Experiment.Exp_start_screen()
     trigg_outlet.push_sample(['Exp_start'])
     send_trigger(EXPERIMENT_START)
-    for Active_Block in range(len(foreperiods_pool)):
-        for Active_trial in range(len(foreperiods_pool[0])):
+    for Active_Block in range(len(intervals_pool)):
+        for Active_trial in range(len(intervals_pool[0])):
             if Random_foreperiods:
                 trial_SOA = Reproduction_ITI[Active_Block, Active_trial]
             else:
-                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+                trial_SOA = intervals_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
             Trial_force = force_pool[Active_Block, Active_trial]
             Trial_feed = Feedback
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
 
-        if Active_Block == len(foreperiods_pool) - 1:
+        if Active_Block == len(intervals_pool) - 1:
             trigg_outlet.push_sample(['Exp_end'])
             send_trigger(EXPERIMENT_END)
             Experiment.display_text_on_screen(text_str='Good! You finished the experiment',

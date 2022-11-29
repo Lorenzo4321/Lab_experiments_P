@@ -171,7 +171,7 @@ for n in range(2):
     if n == 0:
         # practice
     #    force_pool_PR  = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-        foreperiods_pool_PR = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        intervals_pool_PR = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         feedback_pool_PR = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
         Pre_stim_ITI_PR = np.resize(Pre_stim_ITI_PR, (len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
@@ -188,11 +188,11 @@ for n in range(2):
             Feed_block = np.resize(Vis_feed[i], len(For_block))
 #            Cond_block = np.vstack((For_block, Force_block, Feed_block))
             Cond_block = np.vstack((For_block, Feed_block))
-            foreperiods_pool_PR[i, :] = Cond_block[0, :]
+            intervals_pool_PR[i, :] = Cond_block[0, :]
 #            force_pool_PR[i, :] = Cond_block[1, :]
             feedback_pool_PR[i, :] = Cond_block[1, :]
     else:
-        foreperiods_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+        intervals_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         feedback_pool = np.zeros((len(np.repeat(Feedback, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
  #       force_pool = np.zeros((len(np.repeat(np.repeat(Feedback, force_level), nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
         Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(Feedback, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
@@ -210,7 +210,7 @@ for n in range(2):
             Feed_block = np.resize(Vis_feed[i], len(For_block))
 #            Cond_block = np.vstack((For_block, Force_block, Feed_block))
             Cond_block = np.vstack((For_block, Feed_block))
-            foreperiods_pool[i, :] = Cond_block[0, :]
+            intervals_pool[i, :] = Cond_block[0, :]
 #            force_pool[i, :] = Cond_block[1, :]
             feedback_pool[i, :] = Cond_block[1, :]
 
@@ -749,19 +749,19 @@ if __name__ == '__main__':
     Experiment.Exp_start_screen()
     trigg_outlet.push_sample(['Exp_start'])
     send_trigger(EXPERIMENT_START)
-    for Active_Block in range(len(foreperiods_pool)):
-        for Active_trial in range(len(foreperiods_pool[0])):
+    for Active_Block in range(len(intervals_pool)):
+        for Active_trial in range(len(intervals_pool[0])):
             if Random_foreperiods:
                 trial_SOA = Reproduction_ITI[Active_Block, Active_trial]
             else:
-                trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+                trial_SOA = intervals_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
 #            Trial_force = force_pool[Active_Block, Active_trial]
             Trial_force = force_level[0]
             Trial_feed = feedback_pool[Active_Block, Active_trial]
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
 
-        if Active_Block == len(foreperiods_pool) - 1:
+        if Active_Block == len(intervals_pool) - 1:
             # if Exp_nr == 0:
             trigg_outlet.push_sample(['Exp_end'])
             send_trigger(EXPERIMENT_END)

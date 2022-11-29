@@ -92,8 +92,8 @@ Create a random sequence of intervals for the experiment
 foreperiods = [500]  # Foreperiods possibilities
 # foreperiods = [700, 900, 1100, 1300, 1500]  # Foreperiods possibilities
 nr_foreperiods_block = 1
-foreperiods_pool = foreperiods * nr_foreperiods_block
-random.shuffle(foreperiods_pool)
+intervals_pool = foreperiods * nr_foreperiods_block
+random.shuffle(intervals_pool)
 
 # experiment variables: empty intervals
 # Stimuli parameters
@@ -620,7 +620,7 @@ if __name__ == '__main__':
         if curr_Block == 'Sensor':
             trigg_outlet.push_sample(['block_start'])
 
-        for trial in foreperiods_pool:
+        for trial in intervals_pool:
             Experiment.run_trial(trial, Practice, curr_Block)
 
         # Experiment.wrong_trial()

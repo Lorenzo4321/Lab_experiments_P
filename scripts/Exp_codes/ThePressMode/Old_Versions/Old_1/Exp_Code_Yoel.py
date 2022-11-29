@@ -75,7 +75,7 @@ inter_trial_delay = 1500
 randomized_ISI_list = []
 foreperiods_list_rhythmic = []
 foreperiods_list_Arrhythmic = []
-foreperiods_pool = []
+intervals_pool = []
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 
 #force calibration
@@ -103,10 +103,10 @@ def Ni_data_collection(between_proccess_force_list):
 def Create_Foreperiod_Pool():
     for i in fore_periods:
         for j in range(Num_Of_Trials_Each_Period):
-            foreperiods_pool.append(i)
+            intervals_pool.append(i)
     # Add Catch trials
     for i in range(Num_Of_Catch_Trials):
-        foreperiods_pool.append(1)
+        intervals_pool.append(1)
 
 
 def create_csv(info, start_times, end_times, onset_times, name, number):
@@ -450,7 +450,7 @@ class SimpleDecisionTask(object):
             self.current_stimuli_number += 1
             self.Does_he_want_out()
             pygame.time.delay(self.ISI)
-        foreperiod = foreperiods_pool.pop(random.randrange(len(foreperiods_pool)))
+        foreperiod = intervals_pool.pop(random.randrange(len(intervals_pool)))
         shape = random.choice(['square', 'triangle'])
 
         if foreperiod != 1:
@@ -499,7 +499,7 @@ class SimpleDecisionTask(object):
             self.current_stimuli_number += 1
             self.Does_he_want_out()
             pygame.time.delay(self.ISI)
-        foreperiod = foreperiods_pool.pop(random.randrange(len(foreperiods_pool)))
+        foreperiod = intervals_pool.pop(random.randrange(len(intervals_pool)))
         shape = random.choice(['square', 'triangle'])
 
         if foreperiod != 1:
@@ -538,7 +538,7 @@ class SimpleDecisionTask(object):
         pygame.time.delay(self.First_ISI)
         self.stimuli_display()
         pygame.time.delay(self.stimuli_duration)
-        foreperiod = foreperiods_pool.pop(random.randrange(len(foreperiods_pool)))
+        foreperiod = intervals_pool.pop(random.randrange(len(intervals_pool)))
         shape = random.choice(['square', 'triangle'])
 
         if foreperiod != 1:
@@ -584,7 +584,7 @@ class SimpleDecisionTask(object):
         pygame.time.delay(self.First_ISI)
         self.stimuli_display()
         pygame.time.delay(self.stimuli_duration)
-        foreperiod = foreperiods_pool.pop(random.randrange(len(foreperiods_pool)))
+        foreperiod = intervals_pool.pop(random.randrange(len(intervals_pool)))
         shape = random.choice(['square', 'triangle'])
 
         if foreperiod != 1:
@@ -631,7 +631,7 @@ class SimpleDecisionTask(object):
             pygame.time.delay(randomized_ISI)
             self.stimuli_display()
 
-        foreperiod = foreperiods_pool.pop(random.randrange(len(foreperiods_pool)))
+        foreperiod = intervals_pool.pop(random.randrange(len(intervals_pool)))
 
         if foreperiod != 1:
             self.CSV_df.loc[self.total_trial_num, 'foreperiod'] = foreperiod
@@ -666,8 +666,8 @@ class SimpleDecisionTask(object):
             pygame.time.delay(200)
             pygame.event.clear()
             count = 0
-            block_length = len(foreperiods_pool)  # counting trials for breaks
-            for trial in range(len(foreperiods_pool)):  # taking a break at half the block
+            block_length = len(intervals_pool)  # counting trials for breaks
+            for trial in range(len(intervals_pool)):  # taking a break at half the block
                 self.calibration_count += 1
                 if self.calibration_count == force_calibration_trial_number:
                     pygame.time.delay(force_calibration_delay)
@@ -704,8 +704,8 @@ class SimpleDecisionTask(object):
             pygame.time.delay(200)
             pygame.event.clear()
             count = 0
-            block_length = len(foreperiods_pool)  # counting trials for breaks
-            for trial in range(len(foreperiods_pool)):  # taking a break at half the block
+            block_length = len(intervals_pool)  # counting trials for breaks
+            for trial in range(len(intervals_pool)):  # taking a break at half the block
                 self.calibration_count += 1
                 if self.calibration_count == force_calibration_trial_number:
                     pygame.time.delay(force_calibration_delay)
@@ -740,8 +740,8 @@ class SimpleDecisionTask(object):
             pygame.time.delay(200)
             pygame.event.clear()
             count = 0
-            block_length = len(foreperiods_pool)  # counting trials for breaks
-            for trial in range(len(foreperiods_pool)):  # taking a break at half the block
+            block_length = len(intervals_pool)  # counting trials for breaks
+            for trial in range(len(intervals_pool)):  # taking a break at half the block
                 self.calibration_count += 1
                 if self.calibration_count == force_calibration_trial_number:
                     pygame.time.delay(force_calibration_delay)
@@ -777,8 +777,8 @@ class SimpleDecisionTask(object):
             pygame.time.delay(200)
             pygame.event.clear()
             count = 0
-            block_length = len(foreperiods_pool)  # counting trials for breaks
-            for trial in range(len(foreperiods_pool)):  # taking a break at half the block
+            block_length = len(intervals_pool)  # counting trials for breaks
+            for trial in range(len(intervals_pool)):  # taking a break at half the block
                 self.calibration_count += 1
                 if self.calibration_count == force_calibration_trial_number:
                     pygame.time.delay(force_calibration_delay)
@@ -803,8 +803,8 @@ class SimpleDecisionTask(object):
 
         elif curr_condition == 'arrhythmic':
             count = 0
-            block_length = len(foreperiods_pool)
-            for trial in range((len(foreperiods_pool))):
+            block_length = len(intervals_pool)
+            for trial in range((len(intervals_pool))):
                 self.calibration_count += 1
                 if self.calibration_count == force_calibration_trial_number:
                     pygame.time.delay(force_calibration_delay)

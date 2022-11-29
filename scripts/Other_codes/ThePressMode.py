@@ -87,7 +87,7 @@ force_calibration_trial_number = 1  # amount of trials afterwhich a calibration 
 force_calibration_delay = 200  # How much delay between the trial end and the force calibration appears.
 
 # General Lists - Do not change.
-foreperiods_pool = []
+intervals_pool = []
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 trial_info = []
 time_stamps_start = []
@@ -144,21 +144,21 @@ def Create_Foreperiod_Pool(practice=False):
     if practice == False:
         for i in fore_periods:
             for j in range(Num_Of_Trials_Each_Period):
-                foreperiods_pool.append(i)
+                intervals_pool.append(i)
         # Add Catch trials
         for i in range(Num_Of_Catch_Trials):
-            foreperiods_pool.append(1)
+            intervals_pool.append(1)
 
     # Foreperiods in the practice
     else:
         for j in range(4):
             for i in range(practice_length - 1):
                 if i % 2 == 0:
-                    foreperiods_pool.append(800)
+                    intervals_pool.append(800)
                 else:
-                    foreperiods_pool.append(600)
-            random_catchtrial = random.randrange(len(foreperiods_pool) - practice_length, len(foreperiods_pool))
-            foreperiods_pool.insert(random_catchtrial, 1)
+                    intervals_pool.append(600)
+            random_catchtrial = random.randrange(len(intervals_pool) - practice_length, len(intervals_pool))
+            intervals_pool.insert(random_catchtrial, 1)
 
 def create_csv(info, start_times, end_times, onset_times, name, number):
     '''
@@ -762,7 +762,7 @@ class SimpleDecisionTask(object):
             self.current_stimuli_number += 1
             self.Does_he_want_out()
             pygame.time.delay(self.ISI)
-        foreperiod = foreperiods_pool.pop(random.randrange(len(foreperiods_pool)))
+        foreperiod = intervals_pool.pop(random.randrange(len(intervals_pool)))
         shape = random.choice(['square', 'triangle'])
 
         if foreperiod != 1:
@@ -812,7 +812,7 @@ class SimpleDecisionTask(object):
             self.current_stimuli_number += 1
             self.Does_he_want_out()
             pygame.time.delay(self.ISI)
-        foreperiod = foreperiods_pool.pop(random.randrange(len(foreperiods_pool)))
+        foreperiod = intervals_pool.pop(random.randrange(len(intervals_pool)))
         shape = random.choice(['square', 'triangle'])
 
         if foreperiod != 1:
@@ -861,7 +861,7 @@ class SimpleDecisionTask(object):
         pygame.time.delay(self.First_ISI)
         self.stimuli_display()
         pygame.time.delay(self.stimuli_duration)
-        foreperiod = foreperiods_pool.pop(random.randrange(len(foreperiods_pool)))
+        foreperiod = intervals_pool.pop(random.randrange(len(intervals_pool)))
         shape = random.choice(['square', 'triangle'])
 
         if foreperiod != 1:
@@ -910,7 +910,7 @@ class SimpleDecisionTask(object):
         pygame.time.delay(self.First_ISI)
         self.stimuli_display()
         pygame.time.delay(self.stimuli_duration)
-        foreperiod = foreperiods_pool.pop(random.randrange(len(foreperiods_pool)))
+        foreperiod = intervals_pool.pop(random.randrange(len(intervals_pool)))
         shape = random.choice(['square', 'triangle'])
 
         if foreperiod != 1:
@@ -972,9 +972,9 @@ class SimpleDecisionTask(object):
             pygame.time.delay(200)
             pygame.event.clear()
             count = 0
-            block_length = len(foreperiods_pool)  # counting trials for breaks
+            block_length = len(intervals_pool)  # counting trials for breaks
             self.force_calibration()
-            for trial in range(len(foreperiods_pool)):  # taking a break at half the block
+            for trial in range(len(intervals_pool)):  # taking a break at half the block
                 self.calibration_count += 1
                 if count == (int(round(block_length / 2))):
                     pygame.time.delay(1000)
@@ -1020,9 +1020,9 @@ class SimpleDecisionTask(object):
             pygame.time.delay(200)
             pygame.event.clear()
             count = 0
-            block_length = len(foreperiods_pool)  # counting trials for breaks
+            block_length = len(intervals_pool)  # counting trials for breaks
             self.force_calibration()
-            for trial in range(len(foreperiods_pool)):  # taking a break at half the block
+            for trial in range(len(intervals_pool)):  # taking a break at half the block
                 self.calibration_count += 1
                 if count == (int(round(block_length / 2))):
                     pygame.time.delay(1000)
@@ -1067,9 +1067,9 @@ class SimpleDecisionTask(object):
             pygame.time.delay(200)
             pygame.event.clear()
             count = 0
-            block_length = len(foreperiods_pool)  # counting trials for breaks
+            block_length = len(intervals_pool)  # counting trials for breaks
             self.force_calibration()
-            for trial in range(len(foreperiods_pool)):  # taking a break at half the block
+            for trial in range(len(intervals_pool)):  # taking a break at half the block
                 self.calibration_count += 1
                 if count == (int(round(block_length / 2))):
                     pygame.time.delay(1000)
@@ -1115,9 +1115,9 @@ class SimpleDecisionTask(object):
             pygame.time.delay(200)
             pygame.event.clear()
             count = 0
-            block_length = len(foreperiods_pool)  # counting trials for breaks
+            block_length = len(intervals_pool)  # counting trials for breaks
             self.force_calibration()
-            for trial in range(len(foreperiods_pool)):  # taking a break at half the block
+            for trial in range(len(intervals_pool)):  # taking a break at half the block
                 self.calibration_count += 1
                 if count == (int(round(block_length / 2))):
                     pygame.time.delay(1000)
@@ -1217,7 +1217,7 @@ if __name__ == '__main__':
     #Experiment.practice_calibration()
     #Experiment.practice()
     cur_block = 0
-    foreperiods_pool = []
+    intervals_pool = []
     for i in range(len(conditions)):
         pygame.time.delay(500)
         Create_Foreperiod_Pool()

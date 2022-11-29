@@ -130,7 +130,7 @@ jit_high = 1.3
 
 if Fix_cond_block is True:  # in this case the blocks must be an even number
     force_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
-    foreperiods_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
+    intervals_pool = np.zeros((len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
     Pre_stim_ITI = np.random.uniform(jit_low, jit_high, len(np.repeat(force_level, nr_blocks)) * len(np.repeat(foreperiods, nr_foreperiods_block)))
     Pre_stim_ITI = np.resize(Pre_stim_ITI, (len(np.repeat(force_level, nr_blocks)), len(np.repeat(foreperiods, nr_foreperiods_block))))
     force_rep = np.repeat(force_level, nr_blocks)
@@ -140,11 +140,11 @@ if Fix_cond_block is True:  # in this case the blocks must be an even number
         random.shuffle(For_block)
         Force_block = np.resize(force_rep[i], len(For_block))
         Cond_block = np.vstack((For_block, Force_block))
-        foreperiods_pool[i, :] = Cond_block[0, :]
+        intervals_pool[i, :] = Cond_block[0, :]
         force_pool[i, :] = Cond_block[1, :]
 else:
     force_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
-    foreperiods_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
+    intervals_pool = np.zeros((nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
     Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * len(np.repeat(foreperiods, nr_foreperiods_block)))
     Pre_stim_ITI = np.resize(Pre_stim_ITI, (nr_blocks, len(np.repeat(foreperiods, nr_foreperiods_block))))
     for i in  range(nr_blocks):
@@ -153,7 +153,7 @@ else:
        Force_block = np.resize(force_rep, len(For_block))
        Cond_block = np.vstack((For_block, Force_block))
        np.random.shuffle(np.transpose(Cond_block))
-       foreperiods_pool[i, :] = Cond_block[0, :]
+       intervals_pool[i, :] = Cond_block[0, :]
        force_pool[i, :] = Cond_block[1, :]
 
 if not Only_visual:
@@ -758,13 +758,13 @@ if __name__ == '__main__':
     # else:
     #    trigg_outlet.push_sample(['Exp2_start'])
 
-    for Active_Block in range(len(foreperiods_pool)):
-        for Active_trial in range(len(foreperiods_pool[0])):
-            trial_SOA = foreperiods_pool[Active_Block, Active_trial]
+    for Active_Block in range(len(intervals_pool)):
+        for Active_trial in range(len(intervals_pool[0])):
+            trial_SOA = intervals_pool[Active_Block, Active_trial]
             Trial_PreStim = Pre_stim_ITI[Active_Block, Active_trial]
             Trial_force = force_pool[Active_Block, Active_trial]
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Active_trial, Practice, Exp_nr)
-        if Active_Block == len(foreperiods_pool) - 1:
+        if Active_Block == len(intervals_pool) - 1:
             # if Exp_nr == 0:
             trigg_outlet.push_sample(['Exp_end'])
             Experiment.display_text_on_screen(text_str='Good! You finished the experiment',

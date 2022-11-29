@@ -128,20 +128,20 @@ Wait_blocks = 15
 # Experimental arrays
 force_pool = []
 force_pool_PR = []
-foreperiods_pool_PR = []
+intervals_pool_PR = []
 Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
-foreperiods_pool = []
+intervals_pool = []
 nr_blocks = []
 
 
 def pool_creation():
     global force_pool
     global force_pool_PR
-    global foreperiods_pool_PR
+    global intervals_pool_PR
     global Pre_stim_ITI_PR
     global Pre_stim_ITI
-    global foreperiods_pool
+    global intervals_pool
     global nr_blocks
     for n in range(2):
         if n == 0:
@@ -1130,16 +1130,16 @@ if __name__ == '__main__':
         trigg_outlet.push_sample(['Pr_instr_f_start'])
         Experiment.practice_inst(practice_part=5)
         trigg_outlet.push_sample(['Pr_instr_f_end'])
-        for Active_Block in range(len(foreperiods_pool_PR)):
-            for Active_trial in range(len(foreperiods_pool_PR[0])):
-                trial_SOA = foreperiods_pool_PR[Active_Block][Active_trial]
+        for Active_Block in range(len(intervals_pool_PR)):
+            for Active_trial in range(len(intervals_pool_PR[0])):
+                trial_SOA = intervals_pool_PR[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI_PR[Active_Block][Active_trial]
                 Trial_force = force_pool_PR[Active_Block][Active_trial]
                 Trial_feed = Feedback
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
-            if Active_Block == len(foreperiods_pool_PR) - 1:
+            if Active_Block == len(intervals_pool_PR) - 1:
                 Experiment.practice_inst(practice_part=7)
                 trigg_outlet.push_sample(['Pr_end'])
             else:
@@ -1161,9 +1161,9 @@ if __name__ == '__main__':
             Experiment.exp_instructions()
             trigg_outlet.push_sample(['Exp_start'])
             Nr_curr_block = 0
-            for Active_Block in range(len(foreperiods_pool)):
-                for Active_trial in range(len(foreperiods_pool[0])):
-                    trial_SOA = foreperiods_pool[Active_Block][Active_trial]
+            for Active_Block in range(len(intervals_pool)):
+                for Active_trial in range(len(intervals_pool[0])):
+                    trial_SOA = intervals_pool[Active_Block][Active_trial]
                     Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
                     Trial_force = force_pool[Active_Block][Active_trial]
                     Trial_feed = Feedback
@@ -1172,7 +1172,7 @@ if __name__ == '__main__':
                     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
 
-                if Active_Block == len(foreperiods_pool) - 1:
+                if Active_Block == len(intervals_pool) - 1:
                     trigg_outlet.push_sample(['Exp_end'])
                     Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
                                                       text_str_5='to continue, Press SPACE key')
