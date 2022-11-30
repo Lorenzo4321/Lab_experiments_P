@@ -51,8 +51,8 @@ if Only_visual is False and Ni_card is True:
 Instructions = True
 MVC_mood = False
 Practice_1_mood = False
-Practice_2_mood = True
-Experiment_mood = False
+Practice_2_mood = False
+Experiment_mood = True
 
 if Only_visual is True:
     MVC_mood = False
@@ -124,7 +124,7 @@ trial_pr_comp = 4
 # the time window in which a response is possible
 response_window = 4
 # seconds to wait before restart each block
-Wait_blocks = 15
+Wait_blocks = 5
 
 #########
 #################

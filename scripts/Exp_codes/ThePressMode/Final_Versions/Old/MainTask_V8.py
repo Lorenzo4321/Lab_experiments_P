@@ -47,10 +47,10 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = True
-MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+Instructions = False
+MVC_mood = False
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
