@@ -14,9 +14,9 @@ import pygame
 import pylsl
 from nidaqmx.constants import TerminalConfiguration, AcquisitionType
 
-at_lab = False
-Display2_pc = False
-EEG_laptop = False
+at_lab = True
+Display2_pc = True
+EEG_laptop = True
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
@@ -753,8 +753,7 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, force_lvl, zone, SOA, mark, Pre_fix_Stim, col_cal_start=RED,
-                          col_cal_end=LIGHT_LIGHT_GREY):
+    def force_calibration(self, force_lvl, zone, SOA, mark, Pre_fix_Stim, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
 
         """
         :return:
