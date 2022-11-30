@@ -49,9 +49,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = False
-Practice_1_mood = False
-Practice_2_mood = False
+MVC_mood = True
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -95,8 +95,8 @@ after_response_time = 0.8
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 1.5
-jit_high = 2
+jit_low = 1
+jit_high = 1.5
 
 # Force parameters
 level_of_force = 30  # % of the MVC average
@@ -761,33 +761,54 @@ class MotorReproductionTask(object):
         """
         self.permanent_display()
         calibration = True
+        time_cal_start = pylsl.local_clock()
         if zone == 1:
             while calibration:
                 self.does_he_want_out()
-                # ------ NO FORCE ------ #
-                if force_lvl == 0:
-                    self.wait_code(Pre_fix_Stim)
-                    break
-                else:  # ------ FORCE ------ #
+                time_cal_on = pylsl.local_clock() - time_cal_start
+                # ------ FORCE ------ #
+                if force_lvl > 0:
                     force = between_process_force_list[-1]
-                    force_reference_color = Ref_grad_col
-                    force_gradient_color = round(
-                        Screen_Col[0] - force * ((force_reference_color - Screen_Col[0]) / force_lvl))
-                    if force_gradient_color > force_reference_color:
-                        force_gradient_color = force_reference_color
+                    reference_color = Ref_grad_col
+                    gradient_color = round(Screen_Col[0] - force * ((reference_color - Screen_Col[0]) / force_lvl))
+                    if gradient_color > reference_color:
+                        gradient_color = reference_color
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size)
-                    if force_gradient_color > High_grad_col:
-                        force_gradient_color = High_grad_col
-                    elif force_gradient_color < Low_grad_col:
-                        force_gradient_color = Low_grad_col
-                    pygame.draw.circle(self.screen, [force_gradient_color, force_gradient_color, force_gradient_color],
+                    if gradient_color > High_grad_col:
+                        gradient_color = High_grad_col
+                    elif gradient_color < Low_grad_col:
+                        gradient_color = Low_grad_col
+                    pygame.draw.circle(self.screen, [gradient_color, gradient_color, gradient_color],
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size - 1)
                     pygame.display.flip()
                     self.does_he_want_out()
                     if force > force_lvl:
+                        break
+                        # if time_cal_on > jit_high or time_cal_on < jit_low:
+                        #     self.redo_trial = True
+                        # else:
+                        #     self.redo_trial = False
+
+                # ------ NO FORCE ------ #
+                else:
+                    reference_color = Ref_grad_col
+                    gradient_color = round(Screen_Col[0] - time_cal_on * ((reference_color - Screen_Col[0]) / Pre_fix_Stim))
+                    if gradient_color > reference_color:
+                        gradient_color = reference_color
+                    pygame.draw.circle(self.screen, BLACK,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size)
+                    if gradient_color > High_grad_col:
+                        gradient_color = High_grad_col
+                    pygame.draw.circle(self.screen, [gradient_color, gradient_color, gradient_color],
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size - 1)
+                    pygame.display.flip()
+                    self.does_he_want_out()
+                    if time_cal_on > Pre_fix_Stim:
                         break
             # create the stimulus
             pygame.draw.circle(self.screen, col_cal_start,
@@ -1168,40 +1189,40 @@ if __name__ == '__main__':
         Practice = 0
         if Instructions is True:
             Experiment.exp_instructions()
-            trigg_outlet.push_sample(['Exp_start'])
-            Nr_curr_block = 0
-            for Active_Block in range(len(intervals_pool)):
-                for Active_trial in range(len(intervals_pool[0])):
-                    trial_SOA = intervals_pool[Active_Block][Active_trial]
-                    Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
-                    Trial_force = force_pool[Active_Block][Active_trial]
-                    Trial_feed = Feedback
-                    Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-                    Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                                   index=False)
+        trigg_outlet.push_sample(['Exp_start'])
+        Nr_curr_block = 0
+        for Active_Block in range(len(intervals_pool)):
+            for Active_trial in range(len(intervals_pool[0])):
+                trial_SOA = intervals_pool[Active_Block][Active_trial]
+                Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
+                Trial_force = force_pool[Active_Block][Active_trial]
+                Trial_feed = Feedback
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                               index=False)
 
-                if Active_Block == len(intervals_pool) - 1:
-                    trigg_outlet.push_sample(['Exp_end'])
-                    Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
-                                                      text_str_5='to continue, Press SPACE key')
-                    Experiment.wait_for_press()
-                else:
-                    trigg_outlet.push_sample(['Break_start'])
-                    Nr_curr_block = Nr_curr_block + 1
-                    Experiment.display_text_on_screen(text_str='Good! Take a break',
-                                                      text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
-                                                      text_str_4='Wait...')
-                    #  mandatory pause during the break
-                    Experiment.wait_code(Wait_blocks)
-                    Experiment.display_text_on_screen(text_str='Remember: if it is a FORCE block, try to reach the '
-                                                               'right force level as fast as you can',
-                                                      text_str_5='To continue, Press SPACE key')
-                    Experiment.wait_for_press()
-                    trigg_outlet.push_sample(['Break_end'])
+            if Active_Block == len(intervals_pool) - 1:
+                trigg_outlet.push_sample(['Exp_end'])
+                Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
+                                                  text_str_5='to continue, Press SPACE key')
+                Experiment.wait_for_press()
+            else:
+                trigg_outlet.push_sample(['Break_start'])
+                Nr_curr_block = Nr_curr_block + 1
+                Experiment.display_text_on_screen(text_str='Good! Take a break',
+                                                  text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
+                                                  text_str_4='Wait...')
+                #  mandatory pause during the break
+                Experiment.wait_code(Wait_blocks)
+                Experiment.display_text_on_screen(text_str='Remember: if it is a FORCE block, try to reach the '
+                                                           'right force level as fast as you can',
+                                                  text_str_5='To continue, Press SPACE key')
+                Experiment.wait_for_press()
+                trigg_outlet.push_sample(['Break_end'])
 
-            Experiment.display_text_on_screen(text_str='Thanks for the participation :)',
-                                              text_str_2='Call the experimenter')
-            Experiment.wait_for_press()
+        Experiment.display_text_on_screen(text_str='Thanks for the participation :)',
+                                          text_str_2='Call the experimenter')
+        Experiment.wait_for_press()
 
     # To be sure that the data are saved
     time.sleep(3)
