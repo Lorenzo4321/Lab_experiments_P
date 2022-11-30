@@ -1,1 +1,2 @@
-
+Trial,Practice,Foreperiod,force_lvl,Feedback,Trial_start,stim_cal_start_ons,stim_cal_start_offs,stim1_ons,stim1_offs,stim2_ons,stim2_offs,stim3_ons,stim3_offs,stim_cal_end_ons,stim_cal_end_offs,Trial_end,bad_trial
+1.0,1,2.5,2,[1],97933.0941845,97935.4508483,97935.7550961,97937.2592735,97937.3611708,97939.8653846,97939.9673315,97941.4714981,97941.5735054,97942.5319966,97942.6332572,97943.4336346,0.0

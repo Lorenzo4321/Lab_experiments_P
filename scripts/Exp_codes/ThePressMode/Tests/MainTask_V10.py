@@ -14,6 +14,7 @@ import pygame
 import pylsl
 from nidaqmx.constants import TerminalConfiguration, AcquisitionType
 
+
 at_lab = True
 Display2_pc = True
 EEG_laptop = True
@@ -35,17 +36,15 @@ else:
     csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\ThePressMode\CSV\\"
 
 # Visualize only visual task and collect the markers
-Only_visual = True
+Only_visual = False
 
-if Only_visual is True:
-    # Force recording
-    Ni_card = False
-else:
-    # Force recording
-    Ni_card = True
+if not Only_visual:
+    from GUI3_FINAL import App, name, number
+#     Ni_card = False
+# else:
+#     # Force recording
+#     Ni_card = True
 
-# if Only_visual is False and Ni_card is True:
-from GUI3_FINAL import App, name, number
 
 # Choose the modality
 Instructions = False
@@ -197,7 +196,7 @@ def pool_creation():
             Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
 
 
-if not Only_visual and Ni_card is True:
+if not Only_visual:
     def Ni_data_collection(between_process_force_list):
         """
         Acquisition of the NI card signal
@@ -760,33 +759,53 @@ class MotorReproductionTask(object):
         """
         self.permanent_display()
         calibration = True
+        time_cal_start = pylsl.local_clock()
         if zone == 1:
             while calibration:
                 self.does_he_want_out()
-                # ------ NO FORCE ------ #
-                if force_lvl == self.force_level[0]:
-                    self.wait_code(Pre_fix_Stim)
-                    break
-                else:  # ------ FORCE ------ #
+                time_cal_on = pylsl.local_clock() - time_cal_start
+                # ------ FORCE ------ #
+                if force_lvl > 0:
                     force = between_process_force_list[-1]
-                    force_reference_color = Ref_grad_col
-                    force_gradient_color = round(
-                        Screen_Col[0] - force * ((force_reference_color - Screen_Col[0]) / force_lvl))
-                    if force_gradient_color > force_reference_color:
-                        force_gradient_color = force_reference_color
+                    reference_color = Ref_grad_col
+                    gradient_color = round(Screen_Col[0] - force * ((reference_color - Screen_Col[0]) / force_lvl))
+                    if gradient_color > reference_color:
+                        gradient_color = reference_color
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size)
-                    if force_gradient_color > High_grad_col:
-                        force_gradient_color = High_grad_col
-                    elif force_gradient_color < Low_grad_col:
-                        force_gradient_color = Low_grad_col
-                    pygame.draw.circle(self.screen, [force_gradient_color, force_gradient_color, force_gradient_color],
+                    if gradient_color > High_grad_col:
+                        gradient_color = High_grad_col
+                    elif gradient_color < Low_grad_col:
+                        gradient_color = Low_grad_col
+                    pygame.draw.circle(self.screen, [gradient_color, gradient_color, gradient_color],
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size - 1)
                     pygame.display.flip()
                     self.does_he_want_out()
                     if force > force_lvl:
+                        if time_cal_on > jit_high or time_cal_on < jit_low:
+                            self.redo_trial = True
+                        else:
+                            self.redo_trial = False
+                    break
+                # ------ NO FORCE ------ #
+                else:
+                    reference_color = Ref_grad_col
+                    gradient_color = round(Screen_Col[0] - time_cal_on * ((reference_color - Screen_Col[0]) / Pre_fix_Stim))
+                    if gradient_color > reference_color:
+                        gradient_color = reference_color
+                    pygame.draw.circle(self.screen, BLACK,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size)
+                    if gradient_color > High_grad_col:
+                        gradient_color = High_grad_col
+                    pygame.draw.circle(self.screen, [gradient_color, gradient_color, gradient_color],
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size - 1)
+                    pygame.display.flip()
+                    self.does_he_want_out()
+                    if time_cal_on > Pre_fix_Stim:
                         break
             # create the stimulus
             pygame.draw.circle(self.screen, col_cal_start,
@@ -1003,34 +1022,33 @@ class MotorReproductionTask(object):
             self.wait_code(0.6)
         # permanent display
         self.permanent_display()
-        if not Only_visual:
-            # Force calibration start
-            self.force_calibration(force_lvl, 1, Foreperiod, True, PreStim)
-            # first jitter
-            self.wait_code(1.5, force_lvl, indicator=True)
+        # Force calibration start
+        self.force_calibration(force_lvl, 1, Foreperiod, True, PreStim)
+        # first jitter
+        self.wait_code(1.5, force_lvl, indicator=True)
+        if not self.redo_trial:
+            self.stimuli_display(1, True)
+            self.wait_code(Foreperiod, force_lvl, indicator=True)
             if not self.redo_trial:
-                self.stimuli_display(1, True)
-                self.wait_code(Foreperiod, force_lvl, indicator=True)
+                self.stimuli_display(2, True)
+                # Middle gap. IMPORTANT: this was taken from Kononowicz design (2019, 2020)
+                self.wait_code(1.5, force_lvl, indicator=True)
                 if not self.redo_trial:
-                    self.stimuli_display(2, True)
-                    # Middle gap. IMPORTANT: this was taken from Kononowicz design (2019, 2020)
-                    self.wait_code(1.5, force_lvl, indicator=True)
-                    if not self.redo_trial:
-                        self.stimuli_display(3, True)
-                        if not Only_visual:
-                            # Force calibration end
-                            self.force_calibration(force_lvl, 2, Foreperiod, True, PreStim)
-            if self.redo_trial:
-                self.redo_trial = False
-                self.trigg_outlet.push_sample(['trial_end'])
-                self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
-                self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
-                self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
+                    self.stimuli_display(3, True)
+                    if not Only_visual:
+                        # Force calibration end
+                        self.force_calibration(force_lvl, 2, Foreperiod, True, PreStim)
+        if self.redo_trial:
+            self.redo_trial = False
+            self.trigg_outlet.push_sample(['trial_end'])
+            self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
+            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
+            self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
 
-            else:
-                self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
-                self.trigg_outlet.push_sample(['trial_end'])
-                self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
+        else:
+            self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['trial_end'])
+            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
 
 class MotorReproductionTaskVisual(object):
@@ -1065,6 +1083,7 @@ class MotorReproductionTaskVisual(object):
         self.force_margin_nf = []  # updates later
 
     """ BASE SCREENS """
+
     def wait_for_press(self):
         """
         Wait until a key is pressed
@@ -1343,7 +1362,7 @@ class MotorReproductionTaskVisual(object):
                     if time_cal_on > Pre_fix_Stim:
                         break
 
-        # create the stimulus
+            # create the stimulus
             pygame.draw.circle(self.screen, col_cal_start,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                fixation_size)
@@ -1519,7 +1538,6 @@ class MotorReproductionTaskVisual(object):
         # ------- TRIAL STARTS --------- #
         self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
-
         force_lvl = 0
         self.force_calibration(force_lvl, 1, Foreperiod, True, PreStim)
         # first jitter
@@ -1550,39 +1568,39 @@ if __name__ == '__main__':
     mgr = multiprocessing.Manager()
     between_process_force_list = mgr.list()
 
-    if not Only_visual and Ni_card is True:
+    if not Only_visual:
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
 
-    if Only_visual is False:
+    if not Only_visual:
         app = App(LabRecorder_path, "", Ni_collect_process)
     else:
         app = App(LabRecorder_path, "", "")
 
-        app.root.mainloop()
+    app.root.mainloop()
 
-        if app.Quit_var == 0:
+    if app.Quit_var == 0:
 
-            if app.Ni_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='No Ni Card Signal. \nWould you like to proceed?', )
-                if result is False:
-                    quit()
+        if app.Ni_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='No Ni Card Signal. \nWould you like to proceed?', )
+            if result is False:
+                quit()
 
-            # message if LabRecorder not activated
-            if app.LabRecorder_var == 0:
-                root2 = tk.Tk()
-                root2.withdraw()
-                result = tk.messagebox.askokcancel(title=None,
-                                                   message='LabRecorder not active. \n Do you wish to proceed?', )
-                if result is False:
-                    quit()
-            else:
-                s = socket.create_connection(("", 22345))
-
+        # message if LabRecorder not activated
+        if app.LabRecorder_var == 0:
+            root2 = tk.Tk()
+            root2.withdraw()
+            result = tk.messagebox.askokcancel(title=None,
+                                               message='LabRecorder not active. \n Do you wish to proceed?', )
+            if result is False:
+                quit()
         else:
-            quit()
+            s = socket.create_connection(("", 22345))
+
+    else:
+        quit()
 
     ''' EXPERIMENT START '''
 

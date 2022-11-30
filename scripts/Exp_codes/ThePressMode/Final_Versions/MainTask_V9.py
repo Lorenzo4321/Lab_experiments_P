@@ -14,9 +14,9 @@ import pygame
 import pylsl
 from nidaqmx.constants import TerminalConfiguration, AcquisitionType
 
-at_lab = False
-Display2_pc = False
-EEG_laptop = False
+at_lab = True
+Display2_pc = True
+EEG_laptop = True
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
@@ -35,7 +35,7 @@ else:
     csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\ThePressMode\CSV\\"
 
 # Visualize only visual task and collect the markers
-Only_visual = True
+Only_visual = False
 
 if Only_visual is True:
     # Force recording
@@ -51,8 +51,8 @@ if Only_visual is False and Ni_card is True:
 Instructions = True
 MVC_mood = False
 Practice_1_mood = False
-Practice_2_mood = False
-Experiment_mood = True
+Practice_2_mood = True
+Experiment_mood = False
 
 if Only_visual is True:
     MVC_mood = False
@@ -171,11 +171,11 @@ def pool_creation():
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool_PR = rng.permuted(intervals_pool, axis=1)
-            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
+            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool_PR.shape[1]),
                                    Experiment.force_level[0])
-            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
+            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool_PR.shape[1]),
                                    Experiment.force_level[1])
-            force_pool_PR = np.vstack((force_pool_1, force_pool_2))
+            force_pool_PR = np.vstack((force_pool_2, force_pool_1))
             Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
         else:
@@ -727,7 +727,7 @@ class MotorReproductionTask(object):
         if stim_nr == 1 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim1_ons'])
-            markers_stream(1)
+            # markers_stream(1)
         elif stim_nr == 2 and mark is True:
             self.CSV_df_local.loc[self.total_trial_num, 'stim2_ons'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim2_ons'])
@@ -754,8 +754,7 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, force_lvl, zone, SOA, mark, Pre_fix_Stim, col_cal_start=RED,
-                          col_cal_end=LIGHT_LIGHT_GREY):
+    def force_calibration(self, zone, force_lvl, SOA, mark, Pre_fix_Stim, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
 
         """
         :return:
@@ -766,7 +765,7 @@ class MotorReproductionTask(object):
             while calibration:
                 self.does_he_want_out()
                 # ------ NO FORCE ------ #
-                if force_lvl == self.force_level[0]:
+                if force_lvl == 0:
                     self.wait_code(Pre_fix_Stim)
                     break
                 else:  # ------ FORCE ------ #
@@ -973,7 +972,7 @@ class MotorReproductionTask(object):
             self.force_calibration(force_lvl, 2, pr_SOA, False, PreStim)
             self.does_he_want_out()
 
-    def run_trial(self, Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
+    def run_trial(self, T_SOA, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
         self.does_he_want_out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
@@ -984,7 +983,7 @@ class MotorReproductionTask(object):
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
 
-        self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(Foreperiod)
+        self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(T_SOA)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
 
@@ -1007,12 +1006,12 @@ class MotorReproductionTask(object):
         self.permanent_display()
         if not Only_visual:
             # Force calibration start
-            self.force_calibration(force_lvl, 1, Foreperiod, True, PreStim)
+            self.force_calibration(1, force_lvl, T_SOA, True, PreStim)
             # first jitter
             self.wait_code(1.5, force_lvl, indicator=True)
             if not self.redo_trial:
                 self.stimuli_display(1, True)
-                self.wait_code(Foreperiod, force_lvl, indicator=True)
+                self.wait_code(T_SOA, force_lvl, indicator=True)
                 if not self.redo_trial:
                     self.stimuli_display(2, True)
                     # Middle gap. IMPORTANT: this was taken from Kononowicz design (2019, 2020)
@@ -1021,13 +1020,13 @@ class MotorReproductionTask(object):
                         self.stimuli_display(3, True)
                         if not Only_visual:
                             # Force calibration end
-                            self.force_calibration(force_lvl, 2, Foreperiod, True, PreStim)
+                            self.force_calibration(2, force_lvl, T_SOA, True, PreStim)
             if self.redo_trial:
                 self.redo_trial = False
                 self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
-                self.run_trial(Foreperiod, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
+                self.run_trial(T_SOA, PreStim, force_lvl, Feed_back, Trial_nr, Pr)
 
             else:
                 self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
@@ -1178,7 +1177,6 @@ if __name__ == '__main__':
                     Trial_force = force_pool[Active_Block][Active_trial]
                     Trial_feed = Feedback
                     Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
-                    # if not Only_visual:
                     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
 
