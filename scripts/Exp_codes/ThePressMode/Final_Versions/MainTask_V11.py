@@ -351,7 +351,6 @@ class MotorReproductionTask(object):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        # self.wait_code(10)
         self.display_text_on_screen(
             text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
             text_str_5='To continue, press SPACE')
@@ -610,7 +609,9 @@ class MotorReproductionTask(object):
         self.trigg_outlet.push_sample(['MVC_press_end'])
         self.MVC_CSV.loc[mcv_trial_num, 'Press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!')
-        self.wait_code(5)
+        # Code to change
+        self.wait_code(2.5)
+        self.wait_code(2.5)
 
     """ PRACTICE DEFINITIONS """
 
@@ -851,6 +852,7 @@ class MotorReproductionTask(object):
             self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
 
     def wait_code(self, wait_period, force_condition=0, indicator=False, foreperiod=False):
+        pygame.event.clear()
         response_flag = False
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
@@ -981,15 +983,16 @@ class MotorReproductionTask(object):
             force_lvl = self.force_level[1]
             pr_SOA = 2.5
             PreStim = 1.5
-            self.force_calibration(force_lvl, 1, pr_SOA, False, PreStim)
+            self.display_text_on_screen("Press")
+            self.force_calibration(1, force_lvl,  pr_SOA, False, PreStim)
             self.wait_code(1)
             self.stimuli_display(1, False)
             self.wait_code(pr_SOA)
             self.stimuli_display(2, False)
             self.wait_code(1.5)
             self.stimuli_display(3, False)
-            self.force_calibration(force_lvl, 2, pr_SOA, False, PreStim)
-            self.does_he_want_out()
+            self.force_calibration(2, force_lvl, pr_SOA, False, PreStim)
+            self.wait_code(3)
 
     def run_trial(self, T_SOA, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
@@ -1212,7 +1215,11 @@ if __name__ == '__main__':
                                                   text_str_4='Wait...')
                 #  mandatory pause during the break
                 Experiment.wait_code(Wait_blocks)
-                Experiment.wait_code(1)
+                # code to change
+                Experiment.wait_code(4)
+                Experiment.wait_code(4)
+                Experiment.wait_code(4)
+                Experiment.wait_code(4)
                 Experiment.display_text_on_screen(text_str='Remember: if it is a FORCE block, try to reach the '
                                                            'right force level as fast as you can',
                                                   text_str_5='To continue, Press SPACE key')
