@@ -116,7 +116,7 @@ Ref_grad_col = 170
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
@@ -220,21 +220,21 @@ if not Only_visual and Ni_card is True:
                 force_outlet.push_sample(sample, timestamps)
 
 
-    def markers_stream(marker):
-        """
-        Markers stream
-
-        :return:
-        """
-        sample_rate = 1024
-
-        info = pylsl.stream_info('My_markers_2', 'markers', 1, sample_rate, 'float32')
-        markers_outlet = pylsl.stream_outlet(info)
-        while True:
-            marker = 0
-            sample = pylsl.vectorf([marker])
-            timestamps = pylsl.local_clock()
-            markers_outlet.push_sample(sample, timestamps)
+    # def markers_stream(marker):
+    #     """
+    #     Markers stream
+    #
+    #     :return:
+    #     """
+    #     sample_rate = 1024
+    #
+    #     info = pylsl.stream_info('My_markers_2', 'markers', 1, sample_rate, 'float32')
+    #     markers_outlet = pylsl.stream_outlet(info)
+    #     while True:
+    #         marker = 0
+    #         sample = pylsl.vectorf([marker])
+    #         timestamps = pylsl.local_clock()
+    #         markers_outlet.push_sample(sample, timestamps)
 
 
 class MotorReproductionTask(object):
@@ -273,7 +273,9 @@ class MotorReproductionTask(object):
     def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
 
         self.screen.fill(Screen_Col)
-        pygame.display.flip()
+        pygame.display.update()
+        # pygame.display.flip()
+
 
         text = self.font.render(text_str, True, text_color)
         textrect = text.get_rect()
@@ -1214,6 +1216,7 @@ if __name__ == '__main__':
                                                   text_str_4='Wait...')
                 #  mandatory pause during the break
                 Experiment.wait_code(Wait_blocks)
+                Experiment.wait_code(1)
                 Experiment.display_text_on_screen(text_str='Remember: if it is a FORCE block, try to reach the '
                                                            'right force level as fast as you can',
                                                   text_str_5='To continue, Press SPACE key')
