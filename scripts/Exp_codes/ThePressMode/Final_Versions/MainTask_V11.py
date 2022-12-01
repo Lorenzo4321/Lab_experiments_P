@@ -351,6 +351,7 @@ class MotorReproductionTask(object):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
+        # self.wait_code(10)
         self.display_text_on_screen(
             text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
             text_str_5='To continue, press SPACE')
@@ -789,11 +790,6 @@ class MotorReproductionTask(object):
                     self.does_he_want_out()
                     if force > force_lvl:
                         break
-                        # if time_cal_on > jit_high or time_cal_on < jit_low:
-                        #     self.redo_trial = True
-                        # else:
-                        #     self.redo_trial = False
-
                 # ------ NO FORCE ------ #
                 else:
                     reference_color = Ref_grad_col
