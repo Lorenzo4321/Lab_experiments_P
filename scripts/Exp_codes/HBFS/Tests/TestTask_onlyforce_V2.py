@@ -159,7 +159,7 @@ def pool_creation():
         else:
             ''' REAL EXPERIMENT '''
             intervals = [2, 3, 4]
-            nr_intervals_block = 1  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
@@ -1171,7 +1171,7 @@ if __name__ == '__main__':
         # Experiment.force_margin_nf = (Experiment.subj_MVC_mean * lim_no_force) / 100
     else:
         #  Force levels (use standard force level)
-        Experiment.force_level = [1.5, 2.5, 3.5]
+        Experiment.force_level = [1.5, 3, 4.5]
         Experiment.force_margin_f = [1, 1.5, 2]
         # Experiment.force_margin_nf = 0.5
 
