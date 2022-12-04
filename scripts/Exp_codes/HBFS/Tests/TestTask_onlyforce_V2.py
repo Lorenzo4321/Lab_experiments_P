@@ -777,7 +777,7 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, zone, force_lvl, SOA, mark, Pre_fix_Stim, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
+    def force_calibration(self, zone, force_lvl, margin_lvl, SOA, mark, Pre_fix_Stim, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
 
         """
         :return:
@@ -847,12 +847,12 @@ class MotorReproductionTask(object):
                 # ------ NO FORCE ------ #
                 self.does_he_want_out()
                 force = between_process_force_list[-1]
-                if force_lvl == self.force_level[0]:
-                    if force > self.force_margin_nf:
-                        break
-                else:  # ------ FORCE ------ #
-                    if force <= self.force_level[1] - self.force_margin_f:
-                        break
+                # if force_lvl == self.force_level[0]:
+                #     if force > self.force_margin_nf:
+                #         break
+                # else:  # ------ FORCE ------ #
+                if force <= force_lvl - margin_lvl:
+                    break
             # create the stimulus
             pygame.draw.circle(self.screen, col_cal_end,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -1026,6 +1026,7 @@ class MotorReproductionTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(T_SOA)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
 
+        # The force limit is automatically chosen
         if force_lvl == self.force_level[0]:
             margin_lvl = self.force_margin_f[0]
         elif force_lvl == self.force_level[1]:
@@ -1033,7 +1034,7 @@ class MotorReproductionTask(object):
         else:
             margin_lvl = self.force_margin_f[2]
 
-        self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(margin_lvl)
+        self.CSV_df_local.loc[self.total_trial_num, 'margin_lvl'] = str(margin_lvl)
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
 
         # ------- TRIAL STARTS --------- #
@@ -1059,14 +1060,14 @@ class MotorReproductionTask(object):
             # Force calibration start
             self.force_calibration(1, force_lvl, margin_lvl, T_SOA, True, PreStim)
             # first jitter
-            self.wait_code(1.5, force_lvl, indicator=True)
+            self.wait_code(1.5, force_lvl, margin_lvl, indicator=True)
             if not self.redo_trial:
                 self.stimuli_display(1, True)
-                self.wait_code(T_SOA, force_lvl, indicator=True)
+                self.wait_code(T_SOA, force_lvl, margin_lvl, indicator=True)
                 if not self.redo_trial:
                     self.stimuli_display(2, True)
                     # Middle gap. IMPORTANT: this was taken from Kononowicz design (2019, 2020)
-                    self.wait_code(1.5, force_lvl, indicator=True)
+                    self.wait_code(1.5, force_lvl, margin_lvl, indicator=True)
                     if not self.redo_trial:
                         self.stimuli_display(3, True)
                         if not Only_visual:
