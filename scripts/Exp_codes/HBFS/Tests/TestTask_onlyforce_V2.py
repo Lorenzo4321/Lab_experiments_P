@@ -181,7 +181,6 @@ def pool_creation():
             force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
                                    Experiment.force_level[2])
             force_pool_PR = np.vstack((force_pool_1, force_pool_2, force_pool_3))
-            margin_pool_PR =
             Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
         else:
@@ -201,7 +200,6 @@ def pool_creation():
                                    Experiment.force_level[2])
             force_pool = np.vstack((force_pool_1, force_pool_2, force_pool_3))
             np.random.shuffle(force_pool)
-            margin_pool =
             Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
             Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
 
@@ -505,6 +503,7 @@ class MotorReproductionTask(object):
             text_str_2='You are ready for the main part!',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
+        self.wait_code(10)
         self.display_text_on_screen(
             text_str='During the experiment, some trial sequences will say FORCE before they start.',
             text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we '
@@ -830,7 +829,7 @@ class MotorReproductionTask(object):
                 #     if time_cal_on > Pre_fix_Stim:
                 #         break
             # create the stimulus
-            pygame.draw.circle(self.screen, col_cal_start,
+            pygame.draw.circle(self.screen, RED,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                fixation_size)
             pygame.display.flip()
@@ -1013,7 +1012,7 @@ class MotorReproductionTask(object):
             self.force_calibration(2, force_lvl, pr_SOA, False, PreStim)
             self.wait_code(3)
 
-    def run_trial(self, T_SOA, PreStim, force_lvl, margin_lvl, Feed_back, Trial_nr, Pr):
+    def run_trial(self, T_SOA, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
         self.does_he_want_out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
@@ -1026,6 +1025,15 @@ class MotorReproductionTask(object):
 
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(T_SOA)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
+
+        if force_lvl == self.force_level[0]:
+            margin_lvl = self.force_margin_f[0]
+        elif force_lvl == self.force_level[1]:
+            margin_lvl = self.force_margin_f[1]
+        else:
+            margin_lvl = self.force_margin_f[2]
+
+        self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(margin_lvl)
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
 
         # ------- TRIAL STARTS --------- #
@@ -1034,9 +1042,9 @@ class MotorReproductionTask(object):
 
         # which level of force to use
         if Trial_nr == 0:
-            if force_lvl == self.force_level[1]:
+            if force_lvl == self.force_level[0]:
                 self.display_text_on_screen(text_str='LOW FORCE')
-            elif force_lvl == self.force_level[2]:
+            elif force_lvl == self.force_level[1]:
                 self.display_text_on_screen(text_str='MEDIUM FORCE')
             else:
                 self.display_text_on_screen(text_str='HIGH FORCE')
@@ -1163,7 +1171,7 @@ if __name__ == '__main__':
     else:
         #  Force levels (use standard force level)
         Experiment.force_level = [1.5, 2.5, 3.5]
-        Experiment.force_margin_f = [0.5, 1, 1.5]
+        Experiment.force_margin_f = [1, 1.5, 2]
         # Experiment.force_margin_nf = 0.5
 
     '''

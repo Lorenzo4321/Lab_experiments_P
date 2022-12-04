@@ -852,7 +852,6 @@ class MotorReproductionTask(object):
             self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
 
     def wait_code(self, wait_period, force_condition=0, indicator=False, foreperiod=False):
-        # pygame.event.clear()
         response_flag = False
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
