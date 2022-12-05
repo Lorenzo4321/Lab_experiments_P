@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 
 #  Force levels (use standard force level)
 
-force_level = [1.5, 3.5]
+force_level = [1, 3]
 force_margin_f = 1
 force_margin_nf = 0.5
 
@@ -55,23 +55,32 @@ for n in range(2):
         ''' REAL EXPERIMENT '''
         intervals_pool = np.full((1, nr_intervals_block * len(intervals)), np.repeat(intervals, nr_intervals_block))
         # intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
-        force_pool = np.full((1, nr_intervals_block*len(force_level)), force_level*nr_intervals_block)
+        force_pool = np.full((1, (nr_intervals_block+len(force_level))*len(force_level)), force_level*(nr_intervals_block + len(force_level)))
         # force_pool = np.repeat(force_pool, nr_blocks, axis=0)
         # rng = np.random.default_rng()
         # intervals_pool = rng.permuted(intervals_pool, axis=1)
         # perm_matrix = np.random.randint(1, np.count_nonzero(force_pool), size=(len(force_pool), len(force_pool[0])))
         # intervals_pool, force_pool = shuffle(intervals_pool, force_pool, random_state=0)
         # force_pool.argsort(axis=-1)
+        # rng = np.random.default_rng()
+        # intervals_pool = rng.permuted(intervals_pool, axis=1)
+        # force_pool = rng.permuted(force_pool, axis=1)
+
+        indices = np.arange(intervals_pool.shape[1])
         rng = np.random.default_rng()
-        intervals_pool_PR = rng.permuted(intervals_pool, axis=1)
+        indices = np.full((1, nr_intervals_block * len(intervals)), rng.permuted(indices))
+        intervals_pool = intervals_pool[indices]
+        force_pool = force_pool[indices]
+        # ind = np.argsort(intervals_pool, axis=1)
         # c = list(zip(intervals_pool, force_pool))
+        # random.shuffle(c)
+        # intervals_pool, force_pool = zip(*c)
         # rng = np.random.default_rng()
         # c = rng.permuted(c, axis=1)
         # intervals_pool, force_pool = zip(*c)
         print(intervals_pool)
         print(force_pool)
         # np.random.shuffle(force_pool)
-
         # Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
         # Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
 
