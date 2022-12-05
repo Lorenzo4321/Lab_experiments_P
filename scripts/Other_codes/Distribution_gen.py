@@ -47,33 +47,17 @@ for n in range(2):
         intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
         rng = np.random.default_rng()
         intervals_pool_PR = rng.permuted(intervals_pool, axis=1)
-        force_pool_1 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]),
-                               force_level[0])
-        force_pool_2 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]),
-                               force_level[1])
-        force_pool_3 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]),
-                               force_level[2])
-        force_pool_PR = np.vstack((force_pool_1, force_pool_2, force_pool_3))
+        intervals_pool = np.full((1, nr_intervals_block * len(force_level)), np.repeat(intervals, nr_intervals_block))
         Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
         Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
     else:
         ''' REAL EXPERIMENT '''
-        intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
-        intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
-        intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
-        intervals_pool = np.hstack((intervals_pool_1, intervals_pool_2, intervals_pool_3))
+        intervals_pool = np.full((1, nr_intervals_block * len(intervals)), np.repeat(intervals, nr_intervals_block))
         intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
-        force_pool_T = np.full((1, nr_intervals_block*len(force_level)), force_level*nr_intervals_block)
-        force_pool_T = np.repeat(force_pool_T, nr_blocks, axis=0)
+        force_pool = np.full((1, nr_intervals_block*len(force_level)), force_level*nr_intervals_block)
+        force_pool = np.repeat(force_pool, nr_blocks, axis=0)
         rng = np.random.default_rng()
         # intervals_pool = rng.permuted(intervals_pool, axis=1)
-        force_pool_1 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]),
-                               force_level[0])
-        force_pool_2 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]),
-                               force_level[1])
-        force_pool_3 = np.full((nr_blocks // len(force_level), intervals_pool.shape[1]),
-                               force_level[2])
-        force_pool = np.vstack((force_pool_1, force_pool_2, force_pool_3))
         np.random.shuffle(force_pool)
         Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
         Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
