@@ -57,19 +57,12 @@ for n in range(2):
         # intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
         force_pool = np.full((1, (nr_intervals_block+len(force_level))*len(force_level)), force_level*(nr_intervals_block + len(force_level)))
         # force_pool = np.repeat(force_pool, nr_blocks, axis=0)
-        # rng = np.random.default_rng()
-        # intervals_pool = rng.permuted(intervals_pool, axis=1)
-        # perm_matrix = np.random.randint(1, np.count_nonzero(force_pool), size=(len(force_pool), len(force_pool[0])))
-        # intervals_pool, force_pool = shuffle(intervals_pool, force_pool, random_state=0)
-        # force_pool.argsort(axis=-1)
-        # rng = np.random.default_rng()
-        # intervals_pool = rng.permuted(intervals_pool, axis=1)
-        # force_pool = rng.permuted(force_pool, axis=1)
 
         indices = np.arange(intervals_pool.shape[1])
+        p = intervals_pool.argsort()
         rng = np.random.default_rng()
         indices = np.full((1, nr_intervals_block * len(intervals)), rng.permuted(indices))
-        intervals_pool = intervals_pool[indices]
+        intervals_pool = intervals_pool[p]
         force_pool = force_pool[indices]
         # ind = np.argsort(intervals_pool, axis=1)
         # c = list(zip(intervals_pool, force_pool))
