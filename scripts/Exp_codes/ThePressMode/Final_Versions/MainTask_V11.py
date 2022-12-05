@@ -124,7 +124,7 @@ trial_pr_comp = 4
 # the time window in which a response is possible
 response_window = 4
 # seconds to wait before restart each block
-Wait_blocks = 5
+Wait_blocks = 15
 
 #########
 #################
@@ -1216,11 +1216,6 @@ if __name__ == '__main__':
                                                   text_str_4='Wait...')
                 #  mandatory pause during the break
                 Experiment.wait_code(Wait_blocks)
-                # code to change
-                Experiment.wait_code(4)
-                Experiment.wait_code(4)
-                Experiment.wait_code(4)
-                Experiment.wait_code(4)
                 Experiment.display_text_on_screen(text_str='Remember: if it is a FORCE block, try to reach the '
                                                            'right force level as fast as you can',
                                                   text_str_5='To continue, Press SPACE key')
