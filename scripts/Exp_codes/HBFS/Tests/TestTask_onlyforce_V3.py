@@ -99,7 +99,8 @@ jit_low = 1
 jit_high = 1.5
 
 # Force parameters
-level_of_force = 30  # % of the MVC average
+level_of_force_1 = 25  # % of the MVC average
+level_of_force_2 = 45
 lim_force_1 = 10
 lim_force_2 = 15
 lim_force_3 = 20
@@ -141,7 +142,6 @@ Pre_stim_ITI = []
 intervals_pool = []
 nr_blocks = []
 
-
 def pool_creation():
     global force_pool
     global force_pool_PR
@@ -174,34 +174,27 @@ def pool_creation():
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool_PR = rng.permuted(intervals_pool, axis=1)
-            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-                                   Experiment.force_level[0])
-            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-                                   Experiment.force_level[1])
-            force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-                                   Experiment.force_level[2])
-            force_pool_PR = np.vstack((force_pool_1, force_pool_2, force_pool_3))
             Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
         else:
             ''' REAL EXPERIMENT '''
-            intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
-            intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
-            intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
-            intervals_pool = np.hstack((intervals_pool_1, intervals_pool_2, intervals_pool_3))
-            intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
-            rng = np.random.default_rng()
-            intervals_pool = rng.permuted(intervals_pool, axis=1)
-            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-                                   Experiment.force_level[0])
-            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-                                   Experiment.force_level[1])
-            force_pool_3 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-                                   Experiment.force_level[2])
-            force_pool = np.vstack((force_pool_1, force_pool_2, force_pool_3))
-            np.random.shuffle(force_pool)
-            Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
-            Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
+            intervals_pool = np.full((nr_intervals_block * len(intervals)), np.repeat(intervals, nr_intervals_block))
+            intervals_pool = np.array(intervals_pool)
+            force_pool = np.full(((nr_intervals_block+len(Experiment.force_level))*len(Experiment.force_level)),
+                                 Experiment.force_level*(nr_intervals_block + len(Experiment.force_level)))
+            intervals_pool_exp = []
+            force_pool_exp = []
+            for s in range(nr_blocks):
+                perm = np.random.permutation(len(intervals_pool))
+                intervals_pool = intervals_pool[perm]
+                intervals_pool_exp.append(intervals_pool)
+                force_pool = force_pool[perm]
+                force_pool_exp.append(force_pool)
+            intervals_pool_exp = np.array(intervals_pool_exp)
+            force_pool_exp = np.array(force_pool_exp)
+            Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_exp.shape[1])
+            Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool_exp.shape[1]))
+
 
 
 if not Only_visual and Ni_card is True:
@@ -1163,11 +1156,9 @@ if __name__ == '__main__':
         """ Here are set the force parameters for the experiment """
 
         Experiment.force_level = [(Experiment.subj_MVC_mean * level_of_force_1) / 100,
-                                  (Experiment.subj_MVC_mean * level_of_force_2) / 100,
-                                  (Experiment.subj_MVC_mean * level_of_force_3) / 100]
+                                  (Experiment.subj_MVC_mean * level_of_force_2) / 100]
         Experiment.force_margin_f = [(Experiment.subj_MVC_mean * lim_force_1) / 100,
-                                     (Experiment.subj_MVC_mean * lim_force_2) / 100,
-                                     (Experiment.subj_MVC_mean * lim_force_3) / 100]
+                                     (Experiment.subj_MVC_mean * lim_force_2) / 100]
         # Experiment.force_margin_nf = (Experiment.subj_MVC_mean * lim_no_force) / 100
     else:
         #  Force levels (use standard force level)
