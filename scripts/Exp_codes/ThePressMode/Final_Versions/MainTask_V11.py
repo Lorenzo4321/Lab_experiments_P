@@ -983,6 +983,7 @@ class MotorReproductionTask(object):
             pr_SOA = 2.5
             PreStim = 1.5
             self.display_text_on_screen("Press")
+            self.wait_code(0.6)
             self.force_calibration(1, force_lvl,  pr_SOA, False, PreStim)
             self.wait_code(1)
             self.stimuli_display(1, False)
@@ -991,7 +992,7 @@ class MotorReproductionTask(object):
             self.wait_code(1.5)
             self.stimuli_display(3, False)
             self.force_calibration(2, force_lvl, pr_SOA, False, PreStim)
-            self.wait_code(3)
+            self.wait_code(2)
 
     def run_trial(self, T_SOA, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
 
