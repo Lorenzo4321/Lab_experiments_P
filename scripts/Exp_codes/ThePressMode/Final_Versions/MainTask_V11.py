@@ -95,8 +95,8 @@ after_response_time = 0.8
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 1
-jit_high = 1.5
+jit_low = 0.8
+jit_high = 1.2
 
 # Force parameters
 level_of_force = 30  # % of the MVC average
@@ -151,7 +151,7 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals = [2.5]
-            nr_intervals_block = 5  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
