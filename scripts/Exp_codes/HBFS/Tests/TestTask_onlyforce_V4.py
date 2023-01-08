@@ -115,7 +115,7 @@ Ref_grad_col = 170
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
@@ -905,18 +905,19 @@ class MotorReproductionTask(object):
         for c in range(trial_pr_comp):
             pygame.event.clear()
             force_lvl = self.force_level[1]
+            force_lim = self.force_margin_f[1]
             pr_SOA = 2.5
             PreStim = 1.5
             self.display_text_on_screen("Press")
             self.wait_code(0.6)
-            self.force_calibration(1, force_lvl, pr_SOA, False, PreStim)
+            self.force_calibration(1, force_lvl, force_lim, pr_SOA, False, PreStim)
             self.wait_code(1)
             self.stimuli_display(1, False)
             self.wait_code(pr_SOA)
             self.stimuli_display(2, False)
             self.wait_code(1.5)
             self.stimuli_display(3, False)
-            self.force_calibration(2, force_lvl, pr_SOA, False, PreStim)
+            self.force_calibration(2, force_lvl, force_lim, pr_SOA, False, PreStim)
             self.wait_code(2)
 
     def run_trial(self, T_SOA, PreStim, force_lvl, force_lim, Feed_back, Trial_nr, Pr):
@@ -1095,7 +1096,7 @@ if __name__ == '__main__':
                 Trial_force = force_pool_PR[Active_Block][Active_trial]
                 Trial_force_lim = lim_force_pool_PR[Active_Block][Active_trial]
                 Trial_feed = Feedback
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
             if Active_Block == len(intervals_pool_PR) - 1:
