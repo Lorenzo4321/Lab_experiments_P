@@ -495,8 +495,8 @@ class MotorReproductionTask(object):
             text_str='WONDERFUL!',
             text_str_2='You are ready for the main part!',
             text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.wait_code(10)
+        # self.wait_for_press()
+        # self.wait_code(10)
         self.display_text_on_screen(
             text_str='During the experiment, some trial sequences will say FORCE before they start.',
             text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we '
