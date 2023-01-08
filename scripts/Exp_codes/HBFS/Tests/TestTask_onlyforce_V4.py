@@ -175,6 +175,7 @@ def pool_creation():
             force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool_PR.shape[1]),
                                    Experiment.force_level[1])
             force_pool_PR = np.vstack((force_pool_2, force_pool_1))
+            Lim_force_pool_PR =
             Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
         else:
@@ -256,7 +257,6 @@ class MotorReproductionTask(object):
 
         self.screen.fill(Screen_Col)
         pygame.display.update()
-
 
         text = self.font.render(text_str, True, text_color)
         textrect = text.get_rect()
@@ -732,7 +732,8 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, zone, force_lvl, SOA, mark, Pre_fix_Stim, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
+    def force_calibration(self, zone, force_lvl, SOA, mark, Pre_fix_Stim, col_cal_start=RED,
+                          col_cal_end=LIGHT_LIGHT_GREY):
 
         """
         :return:
@@ -745,44 +746,25 @@ class MotorReproductionTask(object):
                 self.does_he_want_out()
                 time_cal_on = pylsl.local_clock() - time_cal_start
                 # ------ FORCE ------ #
-                if force_lvl > 0:
-                    force = between_process_force_list[-1]
-                    reference_color = Ref_grad_col
-                    gradient_color = round(Screen_Col[0] - force * ((reference_color - Screen_Col[0]) / force_lvl))
-                    if gradient_color > reference_color:
-                        gradient_color = reference_color
-                    pygame.draw.circle(self.screen, BLACK,
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       stim_circle_size)
-                    if gradient_color > High_grad_col:
-                        gradient_color = High_grad_col
-                    elif gradient_color < Low_grad_col:
-                        gradient_color = Low_grad_col
-                    pygame.draw.circle(self.screen, [gradient_color, gradient_color, gradient_color],
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       stim_circle_size - 1)
-                    pygame.display.flip()
-                    self.does_he_want_out()
-                    if force > force_lvl:
-                        break
-                # # ------ NO FORCE ------ #
-                # else:
-                #     reference_color = Ref_grad_col
-                #     gradient_color = round(Screen_Col[0] - time_cal_on * ((reference_color - Screen_Col[0]) / Pre_fix_Stim))
-                #     if gradient_color > reference_color:
-                #         gradient_color = reference_color
-                #     pygame.draw.circle(self.screen, BLACK,
-                #                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                #                        stim_circle_size)
-                #     if gradient_color > High_grad_col:
-                #         gradient_color = High_grad_col
-                #     pygame.draw.circle(self.screen, [gradient_color, gradient_color, gradient_color],
-                #                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                #                        stim_circle_size - 1)
-                #     pygame.display.flip()
-                #     self.does_he_want_out()
-                #     if time_cal_on > Pre_fix_Stim:
-                #         break
+                force = between_process_force_list[-1]
+                reference_color = Ref_grad_col
+                gradient_color = round(Screen_Col[0] - force * ((reference_color - Screen_Col[0]) / force_lvl))
+                if gradient_color > reference_color:
+                    gradient_color = reference_color
+                pygame.draw.circle(self.screen, BLACK,
+                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size)
+                if gradient_color > High_grad_col:
+                    gradient_color = High_grad_col
+                elif gradient_color < Low_grad_col:
+                    gradient_color = Low_grad_col
+                pygame.draw.circle(self.screen, [gradient_color, gradient_color, gradient_color],
+                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size - 1)
+                pygame.display.flip()
+                self.does_he_want_out()
+                if force > force_lvl:
+                    break
             # create the stimulus
             pygame.draw.circle(self.screen, col_cal_start,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -801,11 +783,8 @@ class MotorReproductionTask(object):
             while calibration:
                 self.does_he_want_out()
                 force = between_process_force_list[-1]
-                # if force_lvl == self.force_level[0]: # ------ NO FORCE ------ #
-                #     if force > self.force_margin_nf:
-                #         break
-                # else:  # ------ FORCE ------ #
-                if force <= self.force_level[1] - self.force_margin_f:
+                # ------ FORCE ------ #
+                if force <= force_level - self.force_margin_f:
                     break
             # create the stimulus
             pygame.draw.circle(self.screen, col_cal_end,
@@ -824,7 +803,58 @@ class MotorReproductionTask(object):
             # response window
             self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
 
-    def wait_code(self, wait_period, force_condition=0, indicator=False, foreperiod=False):
+    # def error_force(self, indicator=False, foreperiod=False):
+    #
+    #     if foreperiod is not False:
+    #         if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
+    #             response_flag = True
+    #         elif pylsl.local_clock() - self.new_clock > foreperiod + response_window:
+    #             print(pylsl.local_clock() - self.new_clock)
+    #             self.screen.fill(Screen_Col)
+    #             pygame.display.flip()
+    #             self.redo_trial = True
+    #             self.display_text_on_screen(text_str='TOO SLOW!',
+    #                                         text_str_2='stay inside the response window')
+    #             self.wait_code(1)
+    #             response_flag is True
+    #
+    #     if indicator is True and response_flag is False:
+    #         if force >= self.force_level[0] + self.force_margin_f[0] or \
+    #                 force >= self.force_level[1] + self.force_margin_f[1]:
+    #             pygame.draw.circle(self.screen, BLACK,
+    #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+    #                                stim_circle_size, width=1)
+    #             clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
+    #             self.screen.set_clip(clip)
+    #             pygame.draw.circle(self.screen, RED,
+    #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+    #                                stim_circle_size)
+    #             self.screen.set_clip(None)
+    #             pygame.display.flip()
+    #         elif force <= self.force_level[0] - self.force_margin_f[0] or \
+    #                 force <= self.force_level[1] - self.force_margin_f[1]:
+    #             pygame.draw.circle(self.screen, BLACK,
+    #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+    #                                stim_circle_size, width=1)
+    #             clip = pygame.Rect((0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
+    #             self.screen.set_clip(clip)
+    #             pygame.draw.circle(self.screen, RED,
+    #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+    #                                stim_circle_size)
+    #             self.screen.set_clip(None)
+    #             pygame.display.flip()
+    #
+    #         self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+    #         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+    #         self.wait_code(0.2)
+    #         self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+    #         self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+    #         self.redo_trial = True
+    #         self.display_text_on_screen('Redo trial')
+    #         self.wait_code(1)
+    #         response_flag is True
+
+    def wait_code(self, wait_period, force_level=0, indicator=False, foreperiod=False):
         response_flag = False
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
@@ -840,6 +870,9 @@ class MotorReproductionTask(object):
             the foreperiod
             (foreperiod != False) this will happen.
             '''
+            # error_force(self, force_lvl, response_flag)
+            # if response_flag is True:
+            #     break
             if foreperiod is not False:
                 if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
                     response_flag = True
@@ -853,9 +886,16 @@ class MotorReproductionTask(object):
                     self.wait_code(1)
                     break
 
-            if indicator is True and force_condition > 0 and response_flag is False:
+            if indicator is True and response_flag is False:
+
+                if force_level == self.force_level[0]:
+                    force_margin_f = self.force_margin_f[0]
+                else:
+                    force_margin_f = self.force_margin_f[1]
+
                 force = between_process_force_list[-1]
-                if force >= self.force_level + self.force_margin_f:
+
+                if force >= force_level + force_margin_f:
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=1)
@@ -875,8 +915,7 @@ class MotorReproductionTask(object):
                     self.display_text_on_screen('Redo trial')
                     self.wait_code(1)
                     break
-
-                elif force <= self.force_level - self.force_margin_f:
+                elif force <= force_level - force_margin_f:
                     pygame.draw.circle(self.screen, BLACK,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=1)
@@ -914,7 +953,7 @@ class MotorReproductionTask(object):
             PreStim = 1.5
             self.display_text_on_screen("Press")
             self.wait_code(0.6)
-            self.force_calibration(1, force_lvl,  pr_SOA, False, PreStim)
+            self.force_calibration(1, force_lvl, pr_SOA, False, PreStim)
             self.wait_code(1)
             self.stimuli_display(1, False)
             self.wait_code(pr_SOA)
@@ -1073,12 +1112,9 @@ if __name__ == '__main__':
         Experiment.force_level = [1.5, 4.5]
         Experiment.force_margin_f = [1, 2]
 
-
-
-
     '''
       ##### Trials pool creation #######
-     '''
+    '''
 
     pool_creation()
 
