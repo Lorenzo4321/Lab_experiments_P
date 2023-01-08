@@ -52,7 +52,7 @@ Instructions = True
 MVC_mood = True
 Practice_1_mood = True
 Practice_2_mood = True
-Experiment_mood = False
+Experiment_mood = True
 
 if Only_visual is True:
     MVC_mood = False
@@ -99,10 +99,10 @@ jit_low = 0.8
 jit_high = 1.2
 
 # Force parameters
-level_of_force_1 = 25  # % of the MVC average
-level_of_force_2 = 45
+level_of_force_1 = 30  # % of the MVC average
+level_of_force_2 = 55
 lim_force_1 = 10
-lim_force_2 = 15
+lim_force_2 = 20
 
 # gradient colours (during force increase)
 Low_grad_col = 30
