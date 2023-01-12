@@ -151,19 +151,19 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals = [2.5]
-            nr_intervals_block = 1  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             intervals = [2, 3, 4]
-            nr_intervals_block = 1  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 16  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
