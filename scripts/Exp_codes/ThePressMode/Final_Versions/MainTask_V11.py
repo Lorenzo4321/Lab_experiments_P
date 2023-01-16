@@ -163,7 +163,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 16  # ONLY ODD NUMBER
+            nr_blocks = 18  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
