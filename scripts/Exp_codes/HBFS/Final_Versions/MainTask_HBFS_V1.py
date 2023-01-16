@@ -20,11 +20,11 @@ EEG_laptop = True
 
 # Paths programs needed
 if at_lab is True and Display2_pc is True:
-    LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes\HBFS" \
-                       r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
+    LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
+                       r"\LabRec\LabRecorder_Disp2_HBFS.lnk"
     Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
-                       r"\HBFS\CSV\\ "
+                       r"\HBFS\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
@@ -48,10 +48,10 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = True
+Instructions = False
 MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -933,6 +933,7 @@ class MotorReproductionTask(object):
 
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(T_SOA)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
+        self.CSV_df_local.loc[self.total_trial_num, 'force_lim'] = str(force_lim)
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
 
         # ------- TRIAL STARTS --------- #
