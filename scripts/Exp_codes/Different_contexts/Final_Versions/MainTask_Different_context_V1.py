@@ -100,9 +100,9 @@ jit_high = 1.2
 
 # Force parameters
 level_of_force_1 = 15  # % of the MVC average
-level_of_force_2 = 30
+level_of_force_2 = 25
 lim_force_1 = 10
-lim_force_2 = 20
+lim_force_2 = 15
 
 # gradient colours (during force increase)
 Low_grad_col = 30
@@ -115,7 +115,7 @@ Ref_grad_col = 170
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
@@ -158,7 +158,7 @@ def pool_creation():
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            intervals = [2, 3, 4]
+            intervals = [0.8, 1, 1.2]
             nr_intervals_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
