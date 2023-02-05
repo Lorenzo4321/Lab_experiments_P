@@ -99,8 +99,8 @@ jit_low = 0.8
 jit_high = 1.2
 
 # Force parameters
-level_of_force_1 = 30  # % of the MVC average
-level_of_force_2 = 55
+level_of_force_1 = 15  # % of the MVC average
+level_of_force_2 = 30
 lim_force_1 = 10
 lim_force_2 = 20
 
@@ -166,7 +166,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 16  # ONLY ODD NUMBER
+            nr_blocks = 18  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
