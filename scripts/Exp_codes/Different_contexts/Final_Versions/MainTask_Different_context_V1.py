@@ -48,7 +48,7 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = True
+Instructions = False
 MVC_mood = True
 Practice_1_mood = False
 Practice_2_mood = False
@@ -159,14 +159,14 @@ def pool_creation():
         else:
             ''' REAL EXPERIMENT '''
             intervals = [0.8, 1, 1.2]
-            nr_intervals_block = 4  # DO NOT CHANGE IT
+            nr_intervals_block = 1  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 18  # ONLY ODD NUMBER
+            nr_blocks = 2  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -756,7 +756,6 @@ class MotorReproductionTask(object):
             while calibration:
                 self.does_he_want_out()
                 time_cal_on = pylsl.local_clock() - time_cal_start
-                # ------ FORCE ------ #
                 force = between_process_force_list[-1]
                 reference_color = Ref_grad_col
                 gradient_color = round(Screen_Col[0] - force * ((reference_color - Screen_Col[0]) / force_level))
@@ -794,8 +793,7 @@ class MotorReproductionTask(object):
             while calibration:
                 self.does_he_want_out()
                 force = between_process_force_list[-1]
-                # ------ FORCE ------ #
-                if force <= force_level - (force_limit + 0.3):
+                if force <= force_level - force_limit:
                     break
             # create the stimulus
             pygame.draw.circle(self.screen, col_cal_end,
