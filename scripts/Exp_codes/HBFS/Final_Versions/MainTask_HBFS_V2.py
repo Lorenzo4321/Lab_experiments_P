@@ -33,6 +33,7 @@ else:
     LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
                        r"\LabRecorder_Tests.lnk"
     csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
+                        r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
 
 # Visualize only visual task and collect the markers
 Only_visual = False
