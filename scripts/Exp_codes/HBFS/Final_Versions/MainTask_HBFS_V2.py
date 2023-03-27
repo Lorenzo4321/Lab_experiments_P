@@ -25,15 +25,18 @@ if at_lab is True and Display2_pc is True:
     Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                        r"\HBFS\CSV\\"
+    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Test\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
+    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Test\CSV\\"
 else:
     LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
                        r"\LabRecorder_Tests.lnk"
     csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
-                        r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\HBFS\CSV\\"
+    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Test\CSV\\"
+
 
 # Visualize only visual task and collect the markers
 Only_visual = False
@@ -160,14 +163,14 @@ def pool_creation():
         else:
             ''' REAL EXPERIMENT '''
             intervals = [2, 3, 4]
-            nr_intervals_block = 2  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 10  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -322,6 +325,8 @@ class MotorReproductionTask(object):
                         if not Only_visual:
                             Experiment.CSV_df_local.to_csv(
                                 csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                            Experiment.CSV_df_local.to_csv(
+                                csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -515,8 +520,10 @@ class MotorReproductionTask(object):
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
                         # create CSV
-                        Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                                       index=False)
+                        Experiment.CSV_df_local.to_csv(
+                            csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                        Experiment.CSV_df_local.to_csv(
+                            csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -1049,6 +1056,9 @@ if __name__ == '__main__':
         Experiment.MVC_CSV['MVC_mean'] = Experiment.subj_MVC
         Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
                                   index=False)
+        Experiment.MVC_CSV.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
+                                  index=False)
+
 
         trigg_outlet.push_sample(['MVC_end'])
 
@@ -1093,6 +1103,9 @@ if __name__ == '__main__':
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
+                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                               index=False)
+
             if Active_Block == len(intervals_pool_PR) - 1:
                 Experiment.practice_inst(practice_part=7)
                 trigg_outlet.push_sample(['Pr_end'])
@@ -1124,6 +1137,8 @@ if __name__ == '__main__':
                 Trial_feed = Feedback
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                               index=False)
+                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
 
             if Active_Block == len(intervals_pool) - 1:
