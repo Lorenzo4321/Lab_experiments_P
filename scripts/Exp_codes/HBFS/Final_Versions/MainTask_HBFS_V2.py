@@ -25,7 +25,7 @@ if at_lab is True and Display2_pc is True:
     Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                        r"\HBFS\CSV\\"
-    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Test\CSV\\"
+    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
@@ -52,10 +52,10 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = False
+Instructions = True
 MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -119,7 +119,7 @@ Ref_grad_col = 170
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
@@ -170,7 +170,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 10  # ONLY ODD NUMBER
+            nr_blocks = 18  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -459,7 +459,7 @@ class MotorReproductionTask(object):
             self.display_text_on_screen(text_str='Magnificent! Now for the last part.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='In this case, you will have to use an higher amount of force.',
+            self.display_text_on_screen(text_str='In this case, you will have to use an lower amount of force.',
                                         text_str_2='For all the rest, the task is exactly the same as before',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -481,12 +481,12 @@ class MotorReproductionTask(object):
             text_str_2='You are ready for the main part!',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        # self.display_text_on_screen(
-        #     text_str='During the experiment, some trial sequences will say FORCE before they start.',
-        #     text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we '
-        #                'practiced.',
-        #     text_str_5='press SPACE to continue')
-        # self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='Now you will perform both the levels of force, divided per block.',
+            text_str_2='At the start of each block will be indicated which level of force you must use in the block'
+                       'practiced.',
+            text_str_5='press SPACE to continue')
+        self.wait_for_press()
         self.display_text_on_screen(
             text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
             text_str_2='You cannot restart a new block of trial before 20 sec from the previous one.',
@@ -496,7 +496,7 @@ class MotorReproductionTask(object):
         self.display_text_on_screen(
             text_str='The last 2 important points:',
             text_str_2='1) Try TO NOT COUNT during the trials, or to not use other strategies (ex. tapping with your feet or with the other hand).',
-            text_str_3='2) Leave your arm on the armrest for all the block period. You can rest it during the breaks.',
+            text_str_3='2) Leave your arms on the armrests within the block period. You can rest it during the breaks.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
@@ -602,8 +602,7 @@ class MotorReproductionTask(object):
         self.MVC_CSV.loc[mcv_trial_num, 'Press_end'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!')
         # Code to change
-        self.wait_code(2.5)
-        self.wait_code(2.5)
+        self.wait_code(5)
 
     """ PRACTICE DEFINITIONS """
 
@@ -1151,8 +1150,8 @@ if __name__ == '__main__':
                                                   text_str_4='Wait...')
                 #  mandatory pause during the break
                 Experiment.wait_code(Wait_blocks)
-                Experiment.display_text_on_screen(text_str='Remember: if it is a FORCE block, try to reach the '
-                                                           'right force level as fast as you can',
+                Experiment.display_text_on_screen(text_str='Remember: Try to reach the'
+                                                           'right force level as fast as you can.',
                                                   text_str_5='To continue, Press SPACE key')
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
