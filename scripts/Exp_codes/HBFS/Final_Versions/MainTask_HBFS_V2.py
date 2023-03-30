@@ -103,9 +103,9 @@ jit_low = 0.8
 jit_high = 1.2
 
 # Force parameters
-level_of_force_1 = 15  # % of the MVC average
-level_of_force_2 = 25
-lim_force_1 = 10
+level_of_force_1 = 12  # % of the MVC average
+level_of_force_2 = 23
+lim_force_1 = 8
 lim_force_2 = 15
 
 # gradient colours (during force increase)
@@ -481,12 +481,12 @@ class MotorReproductionTask(object):
             text_str_2='You are ready for the main part!',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='During the experiment, some trial sequences will say FORCE before they start.',
-            text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we '
-                       'practiced.',
-            text_str_5='press SPACE to continue')
-        self.wait_for_press()
+        # self.display_text_on_screen(
+        #     text_str='During the experiment, some trial sequences will say FORCE before they start.',
+        #     text_str_2='This means you need to keep pressing THROUGHOUT THE TRIAL like the first thing we '
+        #                'practiced.',
+        #     text_str_5='press SPACE to continue')
+        # self.wait_for_press()
         self.display_text_on_screen(
             text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
             text_str_2='You cannot restart a new block of trial before 20 sec from the previous one.',
@@ -948,11 +948,8 @@ class MotorReproductionTask(object):
                 self.display_text_on_screen(text_str='HIGH FORCE')
 
         self.wait_code(1.1)
-        if force_lvl == self.force_level[1]:
-            self.display_text_on_screen(text_str='PRESS')
-            self.wait_code(0.6)
-        else:
-            self.wait_code(0.6)
+        self.display_text_on_screen(text_str='PRESS')
+        self.wait_code(0.6)
         # permanent display
         self.permanent_display()
         if not Only_visual:
