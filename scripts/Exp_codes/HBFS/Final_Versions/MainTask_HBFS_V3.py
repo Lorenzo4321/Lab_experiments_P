@@ -52,10 +52,10 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = True
-MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+Instructions = False
+MVC_mood = False
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -81,16 +81,18 @@ LIGHT_LIGHT_GREY = (140, 140, 140)
 DARK_GREY = (50, 50, 50)
 LIGHT_BLUE = (0, 255, 255)
 
+
+
 # Position
 Screen_Col = LIGHT_GREY
 text_color = WHITE
-stim_circle_size = 30
+stim_circle_size = 32
 fixation_size = 4
-fixation_length = 0.3
+fixation_length = 0.2
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
 Permanent_color = BLACK
-Permanent_size = 30
+Permanent_size = 32
 
 # Stimuli parameters
 Stimulus_length = 0.1
@@ -163,14 +165,14 @@ def pool_creation():
         else:
             ''' REAL EXPERIMENT '''
             intervals = [2, 3, 4]
-            nr_intervals_block = 4  # DO NOT CHANGE IT
+            nr_intervals_block = 1  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 18  # ONLY ODD NUMBER
+            nr_blocks = 2  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -757,13 +759,14 @@ class MotorReproductionTask(object):
         self.permanent_display()
         calibration = True
         time_cal_start = pylsl.local_clock()
-        time_cal_end = time_cal_start + 1.5
+        time_cal_end = time_cal_start + 2
         if zone == 1:
             while calibration:
                 self.does_he_want_out()
+                force = between_process_force_list[-1]
                 if pylsl.local_clock() < time_cal_end:
-                    time_cal_on = pylsl.local_clock() - time_cal_start
-                    force = between_process_force_list[-1]
+                    self.does_he_want_out()
+                    # time_cal_on = pylsl.local_clock() - time_cal_start
                     reference_circle_size = stim_circle_size
                     pygame.draw.circle(self.screen, Screen_Col,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -776,15 +779,19 @@ class MotorReproductionTask(object):
                                        updated_circle_size)
                     pygame.display.flip()
                     self.does_he_want_out()
-                    if force > force_level:
-                        # create the stimulus
-                        pygame.draw.circle(self.screen, col_cal_start,
+                else:
+                    if force_level - (force_level/3) < force < force_level + (force_level/4):
+                        pygame.draw.circle(self.screen, Screen_Col,
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                           fixation_size)
+                                           stim_circle_size - 1)
                         pygame.display.flip()
+                        pygame.draw.circle(self.screen, RED,
+                                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                           stim_circle_size, width=1)
                         if mark is True:
                             self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
+                        pygame.display.flip()
                         self.wait_code(fixation_length)
                         self.permanent_display()
                         pygame.display.flip()
@@ -792,11 +799,9 @@ class MotorReproductionTask(object):
                             self.trigg_outlet.push_sample(['stim_cal_start_offs'])
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
                         break
-                else:
-                    self.redo_trial = True
-                    self.display_text_on_screen('Too slow! Reach the level faster ')
-                    self.display_text_on_screen('Redo trial')
-                    break
+                    else:
+                        # self.slow = true
+                        break
         else:
             while calibration:
                 self.does_he_want_out()
@@ -821,7 +826,7 @@ class MotorReproductionTask(object):
             self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
 
 
-    def wait_code(self, wait_period, force_level=0, force_limit=0, indicator=False, foreperiod=False):
+    def wait_code(self, wait_period, force_level=0, force_limit=0, indicator=False, foreperiod=False, slow = False):
         response_flag = False
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
@@ -858,9 +863,11 @@ class MotorReproductionTask(object):
                 force = between_process_force_list[-1]
 
                 if force >= force_level + force_limit:
-                    pygame.draw.circle(self.screen, BLACK,
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       stim_circle_size, width=1)
+                    self.permanent_display()
+                    pygame.display.flip()
+                    # pygame.draw.circle(self.screen, BLACK,
+                    #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                    #                    stim_circle_size, width=1)
                     clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
                     self.screen.set_clip(clip)
                     pygame.draw.circle(self.screen, RED,
@@ -878,9 +885,12 @@ class MotorReproductionTask(object):
                     self.wait_code(1)
                     break
                 elif force <= force_level - force_limit:
-                    pygame.draw.circle(self.screen, BLACK,
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       stim_circle_size, width=1)
+                    self.permanent_display()
+                    pygame.display.flip()
+                    # if slow is False:
+                    # pygame.draw.circle(self.screen, BLACK,
+                    #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                    #                    stim_circle_size, width=1)
                     clip = pygame.Rect((0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
                     self.screen.set_clip(clip)
                     pygame.draw.circle(self.screen, RED,
@@ -897,7 +907,13 @@ class MotorReproductionTask(object):
                     self.display_text_on_screen('Redo trial')
                     self.wait_code(1)
                     break
-
+                    # else:
+                    #     self.display_text_on_screen('Too slow')
+                    #     self.wait_code(0.5)
+                    #     self.display_text_on_screen('Redo trial')
+                    #     self.wait_code(1)
+                    #     self.redo_trial = True
+                    #     break
     def practice_2(self):
 
         self.practice_inst(practice_part=1)
