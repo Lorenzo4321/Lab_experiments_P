@@ -53,7 +53,7 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = False
-MVC_mood = False
+MVC_mood = True
 Practice_1_mood = False
 Practice_2_mood = False
 Experiment_mood = True
@@ -165,14 +165,14 @@ def pool_creation():
         else:
             ''' REAL EXPERIMENT '''
             intervals = [2, 3, 4]
-            nr_intervals_block = 1  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 18  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
