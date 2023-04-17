@@ -51,8 +51,8 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = False
-MVC_mood = False
+Instructions = True
+MVC_mood = True
 Practice_1_mood = True
 Practice_2_mood = True
 Experiment_mood = True
@@ -115,7 +115,7 @@ lim_force_2 = 15
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
@@ -159,7 +159,7 @@ def pool_creation():
         else:
             ''' REAL EXPERIMENT '''
             intervals = [1, 1.5, 2]
-            nr_intervals_block = 4  # DO NOT CHANGE IT
+            nr_intervals_block = 1  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
@@ -607,7 +607,6 @@ class MotorReproductionTask(object):
     def practice_force_calibration(self, practice_part):
 
         self.permanent_display()
-        pygame.event.clear()
         force_level = self.force_level[1]
         force_lim = self.force_margin_f[1]
         calibration = True
@@ -636,9 +635,7 @@ class MotorReproductionTask(object):
                     while fixation_param:
                         force = between_process_force_list[-1]
                         if force >= force_level + force_lim:
-                            pygame.draw.circle(self.screen, Screen_Col,
-                                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                               reference_circle_size - 1)
+                            self.permanent_display()
                             clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
                             self.screen.set_clip(clip)
                             pygame.draw.circle(self.screen, RED,
@@ -654,9 +651,7 @@ class MotorReproductionTask(object):
                             break
 
                         elif force <= force_level - force_lim:
-                            pygame.draw.circle(self.screen, Screen_Col,
-                                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                               reference_circle_size - 1)
+                            self.permanent_display()
                             clip = pygame.Rect(
                                 (0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
                             self.screen.set_clip(clip)
@@ -745,7 +740,7 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, zone, force_level, force_limit, SOA, mark, col_cal_end=LIGHT_LIGHT_GREY):
+    def force_calibration(self, zone, force_level, force_limit, SOA, mark, PreStim,  col_cal_end=LIGHT_LIGHT_GREY):
 
         """
         :return:
@@ -787,7 +782,6 @@ class MotorReproductionTask(object):
                         pygame.display.flip()
                         self.wait_code(fixation_length)
                         self.permanent_display()
-                        pygame.display.flip()
                         if mark is True:
                             self.trigg_outlet.push_sample(['stim_cal_start_offs'])
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
@@ -853,7 +847,6 @@ class MotorReproductionTask(object):
 
                 if force >= force_level + force_limit:
                     self.permanent_display()
-                    pygame.display.flip()
                     clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
                     self.screen.set_clip(clip)
                     pygame.draw.circle(self.screen, RED,
@@ -872,7 +865,6 @@ class MotorReproductionTask(object):
                     break
                 elif force <= force_level - force_limit:
                     self.permanent_display()
-                    pygame.display.flip()
                     clip = pygame.Rect((0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
                     self.screen.set_clip(clip)
                     pygame.draw.circle(self.screen, RED,
