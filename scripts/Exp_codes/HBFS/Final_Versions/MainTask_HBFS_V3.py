@@ -115,7 +115,7 @@ lim_force_2 = 15
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
@@ -159,14 +159,14 @@ def pool_creation():
         else:
             ''' REAL EXPERIMENT '''
             intervals = [1, 1.5, 2]
-            nr_intervals_block = 1  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             '''
-            # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
+            # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 4  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -374,12 +374,11 @@ class MotorReproductionTask(object):
             self.display_text_on_screen(text_str='We will start with a short practice.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='First, we will get familiar with the force element of the experiment.',
-                text_str_5='press SPACE to continue')
+            self.display_text_on_screen(text_str='First, we will get familiar with the force element of the experiment.',
+                                        text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='You will see a circle.',
-                                        text_str_2='The stronger you press on the sensor the darker it will get.',
+                                        text_str_2='The stronger you press on the sensor, another small circle will expand.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='Lets try it out! play around with the pressure on the sensor.',
