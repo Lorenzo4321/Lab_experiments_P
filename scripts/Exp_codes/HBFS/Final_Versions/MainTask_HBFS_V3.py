@@ -53,9 +53,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = False
-MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
+MVC_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -121,7 +121,7 @@ Ref_grad_col = 170
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
@@ -612,43 +612,34 @@ class MotorReproductionTask(object):
 
         self.permanent_display()
         pygame.event.clear()
-        force_lvl = self.force_level[1]
+        force_level = self.force_level[1]
         force_lim = self.force_margin_f[1]
         calibration = True
         while calibration:
+            self.does_he_want_out()
             force = between_process_force_list[-1]
-            force_reference_color = Ref_grad_col
-            force_gradient_color = round(Screen_Col[0] - force * ((force_reference_color - Screen_Col[0]) / force_lvl))
-            if force_gradient_color > force_reference_color:
-                force_gradient_color = force_reference_color
-            pygame.draw.circle(self.screen, BLACK,
+            reference_circle_size = stim_circle_size
+            pygame.draw.circle(self.screen, Screen_Col,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                               stim_circle_size)
-            if force_gradient_color > High_grad_col:
-                force_gradient_color = High_grad_col
-            elif force_gradient_color < Low_grad_col:
-                force_gradient_color = Low_grad_col
-
-            pygame.draw.circle(self.screen, [force_gradient_color, force_gradient_color, force_gradient_color],
+                               reference_circle_size - 1)
+            updated_circle_size = round(force * (reference_circle_size / force_level))
+            if updated_circle_size > reference_circle_size:
+                updated_circle_size = reference_circle_size
+            pygame.draw.circle(self.screen, DARK_GREY,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                               stim_circle_size - 1)
+                               updated_circle_size - 1)
             pygame.display.flip()
             calibration = self.does_he_want_out(manual=True)
-            if practice_part in [2, 3, 4] and force > force_lvl + 0.2:
+            if practice_part in [2, 3, 4] and force > force_level - (force_level/7):
                 pygame.draw.circle(self.screen, RED,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   fixation_size)
+                                   stim_circle_size, width=1)
                 pygame.display.flip()
-                self.wait_code(0.2)
-
                 if practice_part in [3, 4]:
                     fixation_param = True
                     while fixation_param:
                         force = between_process_force_list[-1]
                         if force >= force_lvl + force_lim:
-                            pygame.draw.circle(self.screen, BLACK,
-                                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                               stim_circle_size, width=1)
                             clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
                             self.screen.set_clip(clip)
                             pygame.draw.circle(self.screen, RED,
@@ -662,11 +653,7 @@ class MotorReproductionTask(object):
                             self.wait_code(1)
                             self.screen.fill(Screen_Col)
                             break
-
                         elif force <= force_lvl - force_lim:
-                            pygame.draw.circle(self.screen, BLACK,
-                                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                               stim_circle_size, width=1)
                             clip = pygame.Rect(
                                 (0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
                             self.screen.set_clip(clip)
@@ -681,6 +668,11 @@ class MotorReproductionTask(object):
                             self.wait_code(1)
                             self.screen.fill(Screen_Col)
                             break
+            elif practice_part in [2, 3, 4] and force < force_level:
+                pygame.draw.circle(self.screen, BLACK,
+                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size, width=1)
+                pygame.display.flip()
 
     """ EXPERIMENT DEFINITIONS """
 
@@ -779,7 +771,7 @@ class MotorReproductionTask(object):
                     pygame.display.flip()
                     self.does_he_want_out()
                 else:
-                    if force_level - (force_level/3) < force < force_level + (force_level/4):
+                    if force_level - (force_level/7) < force < force_level + (force_level/4):
                         pygame.draw.circle(self.screen, Screen_Col,
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size - 1)
