@@ -53,8 +53,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -119,7 +119,7 @@ nr_MVC = 3
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
-trial_pr_comp = 4
+trial_pr_comp = 3
 # the time window in which a response is possible
 response_window = 4
 # seconds to wait before restart each block
@@ -154,7 +154,7 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals = [2.5]
-            nr_intervals_block = 1  # DO NOT CHANGE IT
+            nr_intervals_block = 3  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
@@ -166,7 +166,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 4  # ONLY ODD NUMBER
+            nr_blocks = 20  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -377,8 +377,9 @@ class MotorReproductionTask(object):
             self.display_text_on_screen(text_str='First, we will get familiar with the force element of the experiment.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='You will see a circle.',
-                                        text_str_2='The stronger you press on the sensor, another small circle will expand.',
+            self.display_text_on_screen(text_str='You will see an empty circle in the center of the screen.',
+                                        text_str_2='The stronger you press on the sensor, a gray filled circle will '
+                                                   'expand in the inside.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='Lets try it out! play around with the pressure on the sensor.',
@@ -388,12 +389,12 @@ class MotorReproductionTask(object):
         if practice_part == 2:
             self.display_text_on_screen(text_str='Great!',
                                         text_str_2='Now, you will have the same circle, but when you reach a specific '
-                                                   'amount of force, a red dot will appear.',
+                                                   'amount of force, a red circle will appear.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
                 'This red dot in the middle tells you that you reached the right amount of force.',
-                text_str_2='Try to FEEL AT WHAT FORCE THE RED DOT APPEARS. keep the red dot steady for as long as '
+                text_str_2='Try to FEEL AT WHAT FORCE THE RED CIRCLE APPEARS. keep the red dot steady for as long as '
                            'possible!',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -404,7 +405,7 @@ class MotorReproductionTask(object):
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='We will do the same thing, only if you slightly change the amount of force, the circle '
+                text_str='We will do the same thing, only if you slightly change the amount of force, part of the circle'
                          'will become red.',
                 text_str_2='If you put MORE force, the UPPER half will be red.',
                 text_str_3='If you put LESS force, the LOWER half will be red.',
@@ -424,14 +425,15 @@ class MotorReproductionTask(object):
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='Start by pressing gently until the red dot appears like we did before.',
-                text_str_2='This time after the red dot,you will see TWO BLACK CIRCLES one after the other with a '
+                text_str='Start by pressing gently until the red circle appears like we did before.',
+                text_str_2='You must try to calibrate your force to be close to the border of the circle.',
+                text_str_3='This time after the red circle,you will see TWO BLACK FILLED CIRCLES one after the other with a '
                            'time gap between them.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='You need to tell us how much time was between the BLACK CIRCLES.',
-                                        text_str_2='after the two black circles, a GREY CIRCLE will appear.',
-                                        text_str_3='Start counting the time from the GREY CIRCLE.',
+                                        text_str_2='after the two black circles, a LIGHT GREY CIRCLE will appear.',
+                                        text_str_3='Start considering the time from the LIGHT GREY CIRCLE.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
