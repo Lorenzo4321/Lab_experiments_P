@@ -53,8 +53,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -109,6 +109,8 @@ level_of_force_2 = 23
 lim_force_1 = 8
 lim_force_2 = 15
 
+force_increase_time = 3
+
 '''
 #####################################
 #### IMPORTANT PARAMETERS  #####
@@ -119,7 +121,7 @@ nr_MVC = 3
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
-trial_pr_comp = 3
+trial_pr_comp = 5
 # the time window in which a response is possible
 response_window = 4
 # seconds to wait before restart each block
@@ -154,7 +156,7 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals = [2.5]
-            nr_intervals_block = 3  # DO NOT CHANGE IT
+            nr_intervals_block = 6  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
@@ -749,7 +751,7 @@ class MotorReproductionTask(object):
         self.permanent_display()
         calibration = True
         time_cal_start = pylsl.local_clock()
-        time_cal_end = time_cal_start + 2
+        time_cal_end = time_cal_start + force_increase_time
         if zone == 1:
             while calibration:
                 self.does_he_want_out()
