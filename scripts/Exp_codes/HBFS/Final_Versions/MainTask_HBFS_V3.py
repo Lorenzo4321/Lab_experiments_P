@@ -25,7 +25,7 @@ if at_lab is True and Display2_pc is True:
     Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                        r"\HBFS\CSV\\"
-    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
+    # csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
@@ -51,7 +51,7 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = False
+Instructions = True
 MVC_mood = True
 Practice_1_mood = True
 Practice_2_mood = True
@@ -324,8 +324,8 @@ class MotorReproductionTask(object):
                         if not Only_visual:
                             Experiment.CSV_df_local.to_csv(
                                 csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                            Experiment.CSV_df_local.to_csv(
-                                csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                            # Experiment.CSV_df_local.to_csv(
+                            #     csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -510,8 +510,8 @@ class MotorReproductionTask(object):
                         # create CSV
                         Experiment.CSV_df_local.to_csv(
                             csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                        Experiment.CSV_df_local.to_csv(
-                            csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                        # Experiment.CSV_df_local.to_csv(
+                        #     csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -1044,8 +1044,8 @@ if __name__ == '__main__':
         Experiment.MVC_CSV['MVC_mean'] = Experiment.subj_MVC
         Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
                                   index=False)
-        Experiment.MVC_CSV.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
-                                  index=False)
+        # Experiment.MVC_CSV.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
+        #                           index=False)
 
         trigg_outlet.push_sample(['MVC_end'])
 
@@ -1127,8 +1127,8 @@ if __name__ == '__main__':
                                      Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
-                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                               index=False)
+                # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                #                                index=False)
 
             if Active_Block == len(intervals_pool) - 1:
                 trigg_outlet.push_sample(['Exp_end'])
