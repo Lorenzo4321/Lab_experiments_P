@@ -52,9 +52,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = False
-MVC_mood = False
-Practice_1_mood = False
-Practice_2_mood = False
+MVC_mood = True
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -156,7 +156,7 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals = [2.5]
-            nr_intervals_block = 6  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
@@ -615,7 +615,7 @@ class MotorReproductionTask(object):
                                updated_circle_size - 1)
             pygame.display.flip()
             calibration = self.does_he_want_out(manual=True)
-            if practice_part in [2, 3, 4] and force > force_level - (force_level / 7):
+            if practice_part in [2, 3, 4] and force_level - (force_level / 8) < force < force_level + (force_level / 4):
                 pygame.draw.circle(self.screen, RED,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=1)
@@ -730,7 +730,7 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, zone, force_level, force_limit, SOA, mark, PreStim,  col_cal_end=LIGHT_LIGHT_GREY):
+    def force_calibration(self, zone, force_level, force_limit, SOA, mark, PreStim,pr_cal=False,  col_cal_end=LIGHT_LIGHT_GREY):
 
         """
         :return:
@@ -777,10 +777,13 @@ class MotorReproductionTask(object):
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
                         break
                     else:
-                        self.display_text_on_screen('Stay close to the black circle!')
-                        self.wait_code(1)
-                        self.redo_trial = True
-                        break
+                        if pr_cal is True:
+                            break
+                        else:
+                            self.display_text_on_screen('Stay close to the black circle!')
+                            self.wait_code(1)
+                            self.redo_trial = True
+                            break
         else:
             while calibration:
                 self.does_he_want_out()
@@ -885,7 +888,9 @@ class MotorReproductionTask(object):
         self.practice_force_calibration(practice_part=3)
         self.practice_inst(practice_part=4)
 
+
         for c in range(trial_pr_comp):
+            # pr_cal = True
             pygame.event.clear()
             force_level = self.force_level[1]
             force_lim = self.force_margin_f[1]
@@ -893,15 +898,16 @@ class MotorReproductionTask(object):
             PreStim = 1.5
             self.display_text_on_screen("Press")
             self.wait_code(0.6)
-            self.force_calibration(1, force_level, force_lim, pr_SOA, False, PreStim)
+            self.force_calibration(1, force_level, force_lim, pr_SOA, False, PreStim, pr_cal=True)
             self.wait_code(1)
             self.stimuli_display(1, False)
             self.wait_code(pr_SOA)
             self.stimuli_display(2, False)
             self.wait_code(1.5)
             self.stimuli_display(3, False)
-            self.force_calibration(2, force_level, force_lim, pr_SOA, False, PreStim)
+            self.force_calibration(2, force_level, force_lim, pr_SOA, False, PreStim, pr_cal=True)
             self.wait_code(2)
+        pr_cal = False
 
     def run_trial(self, T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr):
 
