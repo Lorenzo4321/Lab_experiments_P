@@ -25,7 +25,7 @@ if at_lab is True and Display2_pc is True:
     Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
     csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                        r"\HBFS\CSV\\"
-    # csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
+    csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
 elif at_lab is True and Display2_pc is False:
     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
@@ -53,8 +53,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = False
 MVC_mood = False
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -109,7 +109,7 @@ level_of_force_2 = 23
 lim_force_1 = 8
 lim_force_2 = 15
 
-force_increase_time = 3
+force_increase_time = 2
 
 '''
 #####################################
@@ -324,8 +324,8 @@ class MotorReproductionTask(object):
                         if not Only_visual:
                             Experiment.CSV_df_local.to_csv(
                                 csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                            # Experiment.CSV_df_local.to_csv(
-                            #     csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                            Experiment.CSV_df_local.to_csv(
+                                csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -515,8 +515,8 @@ class MotorReproductionTask(object):
                         # create CSV
                         Experiment.CSV_df_local.to_csv(
                             csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                        # Experiment.CSV_df_local.to_csv(
-                        #     csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                        Experiment.CSV_df_local.to_csv(
+                            csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -604,6 +604,8 @@ class MotorReproductionTask(object):
         self.permanent_display()
         force_level = self.force_level[1]
         force_lim = self.force_margin_f[1]
+        time_cal_start = pylsl.local_clock()
+        time_cal_end = time_cal_start + force_increase_time
         calibration = True
         while calibration:
             self.does_he_want_out()
@@ -613,59 +615,59 @@ class MotorReproductionTask(object):
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                reference_circle_size - 1)
             updated_circle_size = round(force * (reference_circle_size / force_level))
-            if updated_circle_size > reference_circle_size:
-                updated_circle_size = reference_circle_size
             pygame.draw.circle(self.screen, DARK_GREY,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                               updated_circle_size - 1)
+                               updated_circle_size - 1, width=1)
             pygame.display.flip()
+            self.force_display()
             calibration = self.does_he_want_out(manual=True)
-            if practice_part in [2, 3, 4] and force_level - (force_level / 8) < force < force_level + (force_level / 4):
-                pygame.draw.circle(self.screen, RED,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=1)
-                pygame.display.flip()
-                if practice_part in [3, 4]:
-                    fixation_param = True
-                    while fixation_param:
-                        force = between_process_force_list[-1]
-                        if force >= force_level + force_lim:
-                            self.permanent_display()
-                            clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
-                            self.screen.set_clip(clip)
-                            pygame.draw.circle(self.screen, RED,
-                                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                               stim_circle_size)
-                            self.screen.set_clip(None)
-                            pygame.display.flip()
-                            self.wait_code(0.2)
-                            self.redo_trial = True
-                            self.display_text_on_screen('Redo trial')
-                            self.wait_code(1)
-                            self.screen.fill(Screen_Col)
-                            break
-
-                        elif force <= force_level - force_lim:
-                            self.permanent_display()
-                            clip = pygame.Rect(
-                                (0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
-                            self.screen.set_clip(clip)
-                            pygame.draw.circle(self.screen, RED,
-                                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                               stim_circle_size)
-                            self.screen.set_clip(None)
-                            pygame.display.flip()
-                            self.wait_code(0.2)
-                            self.redo_trial = True
-                            self.display_text_on_screen('Redo trial')
-                            self.wait_code(1)
-                            self.screen.fill(Screen_Col)
-                            break
-            elif practice_part in [2, 3, 4] and force < force_level:
-                pygame.draw.circle(self.screen, BLACK,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=1)
-                pygame.display.flip()
+            if practice_part in [2, 3, 4] and pylsl.local_clock() > time_cal_end:
+                force = between_process_force_list[-1]
+                if force_level - (force_level / 8) < force < force_level + (force_level / 4):
+                    pygame.draw.circle(self.screen, RED,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size, width=1)
+                    pygame.display.flip()
+                    if practice_part in [3, 4]:
+                        fixation_param = True
+                        while fixation_param:
+                            force = between_process_force_list[-1]
+                            if force >= force_level + force_lim:
+                                self.permanent_display()
+                                clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
+                                self.screen.set_clip(clip)
+                                pygame.draw.circle(self.screen, RED,
+                                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                                   stim_circle_size)
+                                self.screen.set_clip(None)
+                                pygame.display.flip()
+                                self.wait_code(0.2)
+                                self.redo_trial = True
+                                self.display_text_on_screen('Redo trial')
+                                self.wait_code(1)
+                                self.screen.fill(Screen_Col)
+                                break
+                            elif force <= force_level - force_lim:
+                                self.permanent_display()
+                                clip = pygame.Rect(
+                                    (0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
+                                self.screen.set_clip(clip)
+                                pygame.draw.circle(self.screen, RED,
+                                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                                   stim_circle_size)
+                                self.screen.set_clip(None)
+                                pygame.display.flip()
+                                self.wait_code(0.2)
+                                self.redo_trial = True
+                                self.display_text_on_screen('Redo trial')
+                                self.wait_code(1)
+                                self.screen.fill(Screen_Col)
+                                break
+                else:
+                    self.display_text_on_screen('Stay close to the black circle!')
+                    self.wait_code(1)
+                    self.redo_trial = True
+                    break
 
     """ EXPERIMENT DEFINITIONS """
 
@@ -683,11 +685,9 @@ class MotorReproductionTask(object):
                            size_circle, width=1)
         pygame.display.flip()
 
-    def force_display(self, color_circle=Permanent_color, size_circle=Permanent_size):
+    def force_display(self):
         """
         Displays a fixation dot.
-        :param color_circle:
-        :param size_circle:
         :return:
         """
         pygame.event.clear()
@@ -751,8 +751,7 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, zone, force_level, force_limit, SOA, mark, PreStim, pr_cal=False,
-                          col_cal_end=LIGHT_LIGHT_GREY):
+    def force_calibration(self, zone, force_level, force_limit, SOA, mark, pr_cal=False):
 
         """
         :return:
@@ -772,8 +771,6 @@ class MotorReproductionTask(object):
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        reference_circle_size - 1)
                     updated_circle_size = round(force * (reference_circle_size / force_level))
-                    # if updated_circle_size > reference_circle_size:
-                    #     updated_circle_size = reference_circle_size
                     pygame.draw.circle(self.screen, DARK_GREY,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        updated_circle_size, width=1)
@@ -911,24 +908,21 @@ class MotorReproductionTask(object):
         self.practice_inst(practice_part=4)
 
         for c in range(trial_pr_comp):
-            # pr_cal = True
             pygame.event.clear()
             force_level = self.force_level[1]
             force_lim = self.force_margin_f[1]
             pr_SOA = 2.5
-            PreStim = 1.5
             self.display_text_on_screen("Press")
             self.wait_code(0.6)
-            self.force_calibration(1, force_level, force_lim, pr_SOA, False, PreStim, pr_cal=True)
+            self.force_calibration(1, force_level, force_lim, pr_SOA, False, pr_cal=True)
             self.wait_code(1)
             self.stimuli_display(1, False)
             self.wait_code(pr_SOA)
             self.stimuli_display(2, False)
             self.wait_code(1.5)
             self.stimuli_display(3, False)
-            self.force_calibration(2, force_level, force_lim, pr_SOA, False, PreStim, pr_cal=True)
+            self.force_calibration(2, force_level, force_lim, pr_SOA, False, pr_cal=True)
             self.wait_code(2)
-        pr_cal = False
 
     def run_trial(self, T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr):
 
@@ -1065,8 +1059,8 @@ if __name__ == '__main__':
         Experiment.MVC_CSV['MVC_mean'] = Experiment.subj_MVC
         Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
                                   index=False)
-        # Experiment.MVC_CSV.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
-        #                           index=False)
+        Experiment.MVC_CSV.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
+                                  index=False)
 
         trigg_outlet.push_sample(['MVC_end'])
 
@@ -1148,8 +1142,8 @@ if __name__ == '__main__':
                                      Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
-                # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
-                #                                index=False)
+                Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                               index=False)
 
             if Active_Block == len(intervals_pool) - 1:
                 trigg_outlet.push_sample(['Exp_end'])
