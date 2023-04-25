@@ -41,10 +41,10 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = True
-MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+Instructions = False
+MVC_mood = False
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -85,7 +85,7 @@ col_cal_start = RED
 
 # Stimuli parameters
 Stimulus_length = 0.15
-after_response_time = 0.8
+after_response_time = 0.5
 
 # Choose if having the feedback on the response
 Feedback = [1]
@@ -926,15 +926,16 @@ class MotorReproductionTask(object):
         # ------- TRIAL STARTS --------- #
         self.CSV_df_local.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
-
+        self.wait_code(0.4)
         # which level of force to use
         if Trial_nr == 0:
             if force_level == self.force_level[0]:
                 self.display_text_on_screen(text_str='LOW FORCE')
+                self.wait_code(0.8)
             else:
                 self.display_text_on_screen(text_str='HIGH FORCE')
+                self.wait_code(0.8)
 
-        self.wait_code(1.1)
         self.display_text_on_screen(text_str='PRESS')
         self.wait_code(0.6)
         # permanent display
@@ -963,12 +964,12 @@ class MotorReproductionTask(object):
                 self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
                 self.run_trial(T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr)
-                self.wait_code(0.5)
+                self.wait_code(0.4)
             else:
                 self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
-                self.wait_code(0.5)
+                self.wait_code(0.4)
 
 
 if __name__ == '__main__':
