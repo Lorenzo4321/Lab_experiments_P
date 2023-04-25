@@ -41,10 +41,10 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = False
-MVC_mood = False
-Practice_1_mood = False
-Practice_2_mood = False
+Instructions = True
+MVC_mood = True
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -107,7 +107,7 @@ force_increase_time = 1.5
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
