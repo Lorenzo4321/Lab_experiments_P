@@ -19,20 +19,28 @@ Display2_pc = True
 EEG_laptop = True
 
 # Paths programs needed
-if at_lab is True and Display2_pc is True:
-    LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
-                       r"\LabRec\LabRecorder_Disp2_HBFS.lnk "
-    Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
-    csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
-                       r"\ThePressMode\CSV\\ "
-elif at_lab is True and Display2_pc is False:
-    LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
-    Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
-    csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
-else:
-    LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
-                       r"\LabRecorder_Tests.lnk "
-    csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\ThePressMode\CSV\\"
+LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts" \
+                   r"\LabRec\LabRecorder_Disp2_TPM.lnk"
+Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
+csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
+                   r"\TPM\CSV\\"
+csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\TPM\Main\CSV\\"
+
+# # Paths programs needed
+# if at_lab is True and Display2_pc is True:
+#     LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts\Exp_codes" \
+#                        r"\LabRec\LabRecorder_Disp2_TPM.lnk "
+#     Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
+#     csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
+#                        r"\ThePressMode\CSV\\ "
+# elif at_lab is True and Display2_pc is False:
+#     LabRecorder_path = r"c:\...\Force_experiments_P\scripts\Exp_codes\LabRec\LabRecorder_Tests.lnk"
+#     Keyboard_path = r"D:\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
+#     csv_output_local = r"C:\Users\lorenzog\Documents\MATLAB\My_Projects\ButtonVsSensor_MAT\CSV\\"
+# else:
+#     LabRecorder_path = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\scripts\Exp_codes\LabRec" \
+#                        r"\LabRecorder_Tests.lnk "
+#     csv_output_local = r"c:\Users\loren\Documents\PYTHON\Force_experiments_P\data\Local\ThePressMode\CSV\\"
 
 # Visualize only visual task and collect the markers
 Only_visual = False
@@ -132,6 +140,8 @@ Wait_blocks = 15
 # Experimental arrays
 force_pool = []
 force_pool_PR = []
+# lim_force_pool = []
+# lim_force_pool_PR = []
 intervals_pool_PR = []
 Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
@@ -156,14 +166,14 @@ def pool_creation():
         else:
             ''' REAL EXPERIMENT '''
             intervals = [2, 3, 4]
-            nr_intervals_block = 4  # DO NOT CHANGE IT
+            nr_intervals_block = 1  # DO NOT CHANGE IT
             '''
-            # IMPORTANT: if you uPse the block force condition, the numbers of blocks must be even number,
+            # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 6  # ONLY ODD NUMBER
+            nr_blocks = 2  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -204,28 +214,12 @@ if not Only_visual and Ni_card is True:
         :param between_process_force_list:
         :return:
         """
-        # sample_rate = 1024
-        # # Defining stream info:
-        # info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
-        # force_outlet = pylsl.stream_outlet(info_force)
-        #
-        # with nidaqmx.Task() as task:
-        #     task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
-        #     task.timing.cfg_samp_clk_timing(sample_rate, sample_mode=AcquisitionType.CONTINUOUS,
-        #                                     samps_per_chan=10)
-        #     while True:
-        #         between_process_force_list.append(task.read())
-        #         sample = pylsl.vectorf([task.read()])
-        #         timestamps = pylsl.local_clock()
-        #         force_outlet.push_sample(sample, timestamps)
 
         srate = 1024
         NI_srate = srate
         # Defining stream info:
         info_force = pylsl.stream_info('NI', 'EEG', 1, srate, 'float32', 'myuid34234')
         force_outlet = pylsl.stream_outlet(info_force)
-        # info_marker = pylsl.stream_info('Manual_Marker_Stream', 'EEG', 1, srate, 'float32', 'myuid34234')
-        # manual_marker_stream = pylsl.stream_outlet(info_marker)
 
         with nidaqmx.Task() as task:
             task.ai_channels.add_ai_voltage_chan("Dev1/ai2", terminal_config=TerminalConfiguration.RSE)
@@ -238,8 +232,7 @@ if not Only_visual and Ni_card is True:
                 elapsed_time = pylsl.local_clock() - start_time
                 required_samples = int(srate * elapsed_time) - sent_samples
                 for sample_ix in range(required_samples):
-                    # make a new random n_channels sample; this is converted into a
-                    # pylsl.vectorf (the data type that is expected by push_sample)
+                    # make a new random n_channels sample; this is converted into a pylsl.vectorf (the data type that is expected by push_sample)
                     mysample = [task.read()]
                     print(task.read())
                     mysample_marker = [triggered.value]
@@ -248,23 +241,6 @@ if not Only_visual and Ni_card is True:
                     # manual_marker_stream.push_sample(mysample_marker)
                 sent_samples += required_samples
                 # now send it and wait for a bit before trying again.
-
-    # def markers_stream(marker):
-    #     """
-    #     Markers stream
-    #
-    #     :return:
-    #     """
-    #     sample_rate = 1024
-    #
-    #     info = pylsl.stream_info('My_markers_2', 'markers', 1, sample_rate, 'float32')
-    #     markers_outlet = pylsl.stream_outlet(info)
-    #     while True:
-    #         marker = 0
-    #         sample = pylsl.vectorf([marker])
-    #         timestamps = pylsl.local_clock()
-    #         markers_outlet.push_sample(sample, timestamps)
-
 
 class MotorReproductionTask(object):
 

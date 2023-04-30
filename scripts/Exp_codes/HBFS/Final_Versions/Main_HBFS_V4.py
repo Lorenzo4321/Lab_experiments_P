@@ -24,7 +24,7 @@ LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_expe
 Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
 csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                    r"\HBFS\CSV\\"
-# csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
+csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
 
 
 # Visualize only visual task and collect the markers
@@ -80,7 +80,6 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
 Permanent_color = BLACK
 Permanent_size = 32
-
 col_cal_start = RED
 
 # Stimuli parameters

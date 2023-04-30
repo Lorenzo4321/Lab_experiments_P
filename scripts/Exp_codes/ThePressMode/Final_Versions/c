@@ -1,6 +1,154 @@
 
 
 
-c:\Program Files\BrainVision LSL Viewer\
+# Force parameters (TPM)
+level_of_force = 30  # % of the MVC average
+lim_force_high = 23
+lim_force_low = 23
+lim_no_force_high = 5
+lim_no_force_low = 5
 
-c:\Program Files\BrainVision LSL Viewer\Python\
+
+# Force parameters (HBFS)
+level_of_force_1 = 12  # % of the MVC average
+level_of_force_2 = 23
+lim_force_1 = 8
+lim_force_2 = 15
+
+
+# Trials (TPM)
+
+        # which level of force to use
+        if Trial_nr == 0:
+            if force_lvl == self.force_level[0]:
+                self.display_text_on_screen(text_str='NO FORCE')
+            else:
+                self.display_text_on_screen(text_str='FORCE')
+
+        self.wait_code(1.1)
+        if force_lvl == self.force_level[1]:
+            self.display_text_on_screen(text_str='PRESS')
+            self.wait_code(0.6)
+        else:
+            self.wait_code(0.6)
+        # permanent display
+        self.permanent_display()
+        if not Only_visual:
+            # Force calibration start
+            self.force_calibration(1, force_lvl, T_SOA, True, PreStim)
+            # first jitter
+            self.wait_code(1.5, force_lvl, indicator=True)
+            if not self.redo_trial:
+                self.stimuli_display(1, True)
+                self.wait_code(T_SOA, force_lvl, indicator=True)
+                if not self.redo_trial:
+                    self.stimuli_display(2, True)
+                    # Middle gap. IMPORTANT: this was taken from Kononowicz design (2019, 2020)
+                    self.wait_code(1.5, force_lvl, indicator=True)
+                    if not self.redo_trial:
+                        self.stimuli_display(3, True)
+                        if not Only_visual:
+                            # Force calibration end
+                            self.force_calibration(2, force_lvl, T_SOA, True, PreStim)
+
+
+# Trials (HBFS)
+
+        self.display_text_on_screen(text_str='PRESS')
+        self.wait_code(0.6)
+        # permanent display
+        self.permanent_display()
+        if not Only_visual:
+            # Force calibration start
+            self.force_calibration(1, force_level, force_lim, T_SOA, True)
+            if not self.redo_trial:
+                # First gap (before the 1st stimulus)
+                self.wait_code(PreStim1, force_level, force_lim, indicator=True)
+                if not self.redo_trial:
+                    self.stimuli_display(1, True)
+                    self.wait_code(T_SOA, force_level, force_lim, indicator=True)
+                    if not self.redo_trial:
+                        self.stimuli_display(2, True)
+                        # Second gap (before the 3rd stimulus)
+                        self.wait_code(PreStim3, force_level, force_lim, indicator=True)
+                        if not self.redo_trial:
+                            self.stimuli_display(3, True)
+                            if not Only_visual:
+                                # Force calibration end
+                                self.force_calibration(2, force_level, force_lim, T_SOA, True)
+
+
+
+
+
+
+if not Only_visual and Ni_card is True:
+    def Ni_data_collection(between_process_force_list):
+        """
+        Acquisition of the NI card signal
+        :param between_process_force_list:
+        :return:
+        """
+        # sample_rate = 1024
+        # # Defining stream info:
+        # info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
+        # force_outlet = pylsl.stream_outlet(info_force)
+        #
+        # with nidaqmx.Task() as task:
+        #     task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
+        #     task.timing.cfg_samp_clk_timing(sample_rate, sample_mode=AcquisitionType.CONTINUOUS,
+        #                                     samps_per_chan=10)
+        #     while True:
+        #         between_process_force_list.append(task.read())
+        #         sample = pylsl.vectorf([task.read()])
+        #         timestamps = pylsl.local_clock()
+        #         force_outlet.push_sample(sample, timestamps)
+
+        srate = 1024
+        NI_srate = srate
+        # Defining stream info:
+        info_force = pylsl.stream_info('NI', 'EEG', 1, srate, 'float32', 'myuid34234')
+        force_outlet = pylsl.stream_outlet(info_force)
+        # info_marker = pylsl.stream_info('Manual_Marker_Stream', 'EEG', 1, srate, 'float32', 'myuid34234')
+        # manual_marker_stream = pylsl.stream_outlet(info_marker)
+
+        with nidaqmx.Task() as task:
+            task.ai_channels.add_ai_voltage_chan("Dev1/ai2", terminal_config=TerminalConfiguration.RSE)
+            task.timing.cfg_samp_clk_timing(NI_srate, sample_mode=AcquisitionType.CONTINUOUS,
+                                            samps_per_chan=10)
+
+            start_time = pylsl.local_clock()
+            sent_samples = 0
+            while True:
+                elapsed_time = pylsl.local_clock() - start_time
+                required_samples = int(srate * elapsed_time) - sent_samples
+                for sample_ix in range(required_samples):
+                    # make a new random n_channels sample; this is converted into a
+                    # pylsl.vectorf (the data type that is expected by push_sample)
+                    mysample = [task.read()]
+                    print(task.read())
+                    mysample_marker = [triggered.value]
+                    # now send it
+                    force_outlet.push_sample(mysample)
+                    # manual_marker_stream.push_sample(mysample_marker)
+                sent_samples += required_samples
+                # now send it and wait for a bit before trying again.
+
+    # def markers_stream(marker):
+    #     """
+    #     Markers stream
+    #
+    #     :return:
+    #     """
+    #     sample_rate = 1024
+    #
+    #     info = pylsl.stream_info('My_markers_2', 'markers', 1, sample_rate, 'float32')
+    #     markers_outlet = pylsl.stream_outlet(info)
+    #     while True:
+    #         marker = 0
+    #         sample = pylsl.vectorf([marker])
+    #         timestamps = pylsl.local_clock()
+    #         markers_outlet.push_sample(sample, timestamps)
+
+
+

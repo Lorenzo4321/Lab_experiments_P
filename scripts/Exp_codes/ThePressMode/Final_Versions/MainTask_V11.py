@@ -220,23 +220,6 @@ if not Only_visual and Ni_card is True:
                 force_outlet.push_sample(sample, timestamps)
 
 
-    # def markers_stream(marker):
-    #     """
-    #     Markers stream
-    #
-    #     :return:
-    #     """
-    #     sample_rate = 1024
-    #
-    #     info = pylsl.stream_info('My_markers_2', 'markers', 1, sample_rate, 'float32')
-    #     markers_outlet = pylsl.stream_outlet(info)
-    #     while True:
-    #         marker = 0
-    #         sample = pylsl.vectorf([marker])
-    #         timestamps = pylsl.local_clock()
-    #         markers_outlet.push_sample(sample, timestamps)
-
-
 class MotorReproductionTask(object):
 
     def __init__(self):
