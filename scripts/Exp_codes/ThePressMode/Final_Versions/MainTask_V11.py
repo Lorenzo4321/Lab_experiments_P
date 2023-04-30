@@ -964,20 +964,20 @@ class MotorReproductionTask(object):
             pygame.event.clear()
             force_lvl = self.force_level[1]
             pr_SOA = 2.5
-            PreStim = 1.5
+            Pre_fix_Stim = 1.5
             self.display_text_on_screen("Press")
             self.wait_code(0.6)
-            self.force_calibration(1, force_lvl,  pr_SOA, False, PreStim)
+            self.force_calibration(1, force_lvl,  pr_SOA, False, Pre_fix_Stim)
             self.wait_code(1)
             self.stimuli_display(1, False)
             self.wait_code(pr_SOA)
             self.stimuli_display(2, False)
             self.wait_code(1.5)
             self.stimuli_display(3, False)
-            self.force_calibration(2, force_lvl, pr_SOA, False, PreStim)
+            self.force_calibration(2, force_lvl, pr_SOA, False, Pre_fix_Stim)
             self.wait_code(2)
 
-    def run_trial(self, T_SOA, PreStim, force_lvl, Feed_back, Trial_nr, Pr):
+    def run_trial(self, T_SOA, Pre_fix_Stim, force_lvl, Feed_back, Trial_nr, Pr):
 
         self.does_he_want_out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
@@ -1013,7 +1013,7 @@ class MotorReproductionTask(object):
         self.permanent_display()
         if not Only_visual:
             # Force calibration start
-            self.force_calibration(1, force_lvl, T_SOA, True, PreStim)
+            self.force_calibration(1, force_lvl, T_SOA, True, Pre_fix_Stim)
             # first jitter
             self.wait_code(1.5, force_lvl, indicator=True)
             if not self.redo_trial:
@@ -1027,7 +1027,7 @@ class MotorReproductionTask(object):
                         self.stimuli_display(3, True)
                         if not Only_visual:
                             # Force calibration end
-                            self.force_calibration(2, force_lvl, T_SOA, True, PreStim)
+                            self.force_calibration(2, force_lvl, T_SOA, True, Pre_fix_Stim)
             if self.redo_trial:
                 self.redo_trial = False
                 self.trigg_outlet.push_sample(['trial_end'])
@@ -1150,10 +1150,10 @@ if __name__ == '__main__':
         for Active_Block in range(len(intervals_pool_PR)):
             for Active_trial in range(len(intervals_pool_PR[0])):
                 trial_SOA = intervals_pool_PR[Active_Block][Active_trial]
-                Trial_PreStim = Pre_stim_ITI_PR[Active_Block][Active_trial]
+                Trial_Pre_fix_Stim = Pre_stim_ITI_PR[Active_Block][Active_trial]
                 Trial_force = force_pool_PR[Active_Block][Active_trial]
                 Trial_feed = Feedback
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+                Experiment.run_trial(trial_SOA, Trial_Pre_fix_Stim, Trial_force, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
             if Active_Block == len(intervals_pool_PR) - 1:
@@ -1181,10 +1181,10 @@ if __name__ == '__main__':
         for Active_Block in range(len(intervals_pool)):
             for Active_trial in range(len(intervals_pool[0])):
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
-                Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
+                Trial_Pre_fix_Stim = Pre_stim_ITI[Active_Block][Active_trial]
                 Trial_force = force_pool[Active_Block][Active_trial]
                 Trial_feed = Feedback
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_feed, Active_trial, Practice)
+                Experiment.run_trial(trial_SOA, Trial_Pre_fix_Stim, Trial_force, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
 
