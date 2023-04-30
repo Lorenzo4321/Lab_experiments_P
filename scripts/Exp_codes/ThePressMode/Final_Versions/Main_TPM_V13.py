@@ -43,8 +43,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -109,7 +109,7 @@ Ref_grad_col = 170
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
@@ -146,19 +146,19 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals = [2.5]
-            nr_intervals_block = 2  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             intervals = [2, 3, 4]
-            nr_intervals_block = 1  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 18  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
