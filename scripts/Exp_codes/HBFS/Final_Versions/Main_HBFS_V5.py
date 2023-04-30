@@ -105,11 +105,11 @@ force_increase_time = 1.5
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
-trial_pr_comp = 4
+trial_pr_comp = 1
 # the time window in which a response is possible
 response_window = 4
 # seconds to wait before restart each block
@@ -1058,8 +1058,7 @@ if __name__ == '__main__':
             MVC_trial_num += 1
         Experiment.subj_MVC_mean = np.mean(Experiment.subj_MVC)
         Experiment.MVC_CSV['MVC_mean'] = Experiment.subj_MVC
-        Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
-                                  index=False)
+        Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv', index=False)
         # Experiment.MVC_CSV.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
         #                           index=False)
 
@@ -1140,7 +1139,9 @@ if __name__ == '__main__':
                 Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
                 Trial_feed = Feedback
                 Experiment.run_trial(trial_SOA, Trial_PreStim1, Trial_PreStim3, Trial_force, Trial_force_lim, Trial_feed, Active_trial, Practice)
+                # Save CSV
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                # Rearrange CSV
                 # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
 
             if Active_Block == len(intervals_pool) - 1:
