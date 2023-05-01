@@ -41,9 +41,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = False
-Practice_1_mood = True
-Practice_2_mood = True
+MVC_mood = True
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -88,7 +88,7 @@ after_response_time = 0.5
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 0.7
+jit_low = 1.2
 jit_high = 1.5
 
 # Force parameters
@@ -105,11 +105,11 @@ force_increase_time = 1.5
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
-trial_pr_comp = 1
+trial_pr_comp = 4
 # the time window in which a response is possible
 response_window = 4
 # seconds to wait before restart each block
@@ -157,15 +157,14 @@ def pool_creation():
         else:
             ''' REAL EXPERIMENT '''
             intervals = [1, 1.5, 2]
-            nr_intervals_block = 1  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             '''
-            
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 20  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -980,7 +979,7 @@ class MotorReproductionTask(object):
                 self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
-                self.run_trial(T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr)
+                self.run_trial(T_SOA, PreStim1, PreStim3, force_level, force_lim, Feed_back, Trial_nr, Pr)
                 self.wait_code(0.4)
             else:
                 self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
@@ -1099,8 +1098,8 @@ if __name__ == '__main__':
             for Active_trial in range(len(intervals_pool_PR[0])):
                 trial_SOA = intervals_pool_PR[Active_Block][Active_trial]
                 # Trial_PreStim = Pre_stim_ITI_PR[Active_Block][Active_trial]
-                Trial_PreStim1 = Pre_stim1_ITI_PR[Active_Block][Active_trial]
-                Trial_PreStim3 = Pre_stim3_ITI_PR[Active_Block][Active_trial]
+                Trial_PreStim1 = Pre_Stim1_ITI_PR[Active_Block][Active_trial]
+                Trial_PreStim3 = Pre_Stim3_ITI_PR[Active_Block][Active_trial]
                 Trial_force = force_pool_PR[Active_Block][Active_trial]
                 Trial_force_lim = lim_force_pool_PR[Active_Block][Active_trial]
                 Trial_feed = Feedback
@@ -1133,8 +1132,8 @@ if __name__ == '__main__':
             for Active_trial in range(len(intervals_pool[0])):
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
                 # Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
-                Trial_PreStim1 = Pre_stim1_ITI[Active_Block][Active_trial]
-                Trial_PreStim3 = Pre_stim3_ITI[Active_Block][Active_trial]
+                Trial_PreStim1 = Pre_Stim1_ITI[Active_Block][Active_trial]
+                Trial_PreStim3 = Pre_Stim3_ITI[Active_Block][Active_trial]
                 Trial_force = force_pool[Active_Block][Active_trial]
                 Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
                 Trial_feed = Feedback
