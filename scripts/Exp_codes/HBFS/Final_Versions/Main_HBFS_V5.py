@@ -42,8 +42,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -578,7 +578,7 @@ class MotorReproductionTask(object):
             mvc_press.append(force)
             pygame.display.flip()
             self.wait_code(0.08)
-        self.subj_MVC.append(np.max(mvc_press))
+        self.subj_MVC.append(np.mean(mvc_press))
 
     def mvc_trial(self, mcv_trial_num):
         self.does_he_want_out()
