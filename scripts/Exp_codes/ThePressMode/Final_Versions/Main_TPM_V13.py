@@ -1060,12 +1060,12 @@ class MotorReproductionTask(object):
             if self.redo_trial:
                 self.redo_trial = False
                 self.trigg_outlet.push_sample(['trial_end'])
-                self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
+                self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
                 self.run_trial(T_SOA, Pre_fix_Stim, force_lvl, Feed_back, Trial_nr, Pr)
                 self.wait_code(0.5)
             else:
-                self.CSV_df_local.loc[self.total_trial_num, 'Trial_end'] = pylsl.local_clock()
+                self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
                 self.wait_code(0.5)
