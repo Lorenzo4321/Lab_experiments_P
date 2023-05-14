@@ -43,7 +43,7 @@ if Only_visual is False and Ni_card is True:
 Instructions = True
 MVC_mood = False
 Practice_1_mood = False
-Practice_2_mood = False
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -712,7 +712,6 @@ class MotorReproductionTask(object):
         pygame.event.clear()
         # show the stimulus
         if stim_side == "ons":
-            self.permanent_display()
             if stim_nr == "stim_EI":
                 pygame.draw.circle(self.screen, BLACK,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -722,24 +721,24 @@ class MotorReproductionTask(object):
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size,  width=2)
             if stim_nr == "stim_EI" and mark is True:
-                self.CSV_df_local.loc[self.total_trial_num, 'stimEI_ons'] = pylsl.local_clock()
-                self.trigg_outlet.push_sample(['stimEI_ons'])
+                self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
+                self.trigg_outlet.push_sample(['stim1_ons'])
             elif stim_nr == "stim_RI":
                 self.new_clock = pylsl.local_clock()
                 if mark is True:
-                    self.CSV_df_local.loc[self.total_trial_num, 'stimRI_ons'] = pylsl.local_clock()
-                    self.trigg_outlet.push_sample(['stimRI_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim2_ons'] = pylsl.local_clock()
+                    self.trigg_outlet.push_sample(['stim2_ons'])
             pygame.display.flip()
         else:
             if stim_nr == "stim_EI" and mark is True:
                 self.permanent_display()
-                self.CSV_df_local.loc[self.total_trial_num, 'stimEI_offs'] = pylsl.local_clock()
-                self.trigg_outlet.push_sample(['stimEI_offs'])
+                self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
+                self.trigg_outlet.push_sample(['stim1_offs'])
             elif stim_nr == "stim_RI":
                 self.new_clock = pylsl.local_clock()
                 if mark is True:
-                    self.CSV_df_local.loc[self.total_trial_num, 'stimRI_offs'] = pylsl.local_clock()
-                    self.trigg_outlet.push_sample(['stimRI_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
+                    self.trigg_outlet.push_sample(['stim2_offs'])
 
         '''
         #####################
@@ -806,15 +805,9 @@ class MotorReproductionTask(object):
                 force = between_process_force_list[-1]
                 if force <= force_level - force_limit:
                     break
-            # create the stimulus
-            # pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
-            #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                    stim_circle_size)
-            # pygame.display.flip()
             if mark is True:
                 self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                 self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-            # self.wait_code(Stimulus_length)
             self.screen.fill(Screen_Col)
             pygame.display.flip()
             if mark is True:
@@ -902,24 +895,25 @@ class MotorReproductionTask(object):
         self.practice_force_calibration(practice_part=2)
         self.practice_inst(practice_part=3)
         self.practice_force_calibration(practice_part=3)
-        self.practice_inst(practice_part=4)
+        # self.practice_inst(practice_part=4)
 
-        for c in range(trial_pr_comp):
-            pygame.event.clear()
-            force_level = self.force_level[1]
-            force_lim = self.force_margin_f[1]
-            pr_SOA = 2.5
-            self.display_text_on_screen("Ready?")
-            self.wait_code(0.6)
-            self.force_calibration(1, force_level, force_lim, pr_SOA, False, pr_cal=True)
-            self.wait_code(1)
-            self.stimuli_display(1, False)
-            self.wait_code(pr_SOA)
-            self.stimuli_display(2, False)
-            self.wait_code(1.5)
-            self.stimuli_display(3, False)
-            self.force_calibration(2, force_level, force_lim, pr_SOA, False, pr_cal=True)
-            self.wait_code(2)
+        # for c in range(trial_pr_comp):
+        #     pygame.event.clear()
+        #     force_level = self.force_level[1]
+        #     force_lim = self.force_margin_f[1]
+        #     pr_SOA = 2.5
+        #     self.display_text_on_screen("Ready?")
+        #     self.wait_code(0.6)
+        #     self.force_calibration(1, force_level, force_lim, pr_SOA, False, pr_cal=True)
+        #     self.wait_code(1.5)
+        #     self.stimuli_display("stim_EI", "ons", False)
+        #     self.wait_code(pr_SOA)
+        #     self.stimuli_display("stim_EI", "offs", False)
+        #     self.wait_code(1.5)
+        #     self.stimuli_display("stim_RI", "ons", False)
+        #     self.force_calibration(2, force_level, force_lim, pr_SOA, False, pr_cal=True)
+        #     self.stimuli_display("stim_RI", "offs", False)
+        #     self.wait_code(2)
 
     def run_trial(self, T_SOA, PreStim1, PreStim3, force_level, force_lim, Feed_back, Trial_nr, Pr):
 
