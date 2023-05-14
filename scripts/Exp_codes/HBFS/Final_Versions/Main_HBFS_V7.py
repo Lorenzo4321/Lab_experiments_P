@@ -42,7 +42,7 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = False
+Practice_1_mood = True
 Practice_2_mood = True
 Experiment_mood = True
 
@@ -105,7 +105,7 @@ force_increase_time = 1.5
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
@@ -149,14 +149,14 @@ def pool_creation():
         else:
             ''' REAL EXPERIMENT '''
             intervals = [0.7, 1, 1.3]
-            nr_intervals_block = 1  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 22  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -387,12 +387,11 @@ class MotorReproductionTask(object):
                                         text_str_2='Now we will make sure you can keep a stable force.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='We will do the same thing, only if you slightly change the amount of force, part of the circle'
-                         'will become red.',
-                text_str_2='If you put MORE force, the UPPER half will become red.',
-                text_str_3='If you put LESS force, the LOWER half will become red.',
-                text_str_5='press SPACE to continue')
+            self.display_text_on_screen(text_str='We will do the same thing, only if you slightly change the amount of force, part of the circle'
+                                        'will become red.',
+                                        text_str_2='If you put MORE force, the UPPER half will become red.',
+                                        text_str_3='If you put LESS force, the LOWER half will become red.',
+                                        text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='Try to stay as steady as possible.',
                                         text_str_5='press SPACE to continue')
@@ -409,17 +408,18 @@ class MotorReproductionTask(object):
             self.wait_for_press()
             self.display_text_on_screen(text_str='As first, reach the right amount of force as we did before.',
                                         text_str_2='This time, the red circle will appear in the screen for a short amount of time.',
-                                        text_str_3='After the red circle disappeared, you will see respectively a gap period and a light blue circle.',
+                                        text_str_3='After the red circle disappeared, you will see respectively a gap period and a THICK BLACK CIRCLE.',
                                         text_str_4='Remember, during this period you are still maintaining the force as stable as possible.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='You need to tell us HOW MUCH TIME the light blue circle was.',
-                                        text_str_2='After the blue circle, you will see respectively another gap period and LIGHT GREY CIRCLE.',
+            self.display_text_on_screen(text_str='You need to tell us HOW MUCH TIME the thick circle was.',
+                                        text_str_2='After the black circle, you will see respectively another gap period and LIGHT GREY CIRCLE.',
                                         text_str_3='Start considering the time from the onset of the LIGHT GREY CIRCLE.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='When you think the same amount of the length of the blue circle has passed, RELEASE THE SENSOR COMPLETELY.',
                                         text_str_3='Try to keep the force as stable as possible until the moment you will release.',
+                                        text_str_4='Do not put force during the releasing, imagine to just release the muscles.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='IMPORTANT!',
