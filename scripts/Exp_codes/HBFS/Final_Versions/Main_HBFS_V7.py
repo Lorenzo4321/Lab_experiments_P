@@ -41,8 +41,8 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = False
-Practice_1_mood = True
+MVC_mood = True
+Practice_1_mood = False
 Practice_2_mood = True
 Experiment_mood = True
 
@@ -105,7 +105,7 @@ force_increase_time = 1.5
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
@@ -143,12 +143,12 @@ def pool_creation():
     for n in range(2):
         if n == 0:
             ''' PRACTICE '''
-            intervals = [2.5]
-            nr_intervals_block = 2  # DO NOT CHANGE IT
+            intervals = [1.7]
+            nr_intervals_block = 3  # DO NOT CHANGE IT
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            intervals = [0.8, 1, 1.2]
+            intervals = [0.7, 1, 1.3]
             nr_intervals_block = 1  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
@@ -339,20 +339,21 @@ class MotorReproductionTask(object):
         self.display_text_on_screen(text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(text_str='You will a screen with the word "READY?" followed by a yellow bar.',
-                                    text_str_2='When you see the yellow bar, you must press AS MUCH AS YOU CAN the force transducer.',
-                                    text_str_3='A red line inside the yellow bar  will show you how much force are you currently using.',
-                                    text_str_4='You should try to reach the top of the bar!',
+        self.display_text_on_screen(text_str='You will a screen with the word "READY?" followed by a word "PRESS!".',
+                                    text_str_2='When you see the word "PRESS!", you must press AS MUCH AS YOU CAN the force transducer.',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='When the bar is gone, you will have 7 second of a relaxation. After that, a new trial will start.',
-            text_str_2='You will perform 3 trials in total.',
-            text_str_5='To continue, press SPACE')
+        self.display_text_on_screen(text_str='Immediately after the word "PRESS!", a yellow bar will appear.',
+                                    text_str_2='A red line inside the yellow bar will show you how much force are you currently using.',
+                                    text_str_3='You should try to reach the top of the bar!',
+                                    text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='Remember, press for all the period in which the bar will appear on the screen.',
-            text_str_5='To start the test, press SPACE')
+        self.display_text_on_screen(text_str='When the bar is gone, you will have 7 second of a relaxation. After that, a new trial will start.',
+                                    text_str_2='You will perform 3 trials in total.',
+                                    text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(text_str='Remember, press for all the period in which the bar will appear on the screen.',
+                                    text_str_5='To start the test, press SPACE')
         self.wait_for_press()
 
     def practice_inst(self, practice_part):
@@ -406,29 +407,26 @@ class MotorReproductionTask(object):
                                         text_str_2='We will learn now what to do in the experiment.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='As first, reach the right amount of force as we did before.',
-                text_str_2='This time, the red circle will appear in the screen for a short amount of time.',
-                text_str_3='After the red circle disappeared,you will see TWO BLACK FILLED CIRCLES one after the other with a time gap between them.',
-                text_str_4='Remember, during this period you are still maintaining the force as stable as possible.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(text_str='You need to tell us HOW MUCH TIME WAS BETWEEN THE FILLED BLACK DOTS.',
-                                        text_str_2='after the two black DOTS, a LIGHT GREY CIRCLE will appear.',
-                                        text_str_3='Start considering the time from the LIGHT GREY CIRCLE.',
+            self.display_text_on_screen(text_str='As first, reach the right amount of force as we did before.',
+                                        text_str_2='This time, the red circle will appear in the screen for a short amount of time.',
+                                        text_str_3='After the red circle disappeared, you will see respectively a gap period and a light blue circle.',
+                                        text_str_4='Remember, during this period you are still maintaining the force as stable as possible.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='When you think the same amount of time has passed as between the BLACK DOTS, RELEASE THE SENSOR COMPLETELY.',
-                text_str_3='Try to keep the force as stable as possible until the moment you will release.',
-                text_str_5='press SPACE to continue')
+            self.display_text_on_screen(text_str='You need to tell us HOW MUCH TIME the light blue circle was.',
+                                        text_str_2='After the blue circle, you will see respectively another gap period and LIGHT GREY CIRCLE.',
+                                        text_str_3='Start considering the time from the onset of the LIGHT GREY CIRCLE.',
+                                        text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='IMPORTANT!',
-                text_str_2='1) if you will not maintain the force stable, you will get an error.',
-                text_str_3='2) you will have certain amount of time to reach the force level.',
-                text_str_4='3) start pressing after the word "ready?", when the circle will appear on the screen.',
-                text_str_5='press SPACE to continue')
+            self.display_text_on_screen(text_str='When you think the same amount of the length of the blue circle has passed, RELEASE THE SENSOR COMPLETELY.',
+                                        text_str_3='Try to keep the force as stable as possible until the moment you will release.',
+                                        text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(text_str='IMPORTANT!',
+                                        text_str_2='1) if you will not maintain the force stable, you will get an error.',
+                                        text_str_3='2) you will have certain amount of time to reach the force level.',
+                                        text_str_4='3) start pressing after the word "ready?", when the circle will appear on the screen.',
+                                        text_str_5='press SPACE to continue')
             self.wait_for_press()
 
         if practice_part == 6:
@@ -693,11 +691,11 @@ class MotorReproductionTask(object):
             if stim_nr == "stim_EI":
                 pygame.draw.circle(self.screen, BLACK,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=2)
+                                   stim_circle_size, width=3)
             else:
                 pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size,  width=2)
+                                   stim_circle_size,  width=3)
             if stim_nr == "stim_EI" and mark is True:
                 self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim1_ons'])
@@ -873,25 +871,6 @@ class MotorReproductionTask(object):
         self.practice_force_calibration(practice_part=2)
         self.practice_inst(practice_part=3)
         self.practice_force_calibration(practice_part=3)
-        # self.practice_inst(practice_part=4)
-
-        # for c in range(trial_pr_comp):
-        #     pygame.event.clear()
-        #     force_level = self.force_level[1]
-        #     force_lim = self.force_margin_f[1]
-        #     pr_SOA = 2.5
-        #     self.display_text_on_screen("Ready?")
-        #     self.wait_code(0.6)
-        #     self.force_calibration(1, force_level, force_lim, pr_SOA, False, pr_cal=True)
-        #     self.wait_code(1.5)
-        #     self.stimuli_display("stim_EI", "ons", False)
-        #     self.wait_code(pr_SOA)
-        #     self.stimuli_display("stim_EI", "offs", False)
-        #     self.wait_code(1.5)
-        #     self.stimuli_display("stim_RI", "ons", False)
-        #     self.force_calibration(2, force_level, force_lim, pr_SOA, False, pr_cal=True)
-        #     self.stimuli_display("stim_RI", "offs", False)
-        #     self.wait_code(2)
 
     def run_trial(self, T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr):
 
