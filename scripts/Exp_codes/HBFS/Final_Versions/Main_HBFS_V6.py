@@ -41,7 +41,7 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = True
+MVC_mood = False
 Practice_1_mood = False
 Practice_2_mood = False
 Experiment_mood = True
@@ -712,29 +712,29 @@ class MotorReproductionTask(object):
         pygame.event.clear()
         self.permanent_display()
         # show the stimulus
-        if stim_side == ons
-            if stim_nr == stim_EI and mark is True:
-                pygame.draw.circle(self.screen, stim_EI,
+        if stim_side == "ons":
+            if stim_nr == "stim_EI":
+                pygame.draw.circle(self.screen, BLACK,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size)
             else:
                 pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size)
-            if stim_nr == stim_EI and mark is True:
+            if stim_nr == "stim_EI" and mark is True:
                 self.CSV_df_local.loc[self.total_trial_num, 'stimEI_ons'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stimEI_ons'])
-            elif stim_nr == stim_RI
+            elif stim_nr == "stim_RI":
                 self.new_clock = pylsl.local_clock()
                 if mark is True:
                     self.CSV_df_local.loc[self.total_trial_num, 'stimRI_ons'] = pylsl.local_clock()
                     self.trigg_outlet.push_sample(['stimRI_ons'])
             pygame.display.flip()
         else:
-            if stim_nr == stim_EI and mark is True:
+            if stim_nr == "stim_EI" and mark is True:
                 self.CSV_df_local.loc[self.total_trial_num, 'stimEI_offs'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stimEI_offs'])
-            elif stim_nr == stim_RI:
+            elif stim_nr == "stim_RI":
                 self.new_clock = pylsl.local_clock()
                 if mark is True:
                     self.CSV_df_local.loc[self.total_trial_num, 'stimRI_offs'] = pylsl.local_clock()
@@ -959,21 +959,21 @@ class MotorReproductionTask(object):
                 # First gap (before the 1st stimulus)
                 self.wait_code(PreStim1, force_level, force_lim, indicator=True)
                 if not self.redo_trial:
-                    self.stimuli_display(stim_EI, ons, True)
+                    self.stimuli_display("stim_EI", "ons", True)
                     self.wait_code(T_SOA, force_level, force_lim, indicator=True)
-                    self.stimuli_display(stim_EI, offs, True)
+                    self.stimuli_display("stim_EI", "offs", True)
                     # self.permanent_display()
                     if not self.redo_trial:
                         # self.stimuli_display(2, True)
                         # Second gap (before the 3rd stimulus)
                         self.wait_code(1.5, force_level, force_lim, indicator=True)
                         if not self.redo_trial:
-                            self.stimuli_display(stim_RI, ons, True)
+                            self.stimuli_display("stim_RI", "ons", True)
                             # self.stimuli_display(3, True)
                             if not Only_visual:
                                 # Force calibration end
                                 self.force_calibration(2, force_level, force_lim, T_SOA, True)
-                                self.stimuli_display(stim_RI, offs, True)
+                                self.stimuli_display("stim_RI", "offs", True)
 
             if self.redo_trial:
                 self.redo_trial = False
