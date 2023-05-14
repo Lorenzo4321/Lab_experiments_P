@@ -698,7 +698,7 @@ class MotorReproductionTask(object):
                            stim_circle_size + 30, width=29)
         pygame.display.flip()
 
-    def stimuli_display(self, stim_nr, stim_side, mark, stim_EI=BLACK, stim_RI=LIGHT_LIGHT_GREY):
+    def stimuli_display(self, stim_nr, stim_side, mark):
 
         """
         Displays the stimuli on screen.
@@ -710,17 +710,17 @@ class MotorReproductionTask(object):
         """
         # Display the stimuli for period of time
         pygame.event.clear()
-        self.permanent_display()
         # show the stimulus
         if stim_side == "ons":
+            self.permanent_display()
             if stim_nr == "stim_EI":
                 pygame.draw.circle(self.screen, BLACK,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
+                                   stim_circle_size, width=2)
             else:
                 pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size)
+                                   stim_circle_size,  width=2)
             if stim_nr == "stim_EI" and mark is True:
                 self.CSV_df_local.loc[self.total_trial_num, 'stimEI_ons'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stimEI_ons'])
@@ -732,6 +732,7 @@ class MotorReproductionTask(object):
             pygame.display.flip()
         else:
             if stim_nr == "stim_EI" and mark is True:
+                self.permanent_display()
                 self.CSV_df_local.loc[self.total_trial_num, 'stimEI_offs'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stimEI_offs'])
             elif stim_nr == "stim_RI":
@@ -751,11 +752,12 @@ class MotorReproductionTask(object):
         """
         :return:
         """
-        self.permanent_display()
+
         calibration = True
         time_cal_start = pylsl.local_clock()
         time_cal_end = time_cal_start + force_increase_time
         if zone == 1:
+            self.permanent_display()
             while calibration:
                 self.does_he_want_out()
                 force = between_process_force_list[-1]
@@ -805,10 +807,10 @@ class MotorReproductionTask(object):
                 if force <= force_level - force_limit:
                     break
             # create the stimulus
-            pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
-                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                               stim_circle_size)
-            pygame.display.flip()
+            # pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
+            #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            #                    stim_circle_size)
+            # pygame.display.flip()
             if mark is True:
                 self.trigg_outlet.push_sample(['stim_cal_end_ons'])
                 self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
@@ -907,7 +909,7 @@ class MotorReproductionTask(object):
             force_level = self.force_level[1]
             force_lim = self.force_margin_f[1]
             pr_SOA = 2.5
-            self.display_text_on_screen("Press")
+            self.display_text_on_screen("Ready?")
             self.wait_code(0.6)
             self.force_calibration(1, force_level, force_lim, pr_SOA, False, pr_cal=True)
             self.wait_code(1)
@@ -969,7 +971,6 @@ class MotorReproductionTask(object):
                         self.wait_code(1.5, force_level, force_lim, indicator=True)
                         if not self.redo_trial:
                             self.stimuli_display("stim_RI", "ons", True)
-                            # self.stimuli_display(3, True)
                             if not Only_visual:
                                 # Force calibration end
                                 self.force_calibration(2, force_level, force_lim, T_SOA, True)
