@@ -42,7 +42,7 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = False
+Practice_1_mood = True
 Practice_2_mood = True
 Experiment_mood = True
 
@@ -92,10 +92,10 @@ jit_low = 2
 jit_high = 3
 
 # Force parameters
-level_of_force_1 = 23  # % of the MVC average
-level_of_force_2 = 32
-lim_force_1 = 15
-lim_force_2 = 22
+level_of_force_1 = 12  # % of the MVC average
+level_of_force_2 = 23
+lim_force_1 = 8
+lim_force_2 = 15
 
 force_increase_time = 1.5
 
@@ -113,7 +113,7 @@ trial_pr_comp = 4
 # the time window in which a response is possible
 response_window = 4
 # seconds to wait before restart each block
-Wait_blocks = 15
+Wait_blocks = 20
 
 #########
 #################
