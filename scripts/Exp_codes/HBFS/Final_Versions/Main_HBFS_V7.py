@@ -88,8 +88,8 @@ after_response_time = 0.5
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 2
-jit_high = 3
+jit_low = 0.9
+jit_high = 1.8
 
 # Force parameters
 level_of_force_1 = 10  # % of the MVC average
