@@ -1,0 +1,21 @@
+def smooth_signal(new_value):
+    # Shift the buffer by one position to the left
+    buffer[:-1] = buffer[1:]
+
+    # Add the new value to the buffer
+    buffer[-1] = new_value
+
+    # Compute the rolling average
+    smoothed_value = np.mean(buffer)
+
+    return smoothed_value
+
+# Generate some example signal data
+time = np.linspace(0, 1, 100)
+signal = np.sin(2 * np.pi * 5 * time) + np.random.normal(0, 0.2, size=len(time))
+
+# Apply smoothing in real-time
+smoothed_signal = []
+for value in signal:
+    smoothed_value = smooth_signal(value)
+    smoothed_signal.append(smoothed_value)
