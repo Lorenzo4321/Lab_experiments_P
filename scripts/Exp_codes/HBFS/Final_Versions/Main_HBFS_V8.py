@@ -40,10 +40,10 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = True
+Instructions = False
 MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -68,6 +68,8 @@ LIGHT_GREY = (120, 120, 120)
 LIGHT_LIGHT_GREY = (140, 140, 140)
 DARK_GREY = (50, 50, 50)
 LIGHT_BLUE = (0, 255, 255)
+LIGHT_YELLOW = (255, 255, 224)
+SILVER = (192,192,192)
 
 # Position
 Screen_Col = LIGHT_GREY
@@ -106,7 +108,7 @@ force_increase_time = 2.5
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
@@ -221,6 +223,23 @@ if not Only_visual and Ni_card is True:
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
+
+##### Smooth the signal #####
+
+    window_size = 10
+    buffer = np.zeros(window_size)
+    def smooth_signal(new_value):
+
+        # Shift the buffer by one position to the left
+        buffer[:-1] = buffer[1:]
+
+        # Add the new value to the buffer
+        buffer[-1] = new_value
+
+        # Compute the rolling average
+        smoothed_value = np.mean(buffer)
+
+        return smoothed_value
 
 
 class MotorReproductionTask(object):
@@ -672,7 +691,11 @@ class MotorReproductionTask(object):
                            stim_circle_size - 1)
         pygame.draw.circle(self.screen, Screen_Col,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                           stim_circle_size + 30, width=29)
+                           stim_circle_size + 29, width=24)
+        pygame.display.flip()
+        pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
+                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                           stim_circle_size + 5, width=4)
         pygame.display.flip()
 
     def stimuli_display(self, stim_nr, stim_side, mark):
@@ -694,7 +717,7 @@ class MotorReproductionTask(object):
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=3)
             else:
-                pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
+                pygame.draw.circle(self.screen, DARK_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size,  width=3)
             if stim_nr == "stim_EI" and mark is True:
@@ -732,35 +755,38 @@ class MotorReproductionTask(object):
         calibration = True
         time_cal_start = pylsl.local_clock()
         time_cal_end = time_cal_start + force_increase_time
+
         if zone == 1:
+            reference_circle_size = stim_circle_size
             self.permanent_display()
             while calibration:
                 self.does_he_want_out()
-                force = between_process_force_list[-1]
+                smoothed_force = []
+                for i in range(window_size):
+                    force = between_process_force_list[-1]
+                    smoothed_force = smooth_signal(force)
+                actual_force = smoothed_force[-1]
+
                 if pylsl.local_clock() < time_cal_end:
                     self.does_he_want_out()
-                    reference_circle_size = stim_circle_size
                     pygame.draw.circle(self.screen, Screen_Col,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        reference_circle_size - 1)
-                    pygame.draw.circle(self.screen, LIGHT_GREY,
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       reference_circle_size + 3, width=2)
-                    updated_circle_size = round(force * (reference_circle_size / force_level))
+                    updated_circle_size = round(actual_force * (reference_circle_size / force_level))
                     pygame.draw.circle(self.screen, DARK_GREY,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        updated_circle_size, width=1)
                     pygame.display.flip()
                     self.force_display()
                 else:
-                    if force_level - (force_level / 7) < force < force_level + (force_level / 4):
+                    if force_level - (force_level / 7) < actual_force < force_level + (force_level / 4):
                         pygame.draw.circle(self.screen, Screen_Col,
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size - 1)
                         pygame.display.flip()
-                        pygame.draw.circle(self.screen, col_cal_start,
-                                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                           stim_circle_size, width=1)
+                        # pygame.draw.circle(self.screen, col_cal_start,
+                        #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                        #                    stim_circle_size, width=2)
                         if mark is True:
                             self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
@@ -1004,9 +1030,10 @@ if __name__ == '__main__':
     if MVC_mood is True:
         trigg_outlet.push_sample(['MVC_start'])
         MVC_trial_num = 1
-        trigg_outlet.push_sample(['MVC_instr_start'])
-        Experiment.MVC_instructions()
-        trigg_outlet.push_sample(['MVC_instr_end'])
+        if Instructions is True:
+            trigg_outlet.push_sample(['MVC_instr_start'])
+            Experiment.MVC_instructions()
+            trigg_outlet.push_sample(['MVC_instr_end'])
         for i in range(nr_MVC):
             Experiment.mvc_trial(MVC_trial_num)
             Experiment.MVC_CSV['MVC' + str(i + 1)] = Experiment.subj_MVC[i]
