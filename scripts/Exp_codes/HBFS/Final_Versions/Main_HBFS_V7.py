@@ -92,12 +92,13 @@ jit_low = 2
 jit_high = 3
 
 # Force parameters
-level_of_force_1 = 12  # % of the MVC average
-level_of_force_2 = 23
+level_of_force_1 = 10  # % of the MVC average
+level_of_force_2 = 20
 lim_force_1 = 8
 lim_force_2 = 15
 
-force_increase_time = 1.5
+#### Do not change #####
+force_increase_time = 2.5
 
 '''
 #####################################
@@ -749,7 +750,7 @@ class MotorReproductionTask(object):
                     pygame.display.flip()
                     self.force_display()
                 else:
-                    if force_level - (force_level / 8) < force < force_level + (force_level / 4):
+                    if force_level - (force_level / 7) < force < force_level + (force_level / 4):
                         pygame.draw.circle(self.screen, Screen_Col,
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size - 1)
@@ -902,7 +903,7 @@ class MotorReproductionTask(object):
                 self.wait_code(0.8)
 
         self.display_text_on_screen(text_str='Ready?')
-        self.wait_code(0.6)
+        self.wait_code(0.8)
         # permanent display
         self.permanent_display()
         if not Only_visual:
