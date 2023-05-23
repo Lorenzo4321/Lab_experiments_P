@@ -1022,7 +1022,7 @@ class MotorReproductionTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
 
         # ------- TRIAL STARTS --------- #
-        self.CSV_df_local.loc[self.total_trial_num, 'Trial_start'] = pylsl.local_clock()
+        self.CSV_df_local.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
 
         # which level of force to use
