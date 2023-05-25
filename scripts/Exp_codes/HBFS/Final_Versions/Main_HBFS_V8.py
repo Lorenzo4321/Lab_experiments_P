@@ -228,6 +228,7 @@ if not Only_visual and Ni_card is True:
 
     window_size = 10
     buffer = np.zeros(window_size)
+
     def smooth_signal(new_value):
 
         # Shift the buffer by one position to the left
@@ -238,8 +239,7 @@ if not Only_visual and Ni_card is True:
 
         # Compute the rolling average
         smoothed_value = np.mean(buffer)
-
-        return smoothed_value
+        # return smoothed_value
 
 
 class MotorReproductionTask(object):
@@ -766,10 +766,9 @@ class MotorReproductionTask(object):
                     force = between_process_force_list[-1]
                     smoothed_force = smooth_signal(force)
                 actual_force = smoothed_force[-1]
-
                 if pylsl.local_clock() < time_cal_end:
                     self.does_he_want_out()
-                    pygame.draw.circle(self.screen, Screen_Col,
+        0             pygame.draw.circle(self.screen, Screen_Col,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        reference_circle_size - 1)
                     updated_circle_size = round(actual_force * (reference_circle_size / force_level))
