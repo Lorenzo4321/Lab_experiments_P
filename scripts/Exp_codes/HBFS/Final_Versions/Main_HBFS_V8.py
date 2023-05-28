@@ -239,7 +239,7 @@ if not Only_visual and Ni_card is True:
 
         # Compute the rolling average
         smoothed_value = np.mean(buffer)
-        # return smoothed_value
+        return smoothed_value
 
 
 class MotorReproductionTask(object):
@@ -768,7 +768,7 @@ class MotorReproductionTask(object):
                 actual_force = smoothed_force[-1]
                 if pylsl.local_clock() < time_cal_end:
                     self.does_he_want_out()
-        0             pygame.draw.circle(self.screen, Screen_Col,
+                    pygame.draw.circle(self.screen, Screen_Col,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        reference_circle_size - 1)
                     updated_circle_size = round(actual_force * (reference_circle_size / force_level))
