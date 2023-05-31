@@ -24,9 +24,10 @@ info_force = pylsl.stream_info(name, streamType, channels,  sample_rate, datatyp
 force_outlet = pylsl.stream_outlet(info_force)
 #force_inlet = pylsl.StreamInlet(info_force)
 
-t_end = time.time() + 7
+t_end = time.time() + 5
 # sample_count = 0
 data = []
+
 
 with nidaqmx.Task() as task:
     task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
@@ -39,14 +40,16 @@ with nidaqmx.Task() as task:
     while time.time() < t_end:
         sample = pylsl.vectorf([task.read()])
         #between_process_force_list.append(task.read())   # number_of_samples_per_channel=4
-        data.append(sample)
+        # sample = ''.join(sample)
+        sample2 = sample[-1]
+        # data.append(sample3)
         # sample, timestamp = force_inlet.pull_sample()
         # sample_count += 1
         # chunk, timestamps = force_outlet.push_chunk(sample)   # inlet.pull_chunk()
         # print(pd.Timestamp.now())
         # reader = stream_readers.AnalogMultiChannelReader(task.in_stream)
         # writer = stream_writers.AnalogMultiChannelWriter(task.out_stream)
-        print(sample)
+        print(sample2)
         # task.close()
 
 print(np.mean(data))

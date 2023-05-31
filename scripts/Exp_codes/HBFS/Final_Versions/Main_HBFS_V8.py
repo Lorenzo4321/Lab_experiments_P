@@ -42,7 +42,7 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = False
 MVC_mood = True
-Practice_1_mood = False
+Practice_1_mood = True
 Practice_2_mood = False
 Experiment_mood = True
 
@@ -94,9 +94,9 @@ jit_low = 0.5
 jit_high = 0.8
 
 # Force parameters
-level_of_force_1 = 10  # % of the MVC average
-level_of_force_2 = 20
-lim_force_1 = 8
+level_of_force_1 = 8  # % of the MVC average
+level_of_force_2 = 17
+lim_force_1 = 6
 lim_force_2 = 15
 
 #### Do not change #####
@@ -218,6 +218,7 @@ if not Only_visual and Ni_card is True:
             task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
             task.timing.cfg_samp_clk_timing(sample_rate, sample_mode=AcquisitionType.CONTINUOUS,
                                             samps_per_chan=10)
+            task.di_dig_fltr_enable = True
             while True:
                 between_process_force_list.append(task.read())
                 sample = pylsl.vectorf([task.read()])
@@ -604,21 +605,25 @@ class MotorReproductionTask(object):
     def practice_force_calibration(self, practice_part):
 
         self.permanent_display()
-        force_level = self.force_level[1]
+        force_level = 5
         force_lim = self.force_margin_f[1]
         calibration = True
         while calibration:
             self.does_he_want_out()
             force = between_process_force_list[-1]
+            # actual_force = between_process_force_list[-1]
             reference_circle_size = stim_circle_size
-            updated_circle_size = round(force * (reference_circle_size / force_level))
+            actual_force = (force * Maximum_value_s) / force_level
+            if actual_force > Maximum_value_s:
+                actual_force = Maximum_value_s
+            updated_circle_size = round(actual_force * (reference_circle_size/force_level))
             pygame.draw.circle(self.screen, DARK_GREY,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                               updated_circle_size, width=1)
+                               updated_circle_size, width=2)
             pygame.display.flip()
             self.force_display()
             calibration = self.does_he_want_out(manual=True)
-            if practice_part in [2, 3, 4] and force_level - (force_level / 7) < force < force_level + (force_level / 7):
+            if practice_part in [2, 3, 4] and force_level - (force_level / 7) < actual_force < force_level + (force_level / 7):
                 pygame.draw.circle(self.screen, RED,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=1)
@@ -658,7 +663,7 @@ class MotorReproductionTask(object):
                             self.wait_code(1)
                             self.screen.fill(Screen_Col)
                             break
-            elif practice_part in [2, 3, 4] and force < force_level - (force_level / 7) or force > force_level + (force_level / 7):
+            elif practice_part in [2, 3, 4] and actual_force < force_level - (force_level / 7) or actual_force > force_level + (force_level / 7):
                 pygame.draw.circle(self.screen, BLACK,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=1)
@@ -761,11 +766,15 @@ class MotorReproductionTask(object):
             self.permanent_display()
             while calibration:
                 self.does_he_want_out()
-                smoothed_force = []
-                for i in range(window_size):
-                    force = between_process_force_list[-1]
-                    smoothed_force = smooth_signal(force)
-                actual_force = smoothed_force[-1]
+                # smoothed_signal = []
+                # for i in range(window_size):
+                #     force = between_process_force_list[-1]
+                #     smoothed_force = smooth_signal(force)
+                #     smoothed_signal.append(smoothed_force)
+                # # for i in range(window_size):
+                # actual_force = smoothed_signal
+                force = between_process_force_list[-1]
+                actual_force = (force - Baseline) / (Maximum_value - Baseline) * 10
                 if pylsl.local_clock() < time_cal_end:
                     self.does_he_want_out()
                     pygame.draw.circle(self.screen, Screen_Col,
@@ -774,7 +783,7 @@ class MotorReproductionTask(object):
                     updated_circle_size = round(actual_force * (reference_circle_size / force_level))
                     pygame.draw.circle(self.screen, DARK_GREY,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       updated_circle_size, width=1)
+                                       updated_circle_size, width=2)
                     pygame.display.flip()
                     self.force_display()
                 else:
@@ -807,8 +816,8 @@ class MotorReproductionTask(object):
         else:
             while calibration:
                 self.does_he_want_out()
-                force = between_process_force_list[-1]
-                if force <= force_level - force_limit:
+                actual_force = between_process_force_list[-1]
+                if actual_force <= force_level - force_limit:
                     break
             if mark is True:
                 self.trigg_outlet.push_sample(['stim_cal_end_ons'])
@@ -1045,12 +1054,34 @@ if __name__ == '__main__':
 
         trigg_outlet.push_sample(['MVC_end'])
 
-        """ Here are set the force parameters for the experiment """
+        subj_MVC_mean = 6
+        level_of_force_1 = 10
+        level_of_force_2 = 20
+        lim_force_1 = 5
+        lim_force_2 = 10
 
-        Experiment.force_level = [(Experiment.subj_MVC_mean * level_of_force_1) / 100,
-                                  (Experiment.subj_MVC_mean * level_of_force_2) / 100]
-        Experiment.force_margin_f = [(Experiment.subj_MVC_mean * lim_force_1) / 100,
-                                     (Experiment.subj_MVC_mean * lim_force_2) / 100]
+        """ Here are set the force parameters for the experiment """
+        Baseline = 0
+        Low_force_lvl = (Experiment.subj_MVC_mean * level_of_force_1)/100
+        High_force_lvl = (Experiment.subj_MVC_mean * level_of_force_2)/100
+        Low_force_lim = (Experiment.subj_MVC_mean * lim_force_1)/100
+        High_force_lim = (Experiment.subj_MVC_mean * lim_force_2)/100
+        Maximum_value = Experiment.subj_MVC_mean  # detect maximum voltage
+
+        """ IMPORTANT!!! Scale the value to have the same level of difficulty in performing the experiment 
+                zi = (xi – min(x)) / (max(x) – min(x)) * 100 """
+
+        Baseline_s = ((Baseline - Baseline)/(Maximum_value - Baseline))*10
+        Low_force_lvl_s = ((Low_force_lvl - Baseline)/(Maximum_value - Baseline))*10
+        High_force_lvl_s = ((High_force_lvl - Baseline) / (Maximum_value - Baseline))*10
+        Low_force_lim_s = ((Low_force_lim - Baseline)/(Maximum_value - Baseline))*10
+        High_force_lim_s = ((High_force_lim - Baseline) / (Maximum_value - Baseline))*10
+        Maximum_value_s = ((Maximum_value - Baseline) / (Maximum_value - Baseline))*10
+
+        """ FINAL VALUES """
+
+        Experiment.force_level = [Low_force_lvl_s, High_force_lvl_s]
+        Experiment.force_margin_f = [Low_force_lim_s, High_force_lim_s]
     else:
         #  Force levels (use standard force level)
         Experiment.force_level = [1.5, 2.5]
