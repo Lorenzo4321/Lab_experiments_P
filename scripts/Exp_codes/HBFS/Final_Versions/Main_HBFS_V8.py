@@ -610,12 +610,19 @@ class MotorReproductionTask(object):
         calibration = True
         while calibration:
             self.does_he_want_out()
-            force = between_process_force_list[-1]
+            # force = between_process_force_list[-1]
+            smoothed_signal = []
+            for i in range(window_size):
+                force = between_process_force_list[-1]
+                smoothed_force = smooth_signal(force)
+                smoothed_signal.append(smoothed_force)
+            # for i in range(window_size):
+            actual_force = smoothed_signal[-1]
             # actual_force = between_process_force_list[-1]
             reference_circle_size = stim_circle_size
-            actual_force = (force * Maximum_value_s) / force_level
-            if actual_force > Maximum_value_s:
-                actual_force = Maximum_value_s
+            actual_force = (actual_force * Maximum_value_s) / force_level
+            # if actual_force > Maximum_value_s:
+            #     actual_force = Maximum_value_s
             updated_circle_size = round(actual_force * (reference_circle_size/force_level))
             pygame.draw.circle(self.screen, DARK_GREY,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),

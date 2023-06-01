@@ -1,3 +1,7 @@
+
+MVC = multiply each final value of the subjects for the gain of the power supply.
+
+
 def smooth_signal(new_value):
     # Shift the buffer by one position to the left
     buffer[:-1] = buffer[1:]
