@@ -227,7 +227,7 @@ if not Only_visual and Ni_card is True:
 
 ##### Smooth the signal #####
 
-    window_size = 150
+    window_size = 100
     buffer = np.zeros(window_size)
 
     def smooth_signal(new_value):
