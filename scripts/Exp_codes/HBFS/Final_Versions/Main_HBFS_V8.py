@@ -773,15 +773,15 @@ class MotorReproductionTask(object):
             self.permanent_display()
             while calibration:
                 self.does_he_want_out()
-                # smoothed_signal = []
+                smoothed_signal = []
+                for i in range(window_size):
+                    force = between_process_force_list[-1]
+                    smoothed_force = smooth_signal(force)
+                    smoothed_signal.append(smoothed_force)
                 # for i in range(window_size):
-                #     force = between_process_force_list[-1]
-                #     smoothed_force = smooth_signal(force)
-                #     smoothed_signal.append(smoothed_force)
-                # # for i in range(window_size):
-                # actual_force = smoothed_signal
-                force = between_process_force_list[-1]
-                actual_force = (force - Baseline) / (Maximum_value - Baseline) * 10
+                actual_force = smoothed_signal
+                # force = between_process_force_list[-1]
+                # actual_force = (force - Baseline) / (Maximum_value - Baseline) * 10
                 if pylsl.local_clock() < time_cal_end:
                     self.does_he_want_out()
                     pygame.draw.circle(self.screen, Screen_Col,
