@@ -43,7 +43,7 @@ if Only_visual is False and Ni_card is True:
 Instructions = False
 MVC_mood = True
 Practice_1_mood = True
-Practice_2_mood = False
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -74,7 +74,7 @@ SILVER = (192,192,192)
 # Position
 Screen_Col = LIGHT_GREY
 text_color = WHITE
-stim_circle_size = 32
+stim_circle_size = 45
 fixation_size = 4
 fixation_length = 0.2
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
@@ -699,11 +699,11 @@ class MotorReproductionTask(object):
                            stim_circle_size - 1)
         pygame.draw.circle(self.screen, Screen_Col,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                           stim_circle_size + 29, width=24)
+                           stim_circle_size + 34, width=27)
         pygame.display.flip()
         pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                           stim_circle_size + 5, width=4)
+                           stim_circle_size + 7, width=6)
         pygame.display.flip()
 
     def stimuli_display(self, stim_nr, stim_side, mark):
