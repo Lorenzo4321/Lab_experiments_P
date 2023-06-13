@@ -93,10 +93,10 @@ jit_low = 1.5
 jit_high = 2
 
 # Force parameters
-level_of_force_1 = 9  # % of the MVC average
-level_of_force_2 = 20
+level_of_force_1 = 11  # % of the MVC average
+level_of_force_2 = 22
 lim_force_1 = 6
-lim_force_2 = 15
+lim_force_2 = 12
 
 #### Do not change #####
 force_increase_time = 2.5
@@ -402,21 +402,6 @@ class MotorReproductionTask(object):
                                         text_str_4='Try to reach it quickly and to maintain the red circle on the screen steady for as long as you can!',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-        # if practice_part == 3:
-        #     self.display_text_on_screen(text_str='Wonderful!',
-        #                                 text_str_2='Now we will make sure you can keep a stable force.',
-        #                                 text_str_5='press SPACE to continue')
-        #     self.wait_for_press()
-        #     self.display_text_on_screen(text_str='We will do the same thing, only if you slightly change the amount of force, part of the circle'
-        #                                 'will become red.',
-        #                                 text_str_2='If you put MORE force, the UPPER half will become red.',
-        #                                 text_str_3='If you put LESS force, the LOWER half will become red.',
-        #                                 text_str_5='press SPACE to continue')
-        #     self.wait_for_press()
-        #     self.display_text_on_screen(text_str='Try to stay as steady as possible.',
-        #                                 text_str_5='press SPACE to continue')
-        #     self.wait_for_press()
-        #     self.practice_force_calibration(practice_part=3)
 
         if practice_part == 5:
             self.display_text_on_screen(text_str='Amazing!',
@@ -604,7 +589,6 @@ class MotorReproductionTask(object):
     def practice_force_calibration(self, practice_part):
         self.permanent_display()
         force_level = self.force_level[1]
-        force_lim = self.force_margin_f[1]
         calibration = True
         while calibration:
             self.does_he_want_out()
@@ -624,54 +608,12 @@ class MotorReproductionTask(object):
                 pygame.draw.circle(self.screen, RED,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=1)
-                pygame.display.flip()
-                # if practice_part in [3]:
-                #     fixation_param = True
-                #     while fixation_param:
-                #         force = between_process_force_list[-1]
-                #         smoothed_signal2 = []
-                #         smoothed_force2 = smooth_signal(force)
-                #         smoothed_signal2.append(smoothed_force2)
-                #         actual_force = smoothed_signal2[-1]
-                #         if actual_force >= force_level + (force_level / 7 + force_lim):
-                #             self.permanent_display()
-                #             clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
-                #             self.screen.set_clip(clip)
-                #             pygame.draw.circle(self.screen, RED,
-                #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                #                                stim_circle_size)
-                #             self.screen.set_clip(None)
-                #             pygame.display.flip()
-                #             self.wait_code(0.8)
-                #             self.redo_trial = True
-                #             self.display_text_on_screen('Redo trial')
-                #             pygame.display.flip()
-                #             self.wait_code(2)
-                #             self.screen.fill(Screen_Col)
-                #             break
-                #         elif actual_force <= force_level - (force_level / 7 + force_lim):
-                #             self.permanent_display()
-                #             clip = pygame.Rect(
-                #                 (0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
-                #             self.screen.set_clip(clip)
-                #             pygame.draw.circle(self.screen, RED,
-                #                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                #                                stim_circle_size)
-                #             self.screen.set_clip(None)
-                #             pygame.display.flip()
-                #             self.wait_code(0.8)
-                #             self.redo_trial = True
-                #             self.display_text_on_screen('Redo trial')
-                #             pygame.display.flip()
-                #             self.wait_code(2)
-                #             self.screen.fill(Screen_Col)
-                #             smoothed_signal2 = []
-                #             break
+                # pygame.display.flip()
             elif practice_part in [2, 3] and actual_force < force_level - (force_level / 7) or actual_force > force_level + (force_level / 7):
                 pygame.draw.circle(self.screen, BLACK,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=1)
-                pygame.display.flip()
+                # pygame.display.flip()
 
     """ EXPERIMENT DEFINITIONS """
 
@@ -701,11 +643,11 @@ class MotorReproductionTask(object):
         pygame.draw.circle(self.screen, Screen_Col,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                            stim_circle_size + 75, width=60)
-        pygame.display.flip()
+        # pygame.display.flip()
         pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                            stim_circle_size + 15, width=15)
-        pygame.display.flip()
+        # pygame.display.flip()
 
     def stimuli_display(self, stim_nr, stim_side, mark):
 
@@ -722,13 +664,13 @@ class MotorReproductionTask(object):
         # show the stimulus
         if stim_side == "ons":
             if stim_nr == "stim_EI":
-                pygame.draw.circle(self.screen, BLACK,
+                pygame.draw.circle(self.screen, DARK_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=3)
+                                   stim_circle_size, width=4)
             else:
                 pygame.draw.circle(self.screen, DARK_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size,  width=3)
+                                   stim_circle_size,  width=4)
             if stim_nr == "stim_EI" and mark is True:
                 self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim1_ons'])
@@ -787,11 +729,11 @@ class MotorReproductionTask(object):
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        reference_circle_size - 1)
                     updated_circle_position = round(actual_force * (reference_circle_size / force_level))
+                    self.force_display()
                     pygame.draw.circle(self.screen, DARK_GREY,
                                        (self.screen.get_rect().centerx,
                                         self.screen.get_rect().centery - updated_circle_position), 5)
                     pygame.display.flip()
-                    self.force_display()
                 else:
                     if force_level - (force_level / 7) < actual_force < force_level + (force_level / 4):
                         pygame.draw.circle(self.screen, Screen_Col,
@@ -915,8 +857,6 @@ class MotorReproductionTask(object):
         self.practice_force_calibration(practice_part=1)
         self.practice_inst(practice_part=2)
         self.practice_force_calibration(practice_part=2)
-        # self.practice_inst(practice_part=3)
-        # self.practice_force_calibration(practice_part=3)
 
     def run_trial(self, T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr):
 
