@@ -798,10 +798,8 @@ class MotorReproductionTask(object):
 
             if foreperiod is not False:
                 if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
-                    # smoothed_signal.clear()
                     response_flag = True
                 elif pylsl.local_clock() - self.new_clock > foreperiod + response_window:
-                    # smoothed_signal.clear()
                     print(pylsl.local_clock() - self.new_clock)
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
