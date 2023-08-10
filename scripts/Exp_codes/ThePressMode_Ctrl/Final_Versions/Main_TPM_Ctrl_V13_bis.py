@@ -600,7 +600,9 @@ class MotorReproductionTask(object):
             pygame.display.flip()
             self.wait_code(0.08)
         # [x for x in MVC_press if x > MVC_threshold]
-        self.subj_MVC.append(np.mean(mvc_press))
+        # self.subj_MVC.append(np.mean(mvc_press))
+        self.subj_MVC.append(np.max(mvc_press)) # Use the maximum value
+
 
     def mvc_trial(self, mcv_trial_num):
         self.does_he_want_out()
@@ -808,32 +810,26 @@ class MotorReproductionTask(object):
                 self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
         else:
             while calibration:
-                # # ------ NO FORCE ------ #
-                # self.does_he_want_out()
-                # force = between_process_force_list[-1]
-                # if force_lvl == self.force_level[0]:
-                #     if force > self.force_margin_nf:
-                #         break
-                # else:  # ------ FORCE ------ #
-                #     if force <= self.force_level[1] - self.force_margin_f:
-                #         break
+                for event in pygame.event.get():
+                    if event.type == pygame.KEYDOWN:
+                        if event.key == pygame.K_a:  # RESPONSE
+                                # create the stimulus
+                                pygame.draw.circle(self.screen, col_cal_end,
+                                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                                   stim_circle_size)
+                                pygame.display.flip()
 
-            # create the stimulus
-            pygame.draw.circle(self.screen, col_cal_end,
-                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                               stim_circle_size)
-            pygame.display.flip()
+                                if mark is True:
+                                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                                self.wait_code(Stimulus_length)
+                                self.screen.fill(Screen_Col)
+                                pygame.display.flip()
+                                if mark is True:
+                                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                                # response window
 
-            if mark is True:
-                self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-            self.wait_code(Stimulus_length)
-            self.screen.fill(Screen_Col)
-            pygame.display.flip()
-            if mark is True:
-                self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-            # response window
             self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
 
     def wait_code(self, wait_period, force_condition=0, indicator=False, foreperiod=False):
@@ -946,26 +942,6 @@ class MotorReproductionTask(object):
         self.practice_force_calibration(practice_part=1)
         self.practice_inst(practice_part=2)
         self.practice_force_calibration(practice_part=2)
-        self.practice_inst(practice_part=3)
-        self.practice_force_calibration(practice_part=3)
-        self.practice_inst(practice_part=4)
-
-        for c in range(trial_pr_comp):
-            pygame.event.clear()
-            force_lvl = self.force_level[1]
-            pr_SOA = 2.5
-            PreStim = 1.5
-            self.display_text_on_screen("Press")
-            self.wait_code(0.6)
-            self.force_calibration(1, force_lvl,  pr_SOA, False, PreStim)
-            self.wait_code(1)
-            self.stimuli_display(1, False)
-            self.wait_code(pr_SOA)
-            self.stimuli_display(2, False)
-            self.wait_code(1.5)
-            self.stimuli_display(3, False)
-            self.force_calibration(2, force_lvl, pr_SOA, False, PreStim)
-            self.wait_code(2)
 
     def run_trial(self, T_SOA, Pre_fix_Stim, force_lvl, force_lim, Feed_back, Trial_nr, Pr):
 
