@@ -20,8 +20,8 @@ EEG_laptop = True
 
 # Paths programs needed
 LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts" \
-                   r"\LabRec\LabRecorder_Disp2_TPM.lnk"
-Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
+                   r"\LabRec\LabRecorder_Disp2_TPM_Ctrl.lnk"
+Keyboard_path = r"c:\Users\owner\Documents\Experiments\labstreaminglayer_FINAL\Apps\Input-1.15.0-Win_amd64\Input\Keyboard.exe"
 csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                    r"\TPM\CSV\\"
 csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\TPM\Main\CSV\\"
@@ -42,9 +42,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+MVC_mood = False
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -171,6 +171,10 @@ def pool_creation():
             force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool_PR.shape[1]),
                                    Experiment.force_level[1])
             force_pool_PR = np.vstack((force_pool_2, force_pool_1))
+            lim_force_pool_PR = np.random.randn(*force_pool_PR.shape)
+            lim_force_pool_PR[:, :] = force_pool_PR[:, :]
+            lim_force_pool_PR[lim_force_pool_PR == Experiment.force_level[0]] = Experiment.force_margin_f[0]
+            lim_force_pool_PR[lim_force_pool_PR == Experiment.force_level[1]] = Experiment.force_margin_f[1]
             Pre_Fix_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_Fix_stim_ITI_PR = np.reshape(Pre_Fix_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
         else:
@@ -188,6 +192,10 @@ def pool_creation():
                                    Experiment.force_level[1])
             force_pool = np.vstack((force_pool_1, force_pool_2))
             np.random.shuffle(force_pool)
+            lim_force_pool = np.random.randn(*force_pool.shape)
+            lim_force_pool[:, :] = force_pool[:, :]
+            lim_force_pool[lim_force_pool == Experiment.force_level[0]] = Experiment.force_margin_f[0]
+            lim_force_pool[lim_force_pool == Experiment.force_level[1]] = Experiment.force_margin_f[1]
             Pre_Fix_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
             Pre_Fix_stim_ITI = np.reshape(Pre_Fix_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
 
@@ -950,9 +958,9 @@ class MotorReproductionTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
 
         if Pr == 0:
-            self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(0)
+            self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(Pr)
         else:
-            self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
+            self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(Pr)
 
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(T_SOA)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_lvl)
@@ -1033,9 +1041,9 @@ if __name__ == '__main__':
 
     if not Only_visual:
         if Display2_pc is True:
-            app = App(LabRecorder_path, "", Ni_collect_process)
+            app = App(LabRecorder_path, Keyboard_path, Ni_collect_process)
         else:
-            app = App(LabRecorder_path, "", Ni_collect_process)
+            app = App(LabRecorder_path, Keyboard_path, Ni_collect_process)
 
         app.root.mainloop()
 
@@ -1127,8 +1135,9 @@ if __name__ == '__main__':
                 trial_SOA = intervals_pool_PR[Active_Block][Active_trial]
                 Trial_Pre_fix_Stim = Pre_Fix_stim_ITI_PR[Active_Block][Active_trial]
                 Trial_force = force_pool_PR[Active_Block][Active_trial]
+                # Trial_force_lim = lim_force_pool_PR[Active_Block][Active_trial]
                 Trial_feed = Feedback
-                Experiment.run_trial(trial_SOA, Trial_Pre_fix_Stim, Trial_force, Trial_feed, Active_trial, Practice)
+                Experiment.run_trial(trial_SOA, Trial_Pre_fix_Stim, Trial_force, Trial_force_lim, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
             if Active_Block == len(intervals_pool_PR) - 1:
@@ -1158,8 +1167,9 @@ if __name__ == '__main__':
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
                 Trial_Pre_fix_Stim = Pre_Fix_stim_ITI[Active_Block][Active_trial]
                 Trial_force = force_pool[Active_Block][Active_trial]
+                # Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
                 Trial_feed = Feedback
-                Experiment.run_trial(trial_SOA, Trial_Pre_fix_Stim, Trial_force, Trial_feed, Active_trial, Practice)
+                Experiment.run_trial(trial_SOA, Trial_Pre_fix_Stim, Trial_force, Trial_force_lim, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
 
