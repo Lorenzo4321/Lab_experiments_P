@@ -1,2 +1,5 @@
-Trial,Practice,Foreperiod,force_lvl,Feedback,trial_start
-1.0,0,3,2,[1],483370.7375391
+Trial,Practice,Foreperiod,force_lvl,Feedback,trial_start,trial_end,bad_trial
+1.0,0,3,2,[1],493573.950851,493581.1593999,1.0
+2.0,0,3,2,[1],493581.1604594,493588.3678076,1.0
+3.0,0,3,2,[1],493588.3685232,493595.5764367,1.0
+4.0,0,3,2,[1],493595.5771642,,
