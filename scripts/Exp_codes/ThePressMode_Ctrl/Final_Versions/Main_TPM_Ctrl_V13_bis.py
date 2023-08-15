@@ -41,7 +41,7 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = True
+Instructions = False
 MVC_mood = False
 Practice_1_mood = False
 Practice_2_mood = False
@@ -119,14 +119,18 @@ response_window = 4
 # seconds to wait before restart each block
 Wait_blocks = 15
 
+#### Do not change #####
+force_increase_time = 2.5
+
+
 #########
 #################
 
 # Experimental arrays
 force_pool = []
 force_pool_PR = []
-# lim_force_pool = []
-# lim_force_pool_PR = []
+lim_force_pool = []
+lim_force_pool_PR = []
 intervals_pool_PR = []
 Pre_Fix_stim_ITI_PR = []
 Pre_Fix_stim_ITI = []
@@ -137,6 +141,8 @@ nr_blocks = []
 def pool_creation():
     global force_pool
     global force_pool_PR
+    global lim_force_pool
+    global lim_force_pool_PR
     global intervals_pool_PR
     global Pre_Fix_stim_ITI_PR
     global Pre_Fix_stim_ITI
@@ -256,6 +262,23 @@ if not Only_visual and Ni_card is True:
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
+
+##### Smooth the signal #####
+
+    window_size = 15
+    buffer = np.zeros(window_size)
+
+    def smooth_signal(new_value):
+
+        # Shift the buffer by one position to the left
+        buffer[:-1] = buffer[1:]
+
+        # Add the new value to the buffer
+        buffer[-1] = new_value
+
+        # Compute the rolling average
+        smoothed_value = np.mean(buffer)
+        return smoothed_value
 
 
 class MotorReproductionTask(object):
@@ -684,6 +707,24 @@ class MotorReproductionTask(object):
                            width=1)
         pygame.display.flip()
 
+    def force_display(self):
+        """
+        Displays a fixation dot.
+        :return:
+        """
+        pygame.event.clear()
+        pygame.draw.circle(self.screen, Screen_Col,
+                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                           stim_circle_size - 2)
+        pygame.draw.circle(self.screen, Screen_Col,
+                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                           stim_circle_size + 75, width=60)
+        # pygame.display.flip()
+        pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
+                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                           stim_circle_size + 15, width=15)
+        # pygame.display.flip()
+
     def stimuli_display(self, stim_nr, mark, stim_EI=BLACK, stim_RI=LIGHT_LIGHT_GREY):
 
         """
@@ -736,7 +777,7 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, zone, force_lvl, SOA, mark, Pre_fix_Stim, col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
+    def force_calibration(self, zone, force_level, SOA, mark,  col_cal_start=RED, col_cal_end=LIGHT_LIGHT_GREY):
 
         """
         :return:
@@ -756,7 +797,7 @@ class MotorReproductionTask(object):
                 self.does_he_want_out()
                 time_cal_on = pylsl.local_clock() - time_cal_start
                 # ------ FORCE ------ #
-                if force_lvl > 0:
+                if force_level > 0:
                     self.does_he_want_out()
                     smoothed_signal = []
                     force = between_process_force_list[-1]
@@ -1107,8 +1148,8 @@ if __name__ == '__main__':
     else:
         #  Force levels (use standard force level)
         Experiment.force_level = [0, 2]
-        Experiment.force_margin_f = 1
-        Experiment.force_margin_nf = 0.5
+        Experiment.force_margin_f = [0.5, 1]
+        # Experiment.force_margin_nf = 0.5
 
     '''
       ##### Trials pool creation #######
@@ -1135,7 +1176,7 @@ if __name__ == '__main__':
                 trial_SOA = intervals_pool_PR[Active_Block][Active_trial]
                 Trial_Pre_fix_Stim = Pre_Fix_stim_ITI_PR[Active_Block][Active_trial]
                 Trial_force = force_pool_PR[Active_Block][Active_trial]
-                # Trial_force_lim = lim_force_pool_PR[Active_Block][Active_trial]
+                Trial_force_lim = lim_force_pool_PR[Active_Block][Active_trial]
                 Trial_feed = Feedback
                 Experiment.run_trial(trial_SOA, Trial_Pre_fix_Stim, Trial_force, Trial_force_lim, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
@@ -1167,7 +1208,7 @@ if __name__ == '__main__':
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
                 Trial_Pre_fix_Stim = Pre_Fix_stim_ITI[Active_Block][Active_trial]
                 Trial_force = force_pool[Active_Block][Active_trial]
-                # Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
+                Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
                 Trial_feed = Feedback
                 Experiment.run_trial(trial_SOA, Trial_Pre_fix_Stim, Trial_force, Trial_force_lim, Trial_feed, Active_trial, Practice)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
