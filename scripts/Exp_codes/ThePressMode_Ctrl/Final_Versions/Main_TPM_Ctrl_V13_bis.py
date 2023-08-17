@@ -72,7 +72,8 @@ LIGHT_BLUE = (0, 255, 255)
 # Position
 Screen_Col = LIGHT_GREY
 text_color = WHITE
-stim_circle_size = 45
+stim_circle_size = 35
+per_circle_size = 45
 fixation_size = 4
 fixation_length = 0.2
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
@@ -161,7 +162,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 18  # ONLY ODD NUMBER
+            nr_blocks = 9  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -669,7 +670,7 @@ class MotorReproductionTask(object):
             smoothed_force = smooth_signal(force)
             smoothed_signal.append(smoothed_force)
             actual_force = smoothed_signal[-1]
-            reference_circle_size = stim_circle_size
+            reference_circle_size = per_circle_size
             updated_circle_position = round(actual_force * (reference_circle_size / force_level))
             pygame.draw.circle(self.screen, DARK_GREY,
                                (self.screen.get_rect().centerx,
@@ -681,18 +682,18 @@ class MotorReproductionTask(object):
                     force_level / 7):
                 pygame.draw.circle(self.screen, RED,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=1)
+                                   per_circle_size, width=1)
                 # pygame.display.flip()
             elif practice_part in [2, 3] and actual_force < force_level - (
                     force_level / 7) or actual_force > force_level + (force_level / 7):
                 pygame.draw.circle(self.screen, BLACK,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=1)
+                                   per_circle_size, width=1)
                 # pygame.display.flip()
 
     """ EXPERIMENT DEFINITIONS """
 
-    def permanent_display(self, color_circle=Permanent_color, size_circle=stim_circle_size):
+    def permanent_display(self, color_circle=Permanent_color, size_circle=per_circle_size):
         """
         Displays a fixation dot.
         :param color_circle:
@@ -715,14 +716,14 @@ class MotorReproductionTask(object):
         pygame.event.clear()
         pygame.draw.circle(self.screen, Screen_Col,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                           stim_circle_size - 2)
+                           per_circle_size - 2)
         pygame.draw.circle(self.screen, Screen_Col,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                           stim_circle_size + 75, width=60)
+                           per_circle_size + 75, width=60)
         # pygame.display.flip()
         pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                           stim_circle_size + 15, width=15)
+                           per_circle_size + 15, width=15)
         # pygame.display.flip()
 
     def stimuli_display(self, stim_nr, mark, stim_EI=BLACK, stim_RI=LIGHT_LIGHT_GREY):
