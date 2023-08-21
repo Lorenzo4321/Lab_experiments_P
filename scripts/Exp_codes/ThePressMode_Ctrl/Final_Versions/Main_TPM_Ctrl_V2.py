@@ -815,11 +815,6 @@ class MotorReproductionTask(object):
                         pygame.display.flip()
                     else:
                         if force_level - (force_level / 7) < actual_force < force_level + (force_level / 4):
-                            # # create the stimulus
-                            # pygame.draw.circle(self.screen, col_cal_start,
-                            #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                            #                    fixation_size)
-                            # pygame.display.flip()
                             if mark is True:
                                 self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                                 self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
@@ -856,11 +851,6 @@ class MotorReproductionTask(object):
                     pygame.display.flip()
                     self.does_he_want_out()
                     if pylsl.local_clock() > time_cal_end:
-                        # create the stimulus
-                        # pygame.draw.circle(self.screen, col_cal_start,
-                        #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                        #                    fixation_size)
-                        # pygame.display.flip()
                         if mark is True:
                             self.trigg_outlet.push_sample(['stim_cal_start_ons'])
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
