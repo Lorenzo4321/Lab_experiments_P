@@ -667,7 +667,7 @@ class MotorReproductionTask(object):
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=4)
             else:
-                pygame.draw.circle(self.screen, LIGHT_GREY,
+                pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size,  width=5)
             if stim_nr == "stim_EI" and mark is True:
