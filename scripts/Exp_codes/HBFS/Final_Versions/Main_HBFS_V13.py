@@ -41,7 +41,7 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = False
+Instructions = True
 MVC_mood = False
 Practice_1_mood = False
 Practice_2_mood = False
@@ -89,7 +89,7 @@ Feedback = [1]
 jit_low = 1.2
 jit_high = 1.5
 
-gap_time = 0.5
+gap_time = 1.5
 
 # Force parameters
 level_of_force_1 = 11  # % of the MVC average
@@ -157,7 +157,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 20  # ONLY ODD NUMBER
+            nr_blocks = 2  # ONLY ODD NUMBER
 
         if n == 0:
             ''' PRACTICE '''
@@ -899,7 +899,7 @@ class MotorReproductionTask(object):
         self.practice_inst(practice_part=2)
         self.practice_force_calibration(practice_part=2)
 
-    def run_trial(self, T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr):
+    def run_trial(self, T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr, Curr_block):
 
         self.does_he_want_out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
@@ -914,19 +914,20 @@ class MotorReproductionTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_level)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lim'] = str(force_lim)
         self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
+        self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Curr_block)
 
         # ------- TRIAL STARTS --------- #
         self.CSV_df_local.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
         self.wait_code(0.4)
         # which level of force to use
-        if Trial_nr == 0:
-            if force_level == self.force_level[0]:
-                self.display_text_on_screen(text_str='LOW FORCE')
-                self.wait_code(0.8)
-            else:
-                self.display_text_on_screen(text_str='HIGH FORCE')
-                self.wait_code(0.8)
+        # if Trial_nr == 0:
+        #     if force_level == self.force_level[0]:
+        #         self.display_text_on_screen(text_str='LOW FORCE')
+        #         self.wait_code(0.8)
+        #     else:
+        #         self.display_text_on_screen(text_str='HIGH FORCE')
+        #         self.wait_code(0.8)
 
         self.display_text_on_screen(text_str='Ready?')
         self.wait_code(0.8)
@@ -951,10 +952,10 @@ class MotorReproductionTask(object):
                             if not Only_visual:
                                 # Force calibration end
                                 self.force_calibration(2, force_level, T_SOA, True)
+                                # self.wait_code(after_response_time, indicator=True, foreperiod=T_SOA, K_press=False)
                                 if not self.redo_trial:
                                     self.stimuli_display("stim_RI", "ons", True)
 
-                                # self.stimuli_display("stim_RI", "offs", True)
 
             # release finger
             self.display_text_on_screen(text_str='RELEASE')
@@ -965,7 +966,7 @@ class MotorReproductionTask(object):
                 self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
-                self.run_trial(T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr)
+                self.run_trial(T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr, Curr_block)
                 self.wait_code(0.4)
             else:
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
@@ -1111,7 +1112,7 @@ if __name__ == '__main__':
                 Trial_force_lim = lim_force_pool_PR[Active_Block][Active_trial]
                 Trial_feed = Feedback
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial,
-                                     Practice)
+                                     Practice, 0)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
 
@@ -1145,7 +1146,7 @@ if __name__ == '__main__':
                 Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
                 Trial_feed = Feedback
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial,
-                                     Practice)
+                                     Practice, Nr_curr_block + 1)
                 # Save CSV
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
