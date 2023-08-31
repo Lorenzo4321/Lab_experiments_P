@@ -21,7 +21,7 @@ EEG_laptop = True
 # Paths programs needed
 LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts" \
                    r"\LabRec\LabRecorder_Disp2_HBFS.lnk"
-Keyboard_path = r"c:\Users\owner\labstreaminglayer\Apps\Keyboard\Keyboard.exe"
+Keyboard_path = r"c:\Users\owner\Documents\Experiments\labstreaminglayer_FINAL\Apps\Input-1.15.0-Win_amd64\Input\Keyboard.exe"
 csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                    r"\HBFS\CSV\\"
 csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
@@ -224,10 +224,12 @@ if not Only_visual and Ni_card is True:
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
 
-##### Smooth the signal #####
+
+    ##### Smooth the signal #####
 
     window_size = 15
     buffer = np.zeros(window_size)
+
 
     def smooth_signal(new_value):
 
@@ -368,12 +370,14 @@ class MotorReproductionTask(object):
                                     text_str_3='You should try to reach the top of the bar!',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(text_str='When the bar is gone, you will have 7 second of a relaxation. After that, a new trial will start.',
-                                    text_str_2='You will perform 3 trials in total.',
-                                    text_str_5='To continue, press SPACE')
+        self.display_text_on_screen(
+            text_str='When the bar is gone, you will have 7 second of a relaxation. After that, a new trial will start.',
+            text_str_2='You will perform 3 trials in total.',
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(text_str='Remember, press for all the period in which the bar will appear on the screen.',
-                                    text_str_5='To start the test, press SPACE')
+        self.display_text_on_screen(
+            text_str='Remember, press for all the period in which the bar will appear on the screen.',
+            text_str_5='To start the test, press SPACE')
         self.wait_for_press()
 
     def practice_inst(self, practice_part):
@@ -382,13 +386,15 @@ class MotorReproductionTask(object):
             self.display_text_on_screen(text_str='We will start with a short practice.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='First, we will get familiar with the force element of the experiment.',
-                                        text_str_5='press SPACE to continue')
+            self.display_text_on_screen(
+                text_str='First, we will get familiar with the force element of the experiment.',
+                text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='You will see a black empty circle in the center of the screen, with a white surround.',
-                                        text_str_2='While you press on the sensor, a small gray dot will increase in position',
-                                        text_str_3='Try to stay inside the white layer!',
-                                        text_str_5='press SPACE to continue')
+            self.display_text_on_screen(
+                text_str='You will see a black empty circle in the center of the screen, with a white surround.',
+                text_str_2='While you press on the sensor, a small gray dot will increase in position',
+                text_str_3='Try to stay inside the white layer!',
+                text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='Lets try it out! play around with the pressure on the sensor.',
                                         text_str_5='press SPACE to continue')
@@ -416,15 +422,17 @@ class MotorReproductionTask(object):
                                         text_str_4='Remember, during this period you are still maintaining the force as stable as possible.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='What you need to do is to REPRODUCE THE LENGTH OF THE THICK BLACK CIRCLE.',
-                                        text_str_2='After the black circle, you will see respectively another gap period and LIGHT GREY CIRCLE.',
-                                        text_str_3='Start considering the time from the onset of the LIGHT GREY CIRCLE.',
-                                        text_str_5='press SPACE to continue')
+            self.display_text_on_screen(
+                text_str='What you need to do is to REPRODUCE THE LENGTH OF THE THICK BLACK CIRCLE.',
+                text_str_2='After the black circle, you will see respectively another gap period and LIGHT GREY CIRCLE.',
+                text_str_3='Start considering the time from the onset of the LIGHT GREY CIRCLE.',
+                text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='When you think the same amount of the length of the thick black circle has passed, RELEASE THE SENSOR COMPLETELY.',
-                                        text_str_3='Try to keep the force as stable as possible until the moment you will release.',
-                                        text_str_4='Do not put force during the releasing, imagine to just relax the muscles.',
-                                        text_str_5='press SPACE to continue')
+            self.display_text_on_screen(
+                text_str='When you think the same amount of the length of the thick black circle has passed, RELEASE THE SENSOR COMPLETELY.',
+                text_str_3='Try to keep the force as stable as possible until the moment you will release.',
+                text_str_4='Do not put force during the releasing, imagine to just relax the muscles.',
+                text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(text_str='IMPORTANT!',
                                         text_str_2='1) if you will not maintain the force stable, you will get an error.',
@@ -597,18 +605,21 @@ class MotorReproductionTask(object):
             smoothed_signal.append(smoothed_force)
             actual_force = smoothed_signal[-1]
             reference_circle_size = stim_circle_size
-            updated_circle_position = round(actual_force * (reference_circle_size/force_level))
+            updated_circle_position = round(actual_force * (reference_circle_size / force_level))
             pygame.draw.circle(self.screen, DARK_GREY,
-                               (self.screen.get_rect().centerx, self.screen.get_rect().centery - updated_circle_position), 5)
+                               (self.screen.get_rect().centerx,
+                                self.screen.get_rect().centery - updated_circle_position), 5)
             pygame.display.flip()
             self.force_display()
             calibration = self.does_he_want_out(manual=True)
-            if practice_part in [2, 3] and force_level - (force_level / 7) < actual_force < force_level + (force_level / 7):
+            if practice_part in [2, 3] and force_level - (force_level / 7) < actual_force < force_level + (
+                    force_level / 7):
                 pygame.draw.circle(self.screen, RED,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=1)
                 # pygame.display.flip()
-            elif practice_part in [2, 3] and actual_force < force_level - (force_level / 7) or actual_force > force_level + (force_level / 7):
+            elif practice_part in [2, 3] and actual_force < force_level - (
+                    force_level / 7) or actual_force > force_level + (force_level / 7):
                 pygame.draw.circle(self.screen, BLACK,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=1)
@@ -642,19 +653,16 @@ class MotorReproductionTask(object):
         pygame.draw.circle(self.screen, Screen_Col,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                            stim_circle_size + 75, width=60)
-        # pygame.display.flip()
         pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                            stim_circle_size + 15, width=15)
-        # pygame.display.flip()
 
     def stimuli_display(self, stim_nr, stim_side, mark):
 
         """
         Displays the stimuli on screen.
+        :param stim_side:
         :param mark:
-        :param stim_RI:
-        :param stim_EI:
         :param stim_nr:
         :return:
         """
@@ -669,7 +677,7 @@ class MotorReproductionTask(object):
             else:
                 pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size,  width=5)
+                                   stim_circle_size, width=5)
             if stim_nr == "stim_EI" and mark is True:
                 self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim1_ons'])
@@ -680,15 +688,6 @@ class MotorReproductionTask(object):
                     self.trigg_outlet.push_sample(['stim2_ons'])
             pygame.display.flip()
         else:
-            if stim_nr == "stim_EI":
-                pygame.draw.circle(self.screen, BLACK,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=4)
-            else:
-                pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size,  width=5)
-
             if stim_nr == "stim_EI" and mark is True:
                 self.permanent_display()
                 self.CSV_df_local.loc[self.total_trial_num, 'stim1_offs'] = pylsl.local_clock()
@@ -705,7 +704,8 @@ class MotorReproductionTask(object):
         #####################
         '''
 
-    def force_calibration(self, zone, force_level, force_limit, SOA, mark, pr_cal=False):
+    # def force_calibration(self, zone, force_level, SOA, mark, pr_cal=False):
+    def force_calibration(self, zone, force_level, SOA, mark, pr_cal=False):
 
         """
         :return:
@@ -721,6 +721,9 @@ class MotorReproductionTask(object):
                            (self.screen.get_rect().centerx,
                             self.screen.get_rect().centery - updated_circle_position), 5)
 
+        # calibration parameters
+        Low_cal_lim = force_level - (force_level / 7)
+        High_cal_lim = force_level + (force_level / 4)
         if zone == 1:
             self.permanent_display()
             while calibration:
@@ -746,17 +749,12 @@ class MotorReproductionTask(object):
                                         self.screen.get_rect().centery - updated_circle_position), 5)
                     pygame.display.flip()
                 else:
-                    if force_level - (force_level / 7) < actual_force < force_level + (force_level / 4):
+                    if Low_cal_lim < actual_force < High_cal_lim:
                         pygame.draw.circle(self.screen, Screen_Col,
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                            stim_circle_size - 1)
                         pygame.display.flip()
-                        # if mark is True:
-                        #     self.trigg_outlet.push_sample(['stim_cal_start_ons'])
-                        #     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
-                        # pygame.display.flip()
-                        # self.wait_code(fixation_length)
-                        # self.permanent_display()
+                        self.permanent_display()
                         if mark is True:
                             self.trigg_outlet.push_sample(['stim_cal_start_offs'])
                             self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
@@ -770,10 +768,10 @@ class MotorReproductionTask(object):
                             self.redo_trial = True
                             break
         else:
+            K_press = False
             while calibration:
-                K_press = False
                 self.does_he_want_out()
-                # pygame.event.clear()
+                pygame.event.clear()
                 for event in pygame.event.get():
                     if event.type == pygame.KEYDOWN:
                         if event.key == pygame.K_a:  # RESPONSE
@@ -781,21 +779,11 @@ class MotorReproductionTask(object):
                             # stimulus offset
                             self.screen.fill(Screen_Col)
                             pygame.display.flip()
-                            # if mark is True:
-                            #     self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                            #     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                            # self.wait_code(Stimulus_length)
-                            # self.screen.fill(Screen_Col)
-                            # pygame.display.flip()
-                            # if mark is True:
-                            #     self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                            #     self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-
                             calibration = False
+            # response window
+            self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
 
-            self.wait_code(after_response_time, indicator=True, foreperiod=SOA, K_press=False)
-
-    def wait_code(self, wait_period, force_level=0, force_limit=0, indicator=False, foreperiod=False, K_press=False):
+    def wait_code(self, wait_period, force_level=0, force_limit=0, indicator=False, foreperiod=False):
         response_flag = False
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
@@ -805,14 +793,13 @@ class MotorReproductionTask(object):
             in case it is the response of the participant, we don't want to give him a notice that the force was too low 
             and make him redo the trial.
           -  the response_flag ensures that if a drop comes after 0.5 time of the foreperiod time then it is a valid 
-            response,
-            and eliminates the warning and redoing of the trial.
+            response, and eliminates the warning and redoing of the trial.
             The response_flag is False by default. only when it is the response window, which means there is a value in 
             the foreperiod
             (foreperiod != False) this will happen.
             '''
 
-            if K_press is True:
+            if foreperiod is not False:
                 if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
                     response_flag = True
                 elif pylsl.local_clock() - self.new_clock > foreperiod + response_window:
@@ -824,46 +811,59 @@ class MotorReproductionTask(object):
                                                 text_str_2='stay inside the response window')
                     self.wait_code(1)
                     break
-            else:
-                if indicator is True and response_flag is False:
 
-                    actual_force = between_process_force_list[-1]
-                    if actual_force >= force_level + force_limit:
-                        self.permanent_display()
-                        clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
-                        self.screen.set_clip(clip)
-                        pygame.draw.circle(self.screen, RED,
-                                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                           stim_circle_size)
-                        self.screen.set_clip(None)
-                        pygame.display.flip()
-                        self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                        self.wait_code(0.2)
-                        self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                        self.redo_trial = True
-                        self.display_text_on_screen('Redo trial')
-                        self.wait_code(1)
-                        break
-                    elif actual_force <= force_level - force_limit:
-                        self.permanent_display()
-                        clip = pygame.Rect((0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
-                        self.screen.set_clip(clip)
-                        pygame.draw.circle(self.screen, RED,
-                                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                           stim_circle_size)
-                        self.screen.set_clip(None)
-                        pygame.display.flip()
-                        self.trigg_outlet.push_sample(['stim_cal_end_ons'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
-                        self.wait_code(0.2)
-                        self.trigg_outlet.push_sample(['stim_cal_end_offs'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
-                        self.redo_trial = True
-                        self.display_text_on_screen('Redo trial')
-                        self.wait_code(1)
-                        break
+            # if K_press is True:
+            #     if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
+            #         # response_flag = True
+            #         break
+            #     elif pylsl.local_clock() - self.new_clock > foreperiod + response_window:
+            #         self.screen.fill(Screen_Col)
+            #         pygame.display.flip()
+            #         self.redo_trial = True
+            #         self.display_text_on_screen(text_str='TOO SLOW!',
+            #                                     text_str_2='stay inside the response window')
+            #         self.wait_code(1)
+            #         break
+            # else:
+            if indicator is True and response_flag is False:
+                actual_force = between_process_force_list[-1]
+                if actual_force >= force_level + force_limit:
+                    self.permanent_display()
+                    clip = pygame.Rect((0, 0, self.screen.get_width(), self.screen.get_height() // 2))
+                    self.screen.set_clip(clip)
+                    pygame.draw.circle(self.screen, RED,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size)
+                    self.screen.set_clip(None)
+                    pygame.display.flip()
+                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                    self.wait_code(0.2)
+                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                    self.redo_trial = True
+                    self.display_text_on_screen('Redo trial')
+                    self.wait_code(1)
+                    break
+                elif actual_force <= force_level - force_limit:
+                    self.permanent_display()
+                    clip = pygame.Rect(
+                        (0, self.screen_centery, self.screen.get_width(), self.screen.get_height() // 2))
+                    self.screen.set_clip(clip)
+                    pygame.draw.circle(self.screen, RED,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size)
+                    self.screen.set_clip(None)
+                    pygame.display.flip()
+                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                    self.wait_code(0.2)
+                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
+                    self.redo_trial = True
+                    self.display_text_on_screen('Redo trial')
+                    self.wait_code(1)
+                    break
 
     def practice_2(self):
 
@@ -907,7 +907,7 @@ class MotorReproductionTask(object):
         self.permanent_display()
         if not Only_visual:
             # Force calibration start
-            self.force_calibration(1, force_level, force_lim, T_SOA, True)
+            self.force_calibration(1, force_level, T_SOA, True)
             if not self.redo_trial:
                 # First gap (before the 1st stimulus)
                 self.wait_code(PreStim, force_level, force_lim, indicator=True)
@@ -923,8 +923,15 @@ class MotorReproductionTask(object):
                             self.stimuli_display("stim_RI", "ons", True)
                             if not Only_visual:
                                 # Force calibration end
-                                self.force_calibration(2, force_level, force_lim, T_SOA, True)
-                                self.stimuli_display("stim_RI", "offs", True)
+                                self.force_calibration(2, force_level, T_SOA, True)
+                                if not self.redo_trial:
+                                    self.stimuli_display("stim_RI", "ons", True)
+
+                                # self.stimuli_display("stim_RI", "offs", True)
+
+            # release finger
+            self.display_text_on_screen(text_str='RELEASE')
+            self.wait_code(0.6)
 
             if self.redo_trial:
                 self.redo_trial = False
@@ -956,9 +963,9 @@ if __name__ == '__main__':
 
     if not Only_visual:
         if Display2_pc is True:
-            app = App(LabRecorder_path, "", Ni_collect_process)
+            app = App(LabRecorder_path, Keyboard_path, Ni_collect_process)
         else:
-            app = App(LabRecorder_path, "", Ni_collect_process)
+            app = App(LabRecorder_path, Keyboard_path, Ni_collect_process)
 
         app.root.mainloop()
 
@@ -1024,10 +1031,10 @@ if __name__ == '__main__':
         #
         """ Here are set the force parameters for the experiment """
         Baseline = 0
-        Low_force_lvl = (Experiment.subj_MVC_mean * level_of_force_1)/100
-        High_force_lvl = (Experiment.subj_MVC_mean * level_of_force_2)/100
-        Low_force_lim = (Experiment.subj_MVC_mean * lim_force_1)/100
-        High_force_lim = (Experiment.subj_MVC_mean * lim_force_2)/100
+        Low_force_lvl = (Experiment.subj_MVC_mean * level_of_force_1) / 100
+        High_force_lvl = (Experiment.subj_MVC_mean * level_of_force_2) / 100
+        Low_force_lim = (Experiment.subj_MVC_mean * lim_force_1) / 100
+        High_force_lim = (Experiment.subj_MVC_mean * lim_force_2) / 100
         Maximum_value = Experiment.subj_MVC_mean  # detect maximum voltage
 
         """ IMPORTANT!!! Scale the value to have the same level of difficulty in performing the experiment 
@@ -1046,7 +1053,7 @@ if __name__ == '__main__':
         Experiment.force_margin_f = [Low_force_lim, High_force_lim]
     else:
         #  Force levels (use standard force level)
-        Experiment.force_level = [1, 1.5]
+        Experiment.force_level = [0.6, 0.8]
         Experiment.force_margin_f = [0.5, 0.7]
 
     '''
@@ -1076,8 +1083,10 @@ if __name__ == '__main__':
                 Trial_force = force_pool_PR[Active_Block][Active_trial]
                 Trial_force_lim = lim_force_pool_PR[Active_Block][Active_trial]
                 Trial_feed = Feedback
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial, Practice)
-                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial,
+                                     Practice)
+                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                               index=False)
 
             if Active_Block == len(intervals_pool_PR) - 1:
                 Experiment.practice_inst(practice_part=7)
@@ -1108,9 +1117,11 @@ if __name__ == '__main__':
                 Trial_force = force_pool[Active_Block][Active_trial]
                 Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
                 Trial_feed = Feedback
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial, Practice)
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial,
+                                     Practice)
                 # Save CSV
-                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                               index=False)
                 # Rearrange CSV
                 # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
 
