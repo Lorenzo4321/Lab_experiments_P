@@ -76,22 +76,20 @@ SILVER = (192, 192, 192)
 Screen_Col = LIGHT_GREY
 text_color = WHITE
 stim_circle_size = 45
-fixation_size = 4
-fixation_length = 0.2
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
 Permanent_color = BLACK
 col_cal_start = RED
 
-# Stimuli parameters
-Stimulus_length = 0.15
 after_response_time = 0.5
 
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 1.5
-jit_high = 2
+jit_low = 1.2
+jit_high = 1.5
+
+gap_time = 0.5
 
 # Force parameters
 level_of_force_1 = 11  # % of the MVC average
@@ -99,8 +97,8 @@ level_of_force_2 = 22
 lim_force_1 = 6
 lim_force_2 = 12
 
-#### Do not change #####
-force_increase_time = 2.5
+# increase time (calibration)
+force_increase_time = 2
 
 '''
 #####################################
@@ -151,7 +149,7 @@ def pool_creation():
             nr_blocks = 2  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            intervals = [2, 3, 4]
+            intervals = [1, 2, 3]
             nr_intervals_block = 4  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
@@ -795,27 +793,33 @@ class MotorReproductionTask(object):
                                 self.redo_trial = True
                                 break
         else:
-            K_press = False
+            K_p = False
             while calibration:
-                self.does_he_want_out()
-                pygame.event.clear()
+                # self.does_he_want_out()
                 for event in pygame.event.get():
                     if event.type == pygame.KEYDOWN:
                         if event.key == pygame.K_a:  # RESPONSE
-                            K_press = True
+                            K_p = True
                             # stimulus offset
                             self.screen.fill(Screen_Col)
                             pygame.display.flip()
                             calibration = False
             # response window
-            self.wait_code(after_response_time, indicator=True, foreperiod=SOA)
+            self.wait_code(after_response_time, indicator=True, foreperiod=SOA, K_press=K_p)
 
-    def wait_code(self, wait_period, force_level=0, force_limit=0, indicator=False, foreperiod=False):
+    def wait_code(self, wait_period, force_level=0, force_limit=0, indicator=False, foreperiod=False, K_press=False):
         response_flag = False
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
             if pylsl.local_clock() > timeout_end:
                 break
+
+            for event in pygame.event.get():
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_a:
+                        K_press = True
+
+
             '''
             in case it is the response of the participant, we don't want to give him a notice that the force was too low 
             and make him redo the trial.
@@ -879,6 +883,15 @@ class MotorReproductionTask(object):
                     self.wait_code(1)
                     break
 
+                if K_press is True:
+                    self.screen.fill(Screen_Col)
+                    pygame.display.flip()
+                    self.redo_trial = True
+                    self.display_text_on_screen(text_str='DO NOT PRESS THE KEY IN ADVANCE!')
+                    self.wait_code(1)
+                    break
+
+
     def practice_2(self):
 
         self.practice_inst(practice_part=1)
@@ -924,15 +937,15 @@ class MotorReproductionTask(object):
             self.force_calibration(1, force_level, T_SOA, True)
             if not self.redo_trial:
                 # First gap (before the 1st stimulus)
-                self.wait_code(PreStim, force_level, force_lim, indicator=True)
+                self.wait_code(PreStim, force_level, force_lim, indicator=True, K_press=False)
                 if not self.redo_trial:
                     self.stimuli_display("stim_EI", "ons", True)
-                    self.wait_code(T_SOA, force_level, force_lim, indicator=True)
+                    self.wait_code(T_SOA, force_level, force_lim, indicator=True, K_press=False)
                     self.stimuli_display("stim_EI", "offs", True)
                     # self.permanent_display()
                     if not self.redo_trial:
-                        # Second gap (before the 3rd stimulus)
-                        self.wait_code(1.5, force_level, force_lim, indicator=True)
+                        # Second gap (before the 2nd stimulus)
+                        self.wait_code(gap_time, force_level, force_lim, indicator=True, K_press=False)
                         if not self.redo_trial:
                             self.stimuli_display("stim_RI", "ons", True)
                             if not Only_visual:
