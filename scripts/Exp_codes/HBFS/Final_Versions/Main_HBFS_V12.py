@@ -8,6 +8,7 @@ import tkinter as tk
 from sys import exit
 from tkinter import messagebox
 import nidaqmx
+import numpy
 import numpy as np
 import pandas as pd
 import pygame
@@ -724,49 +725,70 @@ class MotorReproductionTask(object):
         # calibration parameters
         Low_cal_lim = force_level - (force_level / 7)
         High_cal_lim = force_level + (force_level / 4)
+        cal_start_mark = True
+        time_buff_start = True
+        smoothed_signal = []
         if zone == 1:
             self.permanent_display()
             while calibration:
+
                 self.does_he_want_out()
-                smoothed_signal = []
                 force = between_process_force_list[-1]
                 smoothed_force = smooth_signal(force)
                 smoothed_signal.append(smoothed_force)
                 actual_force = smoothed_signal[-1]
                 reference_circle_size = stim_circle_size
-                if actual_force > 0.1 and mark is True:
-                    self.trigg_outlet.push_sample(['stim_cal_start_ons'])
-                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
-                if pylsl.local_clock() < time_cal_end:
+
+                if actual_force < 0.1:
+                    cal_start_mark = True
                     self.does_he_want_out()
                     pygame.draw.circle(self.screen, Screen_Col,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        reference_circle_size - 1)
-                    updated_circle_position = round(actual_force * (reference_circle_size / force_level))
                     self.force_display()
                     pygame.draw.circle(self.screen, DARK_GREY,
                                        (self.screen.get_rect().centerx,
-                                        self.screen.get_rect().centery - updated_circle_position), 5)
+                                        self.screen.get_rect().centery), 5)
                     pygame.display.flip()
                 else:
-                    if Low_cal_lim < actual_force < High_cal_lim:
+                    if mark is True and cal_start_mark is True:
+                        self.trigg_outlet.push_sample(['stim_cal_start_ons'])
+                        self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_ons'] = pylsl.local_clock()
+                        cal_start_mark = False
+                    if time_buff_start is True:
+                        time_cal_start = pylsl.local_clock()
+                        time_cal_end = time_cal_start + force_increase_time
+                        time_buff_start = False
+                    if pylsl.local_clock() < time_cal_end:
+                        self.does_he_want_out()
                         pygame.draw.circle(self.screen, Screen_Col,
                                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                           stim_circle_size - 1)
+                                           reference_circle_size - 1)
+                        updated_circle_position = round(actual_force * (reference_circle_size / force_level))
+                        self.force_display()
+                        pygame.draw.circle(self.screen, DARK_GREY,
+                                           (self.screen.get_rect().centerx,
+                                            self.screen.get_rect().centery - updated_circle_position), 5)
                         pygame.display.flip()
-                        self.permanent_display()
-                        if mark is True:
-                            self.trigg_outlet.push_sample(['stim_cal_start_offs'])
-                            self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
-                        break
                     else:
-                        if pr_cal is True:
+                        if Low_cal_lim < actual_force < High_cal_lim:
+                            pygame.draw.circle(self.screen, Screen_Col,
+                                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                               stim_circle_size - 1)
+                            pygame.display.flip()
+                            self.permanent_display()
+                            if mark is True:
+                                self.trigg_outlet.push_sample(['stim_cal_start_offs'])
+                                self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_start_offs'] = pylsl.local_clock()
                             break
                         else:
-                            self.display_text_on_screen('Stay close to the black circle!')
-                            self.wait_code(1)
-                            self.redo_trial = True
-                            break
+                            if pr_cal is True:
+                                break
+                            else:
+                                self.display_text_on_screen('Stay close to the black circle!')
+                                self.wait_code(1)
+                                self.redo_trial = True
+                                break
         else:
             K_press = False
             while calibration:
