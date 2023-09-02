@@ -342,7 +342,6 @@ class MotorReproductionTask(object):
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
-                        exit()
                         # close the stream
                         if not Only_visual:
                             if not EEG_laptop:
@@ -353,6 +352,7 @@ class MotorReproductionTask(object):
                                 os.system("taskkill /f /im LabRecorder.exe")
                             if app.Keyboard_var != 0:
                                 os.system("taskkill /f /im Keyboard.exe")
+                        exit()
                         quit()
 
     """ INSTRUCTIONS """
@@ -819,7 +819,6 @@ class MotorReproductionTask(object):
                     if event.key == pygame.K_a:
                         K_press = True
 
-
             '''
             in case it is the response of the participant, we don't want to give him a notice that the force was too low 
             and make him redo the trial.
@@ -886,11 +885,15 @@ class MotorReproductionTask(object):
                 if K_press is True:
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
+                    self.trigg_outlet.push_sample(['stim_cal_end_ons'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_ons'] = pylsl.local_clock()
+                    self.wait_code(0.2)
+                    self.trigg_outlet.push_sample(['stim_cal_end_offs'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_cal_end_offs'] = pylsl.local_clock()
                     self.redo_trial = True
                     self.display_text_on_screen(text_str='DO NOT PRESS THE KEY IN ADVANCE!')
                     self.wait_code(1)
                     break
-
 
     def practice_2(self):
 
@@ -913,21 +916,12 @@ class MotorReproductionTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(T_SOA)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lvl'] = str(force_level)
         self.CSV_df_local.loc[self.total_trial_num, 'force_lim'] = str(force_lim)
-        self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Feed_back)
-        self.CSV_df_local.loc[self.total_trial_num, 'Feedback'] = str(Curr_block)
+        self.CSV_df_local.loc[self.total_trial_num, 'Block'] = str(Curr_block)
 
         # ------- TRIAL STARTS --------- #
         self.CSV_df_local.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
         self.wait_code(0.4)
-        # which level of force to use
-        # if Trial_nr == 0:
-        #     if force_level == self.force_level[0]:
-        #         self.display_text_on_screen(text_str='LOW FORCE')
-        #         self.wait_code(0.8)
-        #     else:
-        #         self.display_text_on_screen(text_str='HIGH FORCE')
-        #         self.wait_code(0.8)
 
         self.display_text_on_screen(text_str='Ready?')
         self.wait_code(0.8)
@@ -952,10 +946,8 @@ class MotorReproductionTask(object):
                             if not Only_visual:
                                 # Force calibration end
                                 self.force_calibration(2, force_level, T_SOA, True)
-                                # self.wait_code(after_response_time, indicator=True, foreperiod=T_SOA, K_press=False)
                                 if not self.redo_trial:
-                                    self.stimuli_display("stim_RI", "ons", True)
-
+                                    self.stimuli_display("stim_RI", "offs", True)
 
             # release finger
             self.display_text_on_screen(text_str='RELEASE')
