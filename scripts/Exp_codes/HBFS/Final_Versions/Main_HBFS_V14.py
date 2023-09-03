@@ -43,8 +43,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = False
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -145,7 +145,7 @@ def pool_creation():
             ''' PRACTICE '''
             intervals = [1.7]
             nr_intervals_block = 4  # DO NOT CHANGE IT
-            nr_blocks = 2  # ONLY ODD NUMBERS
+            nr_blocks = 1  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             intervals = [1, 2, 3]
@@ -164,14 +164,11 @@ def pool_creation():
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool_PR = rng.permuted(intervals_pool, axis=1)
-            force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool_PR.shape[1]),
-                                   Experiment.force_level[0])
             force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool_PR.shape[1]),
                                    Experiment.force_level[1])
-            force_pool_PR = np.vstack((force_pool_2, force_pool_1))
+            force_pool_PR = force_pool_2
             lim_force_pool_PR = np.random.randn(*force_pool_PR.shape)
             lim_force_pool_PR[:, :] = force_pool_PR[:, :]
-            lim_force_pool_PR[lim_force_pool_PR == Experiment.force_level[0]] = Experiment.force_margin_f[0]
             lim_force_pool_PR[lim_force_pool_PR == Experiment.force_level[1]] = Experiment.force_margin_f[1]
             Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
@@ -443,14 +440,14 @@ class MotorReproductionTask(object):
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
 
-        if practice_part == 6:
-            self.display_text_on_screen(text_str='Magnificent! Now for the last part.',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(text_str='In this case, you will have to use an lower amount of force.',
-                                        text_str_2='For all the rest, the task is exactly the same as before',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
+        # if practice_part == 6:
+        #     self.display_text_on_screen(text_str='Magnificent! Now for the last part.',
+        #                                 text_str_5='press SPACE to continue')
+        #     self.wait_for_press()
+        #     self.display_text_on_screen(text_str='In this case, you will have to use an lower amount of force.',
+        #                                 text_str_2='For all the rest, the task is exactly the same as before',
+        #                                 text_str_5='press SPACE to continue')
+        #     self.wait_for_press()
 
         if practice_part == 7:
             self.display_text_on_screen(text_str='You finished the Practice!',
@@ -618,18 +615,18 @@ class MotorReproductionTask(object):
             pygame.display.flip()
             self.force_display()
             calibration = self.does_he_want_out(manual=True)
-            if practice_part in [2, 3] and force_level - (force_level / 7) < actual_force < force_level + (
-                    force_level / 7):
-                pygame.draw.circle(self.screen, RED,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=1)
-                # pygame.display.flip()
-            elif practice_part in [2, 3] and actual_force < force_level - (
-                    force_level / 7) or actual_force > force_level + (force_level / 7):
-                pygame.draw.circle(self.screen, BLACK,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=1)
-                # pygame.display.flip()
+            # if practice_part in [2, 3] and force_level - (force_level / 7) < actual_force < force_level + (
+            #         force_level / 7):
+            #     pygame.draw.circle(self.screen, RED,
+            #                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            #                        stim_circle_size, width=1)
+            #     # pygame.display.flip()
+            # elif practice_part in [2, 3] and actual_force < force_level - (
+            #         force_level / 7) or actual_force > force_level + (force_level / 7):
+            #     pygame.draw.circle(self.screen, BLACK,
+            #                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+            #                        stim_circle_size, width=1)
+            #     # pygame.display.flip()
 
     """ EXPERIMENT DEFINITIONS """
 
@@ -893,8 +890,8 @@ class MotorReproductionTask(object):
 
         self.practice_inst(practice_part=1)
         self.practice_force_calibration(practice_part=1)
-        self.practice_inst(practice_part=2)
-        self.practice_force_calibration(practice_part=2)
+        # self.practice_inst(practice_part=2)
+        # self.practice_force_calibration(practice_part=2)
 
     def run_trial(self, T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr, Curr_block):
 
@@ -1087,9 +1084,9 @@ if __name__ == '__main__':
         Experiment.practice_2()
     if Practice_2_mood is True:
         Practice = 1
-        trigg_outlet.push_sample(['Pr_instr_lf_start'])
+        # trigg_outlet.push_sample(['Pr_instr_lf_start'])
         Experiment.practice_inst(practice_part=5)
-        trigg_outlet.push_sample(['Pr_instr_lf_end'])
+        # trigg_outlet.push_sample(['Pr_instr_lf_end'])
         for Active_Block in range(len(intervals_pool_PR)):
             for Active_trial in range(len(intervals_pool_PR[0])):
                 trial_SOA = intervals_pool_PR[Active_Block][Active_trial]
@@ -1102,15 +1099,15 @@ if __name__ == '__main__':
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
 
-            if Active_Block == len(intervals_pool_PR) - 1:
-                Experiment.practice_inst(practice_part=7)
-                trigg_outlet.push_sample(['Pr_end'])
-            else:
-                if Instructions is True:
-                    trigg_outlet.push_sample(['Pr_instr_hf_start'])
-                    Experiment.practice_inst(practice_part=6)
-                    trigg_outlet.push_sample(['Pr_instr_hf_end'])
-                trigg_outlet.push_sample(['Pr_instr_hf_start'])
+            # if Active_Block == len(intervals_pool_PR) - 1:
+        Experiment.practice_inst(practice_part=7)
+        trigg_outlet.push_sample(['Pr_end'])
+            # else:
+            #     if Instructions is True:
+                #     trigg_outlet.push_sample(['Pr_instr_hf_start'])
+                #     Experiment.practice_inst(practice_part=6)
+                #     trigg_outlet.push_sample(['Pr_instr_hf_end'])
+                # trigg_outlet.push_sample(['Pr_instr_hf_start'])
 
     '''
     ###############################
