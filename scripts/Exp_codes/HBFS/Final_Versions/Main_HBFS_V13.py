@@ -108,7 +108,6 @@ force_increase_time = 2
 # MVC parameters
 nr_MVC = 3
 MVC_window = 3
-MVC_threshold = 0.5
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
 # the time window in which a response is possible
@@ -1182,6 +1181,6 @@ if __name__ == '__main__':
             os.system("taskkill /f /im LabRecorder.exe")
         if app.Keyboard_var != 0:
             os.system("taskkill /f /im Keyboard.exe")
-
+    #
     exit()
     quit()
