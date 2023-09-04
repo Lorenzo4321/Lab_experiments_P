@@ -144,7 +144,7 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals = [1.7]
-            nr_intervals_block = 4  # DO NOT CHANGE IT
+            nr_intervals_block = 6  # DO NOT CHANGE IT
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
@@ -333,8 +333,6 @@ class MotorReproductionTask(object):
                         if not Only_visual:
                             Experiment.CSV_df_local.to_csv(
                                 csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                            # Experiment.CSV_df_local.to_csv(
-                            #     csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -369,14 +367,12 @@ class MotorReproductionTask(object):
                                     text_str_3='You should try to reach the top of the bar!',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='When the bar is gone, you will have 7 second of a relaxation. After that, a new trial will start.',
-            text_str_2='You will perform 3 trials in total.',
-            text_str_5='To continue, press SPACE')
+        self.display_text_on_screen(text_str='When the bar is gone, you will have 7 second of a relaxation. After that, a new trial will start.',
+                                    text_str_2='You will perform 3 trials in total.',
+                                    text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='Remember, press for all the period in which the bar will appear on the screen.',
-            text_str_5='To start the test, press SPACE')
+        self.display_text_on_screen(text_str='Remember, press for all the period in which the bar will appear on the screen.',
+                                    text_str_5='To start the test, press SPACE')
         self.wait_for_press()
 
     def practice_inst(self, practice_part):
@@ -391,20 +387,9 @@ class MotorReproductionTask(object):
             self.wait_for_press()
             self.display_text_on_screen(
                 text_str='You will see a black empty circle in the center of the screen, with a white surround.',
-                text_str_2='While you press on the sensor, a small gray dot will increase in position',
-                text_str_3='Try to stay inside the white layer!',
+                text_str_2='While you press on the sensor, a small grey dot will increase in position',
+                text_str_3='Try to reach and stay inside the white layer!',
                 text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(text_str='Lets try it out! play around with the pressure on the sensor.',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
-
-        if practice_part == 2:
-            self.display_text_on_screen(text_str='Great!',
-                                        text_str_2='Now, you will have the same situation, but when you reach a specific amount of force, a red circle will appear.',
-                                        text_str_3='This is the amount of force that you will have to use during the experiment',
-                                        text_str_4='Try to reach it quickly and to maintain the red circle on the screen steady for as long as you can!',
-                                        text_str_5='press SPACE to continue')
             self.wait_for_press()
 
         if practice_part == 5:
@@ -415,11 +400,16 @@ class MotorReproductionTask(object):
                                         text_str_2='We will learn now what to do in the experiment.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='As first, reach the right amount of force as we did before.',
-                                        text_str_2='This time, the red circle will appear in the screen for a short amount of time.',
-                                        text_str_3='After the red circle disappeared, you will see respectively a gap period and a THICK BLACK CIRCLE.',
-                                        text_str_4='Remember, during this period you are still maintaining the force as stable as possible.',
-                                        text_str_5='press SPACE to continue')
+            self.display_text_on_screen(
+                text_str='As first, reach the right amount of force and stay stable, as we did before.',
+                text_str_2='This time, the white surround will disappear after a short amount of time.',
+                text_str_3='Reach the force quickly, you have a limited amount of time',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='After the white circle disappeared, you will see respectively a gap period and a THICK BLACK CIRCLE.',
+                text_str_2='Remember, during this period you are still maintaining the force as stable as possible.',
+                text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
                 text_str='What you need to do is to REPRODUCE THE LENGTH OF THE THICK BLACK CIRCLE.',
@@ -428,26 +418,18 @@ class MotorReproductionTask(object):
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='When you think the same amount of the length of the thick black circle has passed, RELEASE THE SENSOR COMPLETELY.',
-                text_str_3='Try to keep the force as stable as possible until the moment you will release.',
-                text_str_4='Do not put force during the releasing, imagine to just relax the muscles.',
+                text_str='When you think the same amount of the length of the thick black circle has passed, PRESS THE A KEY on the keyboard.',
+                text_str_3='Try to keep the force as stable as possible until the moment of the response.',
+                text_str_4='After the button press, a screen will tell you to release the force from the sensor.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(text_str='IMPORTANT!',
-                                        text_str_2='1) if you will not maintain the force stable, you will get an error.',
-                                        text_str_3='2) you will have certain amount of time to reach the force level.',
-                                        text_str_4='3) start pressing after the word "ready?", when the circle will appear on the screen.',
-                                        text_str_5='press SPACE to continue')
+            self.display_text_on_screen(
+                text_str='IMPORTANT!',
+                text_str_2='1) if you will not maintain the force stable, you will get an error (repeat the trial).',
+                text_str_3='2) you will have certain amount of time to reach the force level.',
+                text_str_4='3) start pressing after the word "ready?", when the circle will appear on the screen.',
+                text_str_5='press SPACE to continue')
             self.wait_for_press()
-
-        # if practice_part == 6:
-        #     self.display_text_on_screen(text_str='Magnificent! Now for the last part.',
-        #                                 text_str_5='press SPACE to continue')
-        #     self.wait_for_press()
-        #     self.display_text_on_screen(text_str='In this case, you will have to use an lower amount of force.',
-        #                                 text_str_2='For all the rest, the task is exactly the same as before',
-        #                                 text_str_5='press SPACE to continue')
-        #     self.wait_for_press()
 
         if practice_part == 7:
             self.display_text_on_screen(text_str='You finished the Practice!',
@@ -465,12 +447,6 @@ class MotorReproductionTask(object):
             text_str='WONDERFUL!',
             text_str_2='You are ready for the main part!',
             text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='Now you will perform both the levels of force, divided per block.',
-            text_str_2='At the start of each block will be indicated which level of force you must use in the block'
-                       'practiced.',
-            text_str_5='press SPACE to continue')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
@@ -508,8 +484,6 @@ class MotorReproductionTask(object):
                         # create CSV
                         Experiment.CSV_df_local.to_csv(
                             csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                        # Experiment.CSV_df_local.to_csv(
-                        #     csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -592,14 +566,12 @@ class MotorReproductionTask(object):
 
     """ PRACTICE DEFINITIONS """
 
-    def practice_force_calibration(self, practice_part):
+    def practice_force_calibration(self):
         self.permanent_display()
         force_level = self.force_level[1]
         calibration = True
         first_buff = True
         while calibration:
-
-            self.does_he_want_out()
             force = between_process_force_list[-1]
             smoothed_signal = []
             smoothed_force = smooth_signal(force, first_buff)
@@ -615,18 +587,6 @@ class MotorReproductionTask(object):
             pygame.display.flip()
             self.force_display()
             calibration = self.does_he_want_out(manual=True)
-            # if practice_part in [2, 3] and force_level - (force_level / 7) < actual_force < force_level + (
-            #         force_level / 7):
-            #     pygame.draw.circle(self.screen, RED,
-            #                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                        stim_circle_size, width=1)
-            #     # pygame.display.flip()
-            # elif practice_part in [2, 3] and actual_force < force_level - (
-            #         force_level / 7) or actual_force > force_level + (force_level / 7):
-            #     pygame.draw.circle(self.screen, BLACK,
-            #                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-            #                        stim_circle_size, width=1)
-            #     # pygame.display.flip()
 
     """ EXPERIMENT DEFINITIONS """
 
@@ -1084,9 +1044,7 @@ if __name__ == '__main__':
         Experiment.practice_2()
     if Practice_2_mood is True:
         Practice = 1
-        # trigg_outlet.push_sample(['Pr_instr_lf_start'])
         Experiment.practice_inst(practice_part=5)
-        # trigg_outlet.push_sample(['Pr_instr_lf_end'])
         for Active_Block in range(len(intervals_pool_PR)):
             for Active_trial in range(len(intervals_pool_PR[0])):
                 trial_SOA = intervals_pool_PR[Active_Block][Active_trial]
@@ -1098,16 +1056,8 @@ if __name__ == '__main__':
                                      Practice, 0)
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
-
-            # if Active_Block == len(intervals_pool_PR) - 1:
         Experiment.practice_inst(practice_part=7)
         trigg_outlet.push_sample(['Pr_end'])
-            # else:
-            #     if Instructions is True:
-                #     trigg_outlet.push_sample(['Pr_instr_hf_start'])
-                #     Experiment.practice_inst(practice_part=6)
-                #     trigg_outlet.push_sample(['Pr_instr_hf_end'])
-                # trigg_outlet.push_sample(['Pr_instr_hf_start'])
 
     '''
     ###############################
@@ -1133,9 +1083,6 @@ if __name__ == '__main__':
                 # Save CSV
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
-                # Rearrange CSV
-                # Experiment.CSV_df_local.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-
             if Active_Block == len(intervals_pool) - 1:
                 trigg_outlet.push_sample(['Exp_end'])
                 Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
