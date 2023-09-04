@@ -849,9 +849,7 @@ class MotorReproductionTask(object):
     def practice_2(self):
 
         self.practice_inst(practice_part=1)
-        self.practice_force_calibration(practice_part=1)
-        # self.practice_inst(practice_part=2)
-        # self.practice_force_calibration(practice_part=2)
+        self.practice_force_calibration()
 
     def run_trial(self, T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr, Curr_block):
 
@@ -888,7 +886,6 @@ class MotorReproductionTask(object):
                     self.stimuli_display("stim_EI", "ons", True)
                     self.wait_code(T_SOA, force_level, force_lim, indicator=True, K_press=False)
                     self.stimuli_display("stim_EI", "offs", True)
-                    # self.permanent_display()
                     if not self.redo_trial:
                         # Second gap (before the 2nd stimulus)
                         self.wait_code(gap_time, force_level, force_lim, indicator=True, K_press=False)
@@ -930,14 +927,11 @@ if __name__ == '__main__':
     between_process_force_list = mgr.list()
 
     if not Only_visual and Ni_card is True:
+        # Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
 
     if not Only_visual:
-        if Display2_pc is True:
-            app = App(LabRecorder_path, Keyboard_path, Ni_collect_process)
-        else:
-            app = App(LabRecorder_path, Keyboard_path, Ni_collect_process)
-
+        app = App(LabRecorder_path, Keyboard_path, Ni_collect_process)
         app.root.mainloop()
 
         if app.Quit_var == 0:
@@ -989,9 +983,6 @@ if __name__ == '__main__':
         Experiment.subj_MVC_mean = np.mean(Experiment.subj_MVC)
         Experiment.MVC_CSV['MVC_mean'] = Experiment.subj_MVC
         Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv', index=False)
-        # Experiment.MVC_CSV.to_csv(csv_output_DataAyelet + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv',
-        #                           index=False)
-
         trigg_outlet.push_sample(['MVC_end'])
 
         # subj_MVC_mean = 6
@@ -1019,11 +1010,9 @@ if __name__ == '__main__':
         # Maximum_value_s = ((Maximum_value - Baseline) / (Maximum_value - Baseline))*10
 
         """ FINAL VALUES """
-
         Experiment.force_level = [Low_force_lvl, High_force_lvl]
         Experiment.force_margin_f = [Low_force_lim, High_force_lim]
     else:
-        #  Force levels (use standard force level)
         Experiment.force_level = [0.6, 0.8]
         Experiment.force_margin_f = [0.5, 0.7]
 
