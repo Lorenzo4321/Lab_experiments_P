@@ -28,7 +28,7 @@ csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_expe
 csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
 
 # Visualize only visual task and collect the markers
-Only_visual = True
+Only_visual = False
 
 if Only_visual is True:
     Ni_card = False
@@ -127,6 +127,9 @@ Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
 nr_blocks = []
 
+##### Smooth the signal #####
+window_size = 30
+buffer = np.zeros(window_size)
 
 def pool_creation():
     global force_pool
@@ -158,18 +161,13 @@ def pool_creation():
 
         if n == 0:
             ''' PRACTICE '''
-            intervals_pool = np.full((1, nr_intervals_block), intervals[0])
-            intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
-            rng = np.random.default_rng()
-            intervals_pool_PR = rng.permuted(intervals_pool, axis=1)
-            force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool_PR.shape[1]),
-                                   Experiment.force_level[1])
-            force_pool_PR = force_pool_2
-            lim_force_pool_PR = np.random.randn(*force_pool_PR.shape)
-            lim_force_pool_PR[:, :] = force_pool_PR[:, :]
-            lim_force_pool_PR[lim_force_pool_PR == Experiment.force_level[1]] = Experiment.force_margin_f[1]
+
+            intervals_pool_PR = np.full((1, nr_intervals_block), intervals[0])
+            force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_level[1])
+            lim_force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_margin_f[1])
             Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
+
         else:
             ''' REAL EXPERIMENT '''
             intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
@@ -216,29 +214,6 @@ if not Only_visual and Ni_card is True:
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
-
-
-    ##### Smooth the signal #####
-
-    window_size = 30
-    buffer = np.zeros(window_size)
-
-
-    def smooth_signal(new_value, first_buff):
-
-        global buffer
-        if first_buff is True:
-            buffer = np.zeros(window_size)
-
-        # Shift the buffer by one position to the left
-        buffer[:-1] = buffer[1:]
-
-        # Add the new value to the buffer
-        buffer[-1] = new_value
-
-        # Compute the rolling average
-        smoothed_value = np.mean(buffer)
-        return smoothed_value
 
 
 class MotorReproductionTask(object):
@@ -365,12 +340,14 @@ class MotorReproductionTask(object):
                                     text_str_3='You should try to reach the top of the bar!',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(text_str='When the bar is gone, you will have 7 second of a relaxation. After that, a new trial will start.',
-                                    text_str_2='You will perform 3 trials in total.',
-                                    text_str_5='To continue, press SPACE')
+        self.display_text_on_screen(
+            text_str='When the bar is gone, you will have 7 second of a relaxation. After that, a new trial will start.',
+            text_str_2='You will perform 3 trials in total.',
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(text_str='Remember, press for all the period in which the bar will appear on the screen.',
-                                    text_str_5='To start the test, press SPACE')
+        self.display_text_on_screen(
+            text_str='Remember, press for all the period in which the bar will appear on the screen.',
+            text_str_5='To start the test, press SPACE')
         self.wait_for_press()
 
     def practice_inst(self, practice_part):
@@ -562,6 +539,26 @@ class MotorReproductionTask(object):
         # Code to change
         self.wait_code(5)
 
+    def smooth_signal(self, new_value, first_buff):
+
+        global buffer
+
+        self.does_he_want_out(manual=True)
+
+        if first_buff is True:
+            buffer = np.zeros(window_size)
+
+        # Shift the buffer by one position to the left
+        buffer[:-1] = buffer[1:]
+
+        # Add the new value to the buffer
+        buffer[-1] = new_value
+
+        # Compute the rolling average
+        smoothed_value = np.mean(buffer)
+
+        return smoothed_value
+
     """ PRACTICE DEFINITIONS """
 
     def practice_force_calibration(self):
@@ -570,9 +567,11 @@ class MotorReproductionTask(object):
         calibration = True
         first_buff = True
         while calibration:
+            calibration = self.does_he_want_out(manual=True)
+
             force = between_process_force_list[-1]
             smoothed_signal = []
-            smoothed_force = smooth_signal(force, first_buff)
+            smoothed_force = self.smooth_signal(force, first_buff)
             smoothed_signal.append(smoothed_force)
             actual_force = smoothed_signal[-1]
             reference_circle_size = stim_circle_size
@@ -584,7 +583,6 @@ class MotorReproductionTask(object):
                                 self.screen.get_rect().centery - updated_circle_position), 5)
             pygame.display.flip()
             self.force_display()
-            calibration = self.does_he_want_out(manual=True)
 
     """ EXPERIMENT DEFINITIONS """
 
@@ -694,7 +692,7 @@ class MotorReproductionTask(object):
 
                 self.does_he_want_out()
                 force = between_process_force_list[-1]
-                smoothed_force = smooth_signal(force, first_buff)
+                smoothed_force = self.smooth_signal(force, first_buff)
                 smoothed_signal.append(smoothed_force)
                 actual_force = smoothed_signal[-1]
                 reference_circle_size = stim_circle_size
@@ -1032,17 +1030,16 @@ if __name__ == '__main__':
     if Practice_2_mood is True:
         Practice = 1
         Experiment.practice_inst(practice_part=5)
-        for Active_Block in range(len(intervals_pool_PR)):
-            for Active_trial in range(len(intervals_pool_PR[0])):
-                trial_SOA = intervals_pool_PR[Active_Block][Active_trial]
-                Trial_PreStim = Pre_stim_ITI_PR[Active_Block][Active_trial]
-                Trial_force = force_pool_PR[Active_Block][Active_trial]
-                Trial_force_lim = lim_force_pool_PR[Active_Block][Active_trial]
-                Trial_feed = Feedback
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial,
-                                     Practice, 0)
-                Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                               index=False)
+        for Active_trial in range(len(intervals_pool_PR[0])):
+            trial_SOA = intervals_pool_PR[0][Active_trial]
+            Trial_PreStim = Pre_stim_ITI_PR[0][Active_trial]
+            Trial_force = force_pool_PR[0][Active_trial]
+            Trial_force_lim = lim_force_pool_PR[0][Active_trial]
+            Trial_feed = Feedback
+            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial,
+                                 Practice, 0)
+            Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                           index=False)
         Experiment.practice_inst(practice_part=7)
         trigg_outlet.push_sample(['Pr_end'])
 
