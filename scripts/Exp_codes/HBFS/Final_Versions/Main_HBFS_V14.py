@@ -28,13 +28,11 @@ csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_expe
 csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
 
 # Visualize only visual task and collect the markers
-Only_visual = False
+Only_visual = True
 
 if Only_visual is True:
-    # Force recording
     Ni_card = False
 else:
-    # Force recording
     Ni_card = True
 
 if Only_visual is False and Ni_card is True:
