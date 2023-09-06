@@ -41,8 +41,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = False
 MVC_mood = False
-Practice_1_mood = True
-Practice_2_mood = True
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -84,16 +84,16 @@ after_response_time = 0.5
 # Choose if having the feedback on the response
 Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 1.2
-jit_high = 1.5
+jit_low = 1
+jit_high = 1.4
 
 gap_time = 1.5
 
 # Force parameters
-level_of_force_1 = 11  # % of the MVC average
-level_of_force_2 = 22
-lim_force_1 = 6
-lim_force_2 = 12
+level_of_force_1 = 5  # % of the MVC average
+level_of_force_2 = 10
+lim_force_1 = 3
+lim_force_2 = 5
 
 # increase time (calibration)
 force_increase_time = 2
@@ -104,7 +104,7 @@ force_increase_time = 2
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -129,6 +129,8 @@ Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
 nr_blocks = []
 
+nr_intervals = 1
+
 ##### Smooth the signal #####
 window_size = 40
 buffer = np.zeros(window_size)
@@ -144,23 +146,25 @@ def pool_creation():
     global Pre_stim_ITI
     global intervals_pool
     global nr_blocks
+    # global nr_intervals_block
+
     for n in range(2):
         if n == 0:
             ''' PRACTICE '''
             intervals = [1.7]
-            nr_intervals_block = 6  # DO NOT CHANGE IT
+            nr_intervals_block = 4  # DO NOT CHANGE IT
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
             intervals = [1, 2, 3]
-            nr_intervals_block = 4  # DO NOT CHANGE IT
+            nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBER
+            nr_blocks = 2  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
@@ -397,14 +401,14 @@ class MotorReproductionTask(object):
             self.wait_for_press()
             self.display_text_on_screen(
                 text_str='When you think the same amount of the length of the thick black circle has passed, PRESS THE A KEY on the keyboard.',
-                text_str_3='Try to keep the force as stable as possible until the moment of the response.',
-                text_str_4='After the button press, a screen will tell you to release the force from the sensor.',
+                text_str_2='Try to keep the force as stable as possible until the moment of the response.',
+                text_str_3='After the button press, a screen will tell you to release the force from the sensor.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
                 text_str='IMPORTANT!',
-                text_str_2='1) if you will not maintain the force stable, you will get an error (repeat the trial).',
-                text_str_3='2) you will have certain amount of time to reach the force level.',
+                text_str_2='1) you will have to maintain the force stable (otherwise, repeat the trial).',
+                text_str_3='2) you will have certain amount of time to reach the force level (otherwise, repeat the trial).',
                 text_str_4='3) start pressing after the word "ready?", when the circle will appear on the screen.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -576,7 +580,6 @@ class MotorReproductionTask(object):
             actual_force = smoothed_signal[-1]
             reference_circle_size = stim_circle_size
             first_buff = False
-            # calibration = self.does_he_want_out(manual=True)
             updated_circle_position = round(actual_force * (reference_circle_size / force_level))
             pygame.draw.circle(self.screen, DARK_GREY,
                                (self.screen.get_rect().centerx,
@@ -658,6 +661,41 @@ class MotorReproductionTask(object):
                 if mark is True:
                     self.CSV_df_local.loc[self.total_trial_num, 'stim2_offs'] = pylsl.local_clock()
                     self.trigg_outlet.push_sample(['stim2_offs'])
+
+    def fatigue_display(self):
+
+        Fat_screen = True
+        self.display_text_on_screen(text_str='How effort was the block?',
+                                    text_str_2='(rate from 1 to 9)')
+        pygame.display.flip()
+        while Fat_screen:
+            for event in pygame.event.get():
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_1:
+                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 1
+                    elif event.key == pygame.K_2:
+                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 2
+                    elif event.key == pygame.K_3:
+                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 3
+                    elif event.key == pygame.K_4:
+                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 4
+                    elif event.key == pygame.K_5:
+                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 5
+                    elif event.key == pygame.K_6:
+                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 6
+                    elif event.key == pygame.K_7:
+                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 7
+                    elif event.key == pygame.K_8:
+                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 8
+                    elif event.key == pygame.K_9:
+                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 9
+
+                    self.trigg_outlet.push_sample(['fatigue_key_press'])
+                    self.CSV_df_local.loc[self.total_trial_num, 'fatigue_key_press'] = pylsl.local_clock()
+                    # stimulus offset
+                    self.screen.fill(Screen_Col)
+                    pygame.display.flip()
+                    Fat_screen = False
 
         '''
         #####################
@@ -849,7 +887,7 @@ class MotorReproductionTask(object):
         self.practice_inst(practice_part=1)
         self.practice_force_calibration()
 
-    def run_trial(self, T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr, Curr_block):
+    def run_trial(self, T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr, Curr_block, Trial_fatigue):
 
         self.does_he_want_out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
@@ -899,12 +937,18 @@ class MotorReproductionTask(object):
             self.display_text_on_screen(text_str='RELEASE')
             self.wait_code(0.6)
 
+            # Trial_fatigue = Trial_fatigue + 1
+            # if Pr is 0 and Trial_fatigue == nr_intervals*3:
+            self.fatigue_display()
+            # if Pr is 1 and Trial_fatigue == nr_intervals*3:
+            #     self.fatigue_display()
+
             if self.redo_trial:
                 self.redo_trial = False
                 self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
-                self.run_trial(T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr, Curr_block)
+                self.run_trial(T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr, Curr_block, trial_fat)
                 self.wait_code(0.4)
             else:
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
@@ -1032,6 +1076,7 @@ if __name__ == '__main__':
     if Practice_2_mood is True:
         Practice = 1
         Experiment.practice_inst(practice_part=5)
+        trial_fat = 0
         for Active_trial in range(len(intervals_pool_PR[0])):
             trial_SOA = intervals_pool_PR[0][Active_trial]
             Trial_PreStim = Pre_stim_ITI_PR[0][Active_trial]
@@ -1039,7 +1084,7 @@ if __name__ == '__main__':
             Trial_force_lim = lim_force_pool_PR[0][Active_trial]
             Trial_feed = Feedback
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial,
-                                 Practice, 0)
+                                 Practice, 0, trial_fat)
             Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                            index=False)
         Experiment.practice_inst(practice_part=7)
@@ -1058,6 +1103,7 @@ if __name__ == '__main__':
         trigg_outlet.push_sample(['Exp_start'])
         Nr_curr_block = 0
         for Active_Block in range(len(intervals_pool)):
+            trial_fat = 0
             for Active_trial in range(len(intervals_pool[0])):
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
@@ -1065,7 +1111,7 @@ if __name__ == '__main__':
                 Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
                 Trial_feed = Feedback
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial,
-                                     Practice, Nr_curr_block + 1)
+                                     Practice, Nr_curr_block + 1, trial_fat)
                 # Save CSV
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
