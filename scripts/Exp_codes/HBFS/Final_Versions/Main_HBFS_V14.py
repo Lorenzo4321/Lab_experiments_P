@@ -128,8 +128,9 @@ Pre_stim_ITI = []
 nr_blocks = []
 
 ##### Smooth the signal #####
-window_size = 30
+window_size = 40
 buffer = np.zeros(window_size)
+
 
 def pool_creation():
     global force_pool
