@@ -129,7 +129,7 @@ Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
 nr_blocks = []
 
-nr_intervals = 1
+nr_intervals = 3
 
 ##### Smooth the signal #####
 window_size = 40
@@ -164,7 +164,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBERS
+            nr_blocks = 24  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
@@ -690,8 +690,8 @@ class MotorReproductionTask(object):
                     elif event.key == pygame.K_9:
                         self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 9
 
-                    self.trigg_outlet.push_sample(['fatigue_key_press'])
-                    self.CSV_df_local.loc[self.total_trial_num, 'fatigue_key_press'] = pylsl.local_clock()
+                    # self.trigg_outlet.push_sample(['fatigue_key_press'])
+                    # self.CSV_df_local.loc[self.total_trial_num, 'fatigue_key_press'] = pylsl.local_clock()
                     # stimulus offset
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
@@ -796,8 +796,8 @@ class MotorReproductionTask(object):
                     if event.type == pygame.KEYDOWN:
                         if event.key == pygame.K_a:  # RESPONSE
                             K_p = True
-                            self.trigg_outlet.push_sample(['key_press'])
-                            self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
+                            self.trigg_outlet.push_sample(['time_key_press'])
+                            self.CSV_df_local.loc[self.total_trial_num, 'time_key_press'] = pylsl.local_clock()
                             # stimulus offset
                             self.screen.fill(Screen_Col)
                             pygame.display.flip()
@@ -937,12 +937,6 @@ class MotorReproductionTask(object):
             self.display_text_on_screen(text_str='RELEASE')
             self.wait_code(0.6)
 
-            # Trial_fatigue = Trial_fatigue + 1
-            # if Pr is 0 and Trial_fatigue == nr_intervals*3:
-            self.fatigue_display()
-            # if Pr is 1 and Trial_fatigue == nr_intervals*3:
-            #     self.fatigue_display()
-
             if self.redo_trial:
                 self.redo_trial = False
                 self.trigg_outlet.push_sample(['trial_end'])
@@ -955,6 +949,10 @@ class MotorReproductionTask(object):
                 self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
                 self.wait_code(0.4)
+
+            Trial_nr = Trial_nr + 1
+            if Trial_nr == nr_intervals*3:
+                self.fatigue_display()
 
 
 if __name__ == '__main__':
@@ -1102,8 +1100,8 @@ if __name__ == '__main__':
             Experiment.exp_instructions()
         trigg_outlet.push_sample(['Exp_start'])
         Nr_curr_block = 0
+        trial_fat = 0
         for Active_Block in range(len(intervals_pool)):
-            trial_fat = 0
             for Active_trial in range(len(intervals_pool[0])):
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
