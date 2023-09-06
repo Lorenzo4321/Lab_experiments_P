@@ -39,7 +39,7 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = True
+Instructions = False
 MVC_mood = False
 Practice_1_mood = True
 Practice_2_mood = True
@@ -112,6 +112,8 @@ trial_pr_comp = 4
 response_window = 4
 # seconds to wait before restart each block
 Wait_blocks = 20
+
+Pr_1_window = 15
 
 #########
 #################
@@ -544,8 +546,6 @@ class MotorReproductionTask(object):
 
         global buffer
 
-        self.does_he_want_out(manual=True)
-
         if first_buff is True:
             buffer = np.zeros(window_size)
 
@@ -567,9 +567,8 @@ class MotorReproductionTask(object):
         force_level = self.force_level[1]
         calibration = True
         first_buff = True
+        timeout_end = pylsl.local_clock() + Pr_1_window
         while calibration:
-            calibration = self.does_he_want_out(manual=True)
-
             force = between_process_force_list[-1]
             smoothed_signal = []
             smoothed_force = self.smooth_signal(force, first_buff)
@@ -577,13 +576,15 @@ class MotorReproductionTask(object):
             actual_force = smoothed_signal[-1]
             reference_circle_size = stim_circle_size
             first_buff = False
-
+            # calibration = self.does_he_want_out(manual=True)
             updated_circle_position = round(actual_force * (reference_circle_size / force_level))
             pygame.draw.circle(self.screen, DARK_GREY,
                                (self.screen.get_rect().centerx,
                                 self.screen.get_rect().centery - updated_circle_position), 5)
             pygame.display.flip()
             self.force_display()
+            if pylsl.local_clock() > timeout_end:
+                break
 
     """ EXPERIMENT DEFINITIONS """
 
