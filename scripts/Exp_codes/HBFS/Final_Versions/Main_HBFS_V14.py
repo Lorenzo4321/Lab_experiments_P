@@ -39,8 +39,8 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = False
-MVC_mood = False
+Instructions = True
+MVC_mood = True
 Practice_1_mood = False
 Practice_2_mood = False
 Experiment_mood = True
@@ -721,7 +721,7 @@ class MotorReproductionTask(object):
 
         # calibration parameters
         Low_cal_lim = force_level - (force_level / 7)
-        High_cal_lim = force_level + (force_level / 4)
+        High_cal_lim = force_level + (force_level / 3)
         cal_start_mark = True
         time_buff_start = True
         smoothed_signal = []
