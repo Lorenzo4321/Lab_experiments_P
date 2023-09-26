@@ -41,8 +41,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -104,7 +104,7 @@ force_increase_time = 2
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -113,7 +113,7 @@ response_window = 4
 # seconds to wait before restart each block
 Wait_blocks = 20
 
-Pr_1_window = 15
+Pr_1_window = 10
 
 #########
 #################
@@ -129,10 +129,10 @@ Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
 nr_blocks = []
 
-nr_intervals = 3
+nr_intervals = 1
 
 ##### Smooth the signal #####
-window_size = 40
+window_size = 70
 buffer = np.zeros(window_size)
 
 
@@ -164,7 +164,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 24  # ONLY ODD NUMBERS
+            nr_blocks = 2  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
@@ -400,7 +400,7 @@ class MotorReproductionTask(object):
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='When you think the same amount of the length of the thick black circle has passed, PRESS THE A KEY on the keyboard.',
+                text_str='When you think the same amount of the length of the thick black circle has passed, PRESS THE "A" KEY on the keyboard.',
                 text_str_2='Try to keep the force as stable as possible until the moment of the response.',
                 text_str_3='After the button press, a screen will tell you to release the force from the sensor.',
                 text_str_5='press SPACE to continue')
@@ -499,28 +499,28 @@ class MotorReproductionTask(object):
         self.does_he_want_out()
         mvc_press = []
         t_end = pylsl.local_clock() + MVC_window
-        self.screen.fill(Screen_Col)
-        pygame.display.flip()
+        # self.screen.fill(Screen_Col)
+        # pygame.display.flip()
         while pylsl.local_clock() < t_end:
-            # create bar
-            self.screen.fill(Screen_Col)
-            pygame.draw.rect(self.screen, (0, 0, 0), [self.screen.get_rect().centerx - 80,
-                                                      self.screen.get_rect().centery - 255,
-                                                      160, 510])
-            pygame.draw.rect(self.screen, (243, 188, 61), [self.screen.get_rect().centerx - 75,
-                                                           self.screen.get_rect().centery - 250,
-                                                           150, 500])
-            force = between_process_force_list[-1]
-            pygame.draw.line(self.screen, RED,
-                             (self.screen.get_rect().centerx - 75, self.screen_centery + 250 - (force * 50)),
-                             (self.screen.get_rect().centerx + 75, self.screen_centery + 250 - (force * 50)),
-                             width=2)
-            pygame.display.flip()
+            # # create bar
+            # self.screen.fill(Screen_Col)
+            # pygame.draw.rect(self.screen, (0, 0, 0), [self.screen.get_rect().centerx - 80,
+            #                                           self.screen.get_rect().centery - 255,
+            #                                           160, 510])
+            # pygame.draw.rect(self.screen, (243, 188, 61), [self.screen.get_rect().centerx - 75,
+            #                                                self.screen.get_rect().centery - 250,
+            #                                                150, 500])
+            # force = between_process_force_list[-1]
+            # pygame.draw.line(self.screen, RED,
+            #                  (self.screen.get_rect().centerx - 75, self.screen_centery + 250 - (force * 50)),
+            #                  (self.screen.get_rect().centerx + 75, self.screen_centery + 250 - (force * 50)),
+            #                  width=2)
+            # pygame.display.flip()
             force = between_process_force_list[-1]
             # Collect the force
             mvc_press.append(force)
-            pygame.display.flip()
-            self.wait_code(0.08)
+            # pygame.display.flip()
+            # self.wait_code(0.08)
         self.subj_MVC.append(np.max(mvc_press))
 
     def mvc_trial(self, mcv_trial_num):
@@ -537,11 +537,12 @@ class MotorReproductionTask(object):
         self.display_text_on_screen(text_str='1')
         self.wait_code(1)
         self.display_text_on_screen(text_str='PRESS!')
-        self.wait_code(1)
+        self.wait_code(0.5)
         self.trigg_outlet.push_sample(["MVC_press_start"])
+        self.MVC_CSV.loc[mcv_trial_num, 'MVC_press_start'] = pylsl.local_clock()
         self.mvc_collect()
         self.trigg_outlet.push_sample(['MVC_press_end'])
-        self.MVC_CSV.loc[mcv_trial_num, 'Press_end'] = pylsl.local_clock()
+        self.MVC_CSV.loc[mcv_trial_num, 'MVC_press_start'] = pylsl.local_clock()
         self.display_text_on_screen(text_str='RELAX!')
         # Code to change
         self.wait_code(5)
@@ -665,7 +666,7 @@ class MotorReproductionTask(object):
     def fatigue_display(self):
 
         Fat_screen = True
-        self.display_text_on_screen(text_str='How effort was the block?',
+        self.display_text_on_screen(text_str='How effortful was the block?',
                                     text_str_2='(rate from 1 to 9)')
         pygame.display.flip()
         while Fat_screen:
@@ -1126,7 +1127,8 @@ if __name__ == '__main__':
                                                   text_str_4='Wait...')
                 #  mandatory pause during the break
                 Experiment.wait_code(Wait_blocks)
-                Experiment.display_text_on_screen(text_str='Remember: Press the sensor when the circle appear',
+                Experiment.display_text_on_screen(text_str='Lay down your right index finger on the sensor a finger of the left hand on the button "A"',
+                                                  text_str_2='Remember: Press the sensor when the circle appear',
                                                   text_str_5='To continue, Press SPACE key')
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
