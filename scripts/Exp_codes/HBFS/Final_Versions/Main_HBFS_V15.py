@@ -129,7 +129,7 @@ Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
 nr_blocks = []
 
-nr_intervals = 2
+nr_intervals = 3
 
 ##### Smooth the signal #####
 window_size = 70
@@ -164,7 +164,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBERS
+            nr_blocks = 24  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
@@ -1106,8 +1106,9 @@ if __name__ == '__main__':
                                                   text_str_4='Wait...')
                 #  mandatory pause during the break
                 Experiment.wait_code(Wait_blocks)
-                Experiment.display_text_on_screen(text_str='Lay down your right index finger on the sensor a finger of the left hand on the button "A"',
-                                                  text_str_2='Remember: Press the sensor when the circle appear',
+                Experiment.display_text_on_screen(text_str='Check that the electrode in the left hand is not detached (if yes, stick it)',
+                                                  text_str_2='Lay down your right index finger on the sensor a finger of the left hand on the button "A"',
+                                                  text_str_3='Remember: Press the sensor when the circle appear',
                                                   text_str_5='To continue, Press SPACE key')
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
