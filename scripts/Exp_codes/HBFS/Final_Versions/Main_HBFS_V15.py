@@ -41,8 +41,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -90,10 +90,10 @@ jit_high = 1.4
 gap_time = 1.5
 
 # Force parameters
-level_of_force_1 = 5  # % of the MVC average
-level_of_force_2 = 10
-lim_force_1 = 3
-lim_force_2 = 5
+level_of_force_1 = 7  # % of the MVC average
+level_of_force_2 = 14
+lim_force_1 = 4
+lim_force_2 = 8
 
 # increase time (calibration)
 force_increase_time = 2
@@ -164,7 +164,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 24  # ONLY ODD NUMBERS
+            nr_blocks = 22  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
