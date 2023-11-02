@@ -18,7 +18,6 @@ from scripts.functions.GUI3_FINAL import App, name, number
 import scripts.functions.Parameters as par
 
 
-
 at_lab = True
 Display2_pc = True
 EEG_laptop = True
