@@ -1,8 +1,8 @@
 # External packages
 import multiprocessing
 import os
-import random
 import socket
+import sys
 import time
 import tkinter as tk
 from sys import exit
@@ -13,6 +13,9 @@ import pandas as pd
 import pygame
 import pylsl
 from nidaqmx.constants import TerminalConfiguration, AcquisitionType
+# from scripts.functions.Exp_dir import LabRecorder_path, Keyboard_path, csv_output_local, csv_output_DataAyelet
+from scripts.functions.GUI3_FINAL import App, name, number
+import scripts.functions.Parameters as par
 
 at_lab = True
 Display2_pc = True
