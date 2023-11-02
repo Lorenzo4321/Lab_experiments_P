@@ -1,5 +1,6 @@
 # External packages
 import multiprocessing
+
 import os
 import random
 import socket
@@ -15,6 +16,12 @@ import pygame
 from pygame import mixer
 import pylsl
 from nidaqmx.constants import TerminalConfiguration, AcquisitionType
+import sys
+
+# Import the GUI
+sys.path.insert(0, 'c:/Users/loren/Documents/GitHub_Experiment_Repos/Lab_experiments/Lab_experiments_P/scripts/Function_scripts/')
+import GUI3_FINAL
+from GUI3_FINAL import App, name, number
 
 at_lab = True
 Display2_pc = True
@@ -36,8 +43,8 @@ if Only_visual is True:
 else:
     Ni_card = True
 
-if Only_visual is False and Ni_card is True:
-    from GUI3_FINAL import App, name, number
+# if Only_visual is False and Ni_card is True:
+#     from GUI3_FINAL import App, name, number
 
 # Choose the modality
 Instructions = True
@@ -994,7 +1001,7 @@ class MotorReproductionTask(object):
                 self.wait_code(0.4)
 
             Trial_nr = Trial_nr + 1
-            if Trial_nr == nr_intervals*3:
+            if Trial_nr == nr_intervals * 3:
                 self.fatigue_display()
 
 
