@@ -164,7 +164,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 22  # ONLY ODD NUMBERS
+            nr_blocks = 20  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
@@ -367,7 +367,6 @@ class MotorReproductionTask(object):
                 text_str_3='Try to reach and stay inside the white layer!',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
-
         if practice_part == 5:
             self.display_text_on_screen(text_str='Amazing!',
                                         text_str_5='press SPACE to continue')
