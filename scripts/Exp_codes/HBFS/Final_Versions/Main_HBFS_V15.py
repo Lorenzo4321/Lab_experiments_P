@@ -104,7 +104,7 @@ force_increase_time = 2
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -164,7 +164,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 20  # ONLY ODD NUMBERS
+            nr_blocks = 2  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
