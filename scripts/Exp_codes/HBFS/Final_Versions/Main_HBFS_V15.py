@@ -39,10 +39,10 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = False
+Instructions = True
 MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -104,7 +104,7 @@ force_increase_time = 2
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -129,7 +129,7 @@ Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
 nr_blocks = []
 
-nr_intervals = 3
+nr_intervals = 4
 
 ##### Smooth the signal #####
 window_size = 70
@@ -164,7 +164,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBERS
+            nr_blocks = 20  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''

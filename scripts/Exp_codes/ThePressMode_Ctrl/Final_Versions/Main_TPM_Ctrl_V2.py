@@ -205,39 +205,39 @@ def pool_creation():
 
 
 if not Only_visual and Ni_card is True:
-    # def Ni_data_collection(between_process_force_list):
-    #     """
-    #     Acquisition of the NI card signal
-    #     :param between_process_force_list:
-    #     :return:
-    #     """
-    #
-    #     srate = 1024
-    #     NI_srate = srate
-    #     # Defining stream info:
-    #     info_force = pylsl.stream_info('NI', 'EEG', 1, srate, 'float32', 'myuid34234')
-    #     force_outlet = pylsl.stream_outlet(info_force)
-    #
-    #     with nidaqmx.Task() as task:
-    #         task.ai_channels.add_ai_voltage_chan("Dev1/ai2", terminal_config=TerminalConfiguration.RSE)
-    #         task.timing.cfg_samp_clk_timing(NI_srate, sample_mode=AcquisitionType.CONTINUOUS,
-    #                                         samps_per_chan=10)
-    #
-    #         start_time = pylsl.local_clock()
-    #         sent_samples = 0
-    #         while True:
-    #             elapsed_time = pylsl.local_clock() - start_time
-    #             required_samples = int(srate * elapsed_time) - sent_samples
-    #             for sample_ix in range(required_samples):
-    #                 # make a new random n_channels sample; this is converted into a pylsl.vectorf (the data type that is expected by push_sample)
-    #                 mysample = [task.read()]
-    #                 print(task.read())
-    #                 mysample_marker = [triggered.value]
-    #                 # now send it
-    #                 force_outlet.push_sample(mysample)
-    #                 # manual_marker_stream.push_sample(mysample_marker)
-    #             sent_samples += required_samples
-    #             # now send it and wait for a bit before trying again.
+    def Ni_data_collection(between_process_force_list):
+        """
+        Acquisition of the NI card signal
+        :param between_process_force_list:
+        :return:
+        """
+
+        srate = 1024
+        NI_srate = srate
+        # Defining stream info:
+        info_force = pylsl.stream_info('NI', 'EEG', 1, srate, 'float32', 'myuid34234')
+        force_outlet = pylsl.stream_outlet(info_force)
+
+        with nidaqmx.Task() as task:
+            task.ai_channels.add_ai_voltage_chan("Dev1/ai2", terminal_config=TerminalConfiguration.RSE)
+            task.timing.cfg_samp_clk_timing(NI_srate, sample_mode=AcquisitionType.CONTINUOUS,
+                                            samps_per_chan=10)
+
+            start_time = pylsl.local_clock()
+            sent_samples = 0
+            while True:
+                elapsed_time = pylsl.local_clock() - start_time
+                required_samples = int(srate * elapsed_time) - sent_samples
+                for sample_ix in range(required_samples):
+                    # make a new random n_channels sample; this is converted into a pylsl.vectorf (the data type that is expected by push_sample)
+                    mysample = [task.read()]
+                    print(task.read())
+                    mysample_marker = [triggered.value]
+                    # now send it
+                    force_outlet.push_sample(mysample)
+                    # manual_marker_stream.push_sample(mysample_marker)
+                sent_samples += required_samples
+                # now send it and wait for a bit before trying again.
 
     def Ni_data_collection(between_process_force_list):
         """
