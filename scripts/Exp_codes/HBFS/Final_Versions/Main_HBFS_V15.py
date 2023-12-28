@@ -90,8 +90,8 @@ jit_high = 1.4
 gap_time = 1.5
 
 # Force parameters
-level_of_force_1 = 10  # % of the MVC average
-level_of_force_2 = 20
+level_of_force_1 = 8  # % of the MVC average
+level_of_force_2 = 16
 lim_force_1 = 5
 lim_force_2 = 10
 
