@@ -159,6 +159,8 @@ def pool_creation():
             intervals = [1, 2, 3]
             nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
             '''
+            
+            
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
