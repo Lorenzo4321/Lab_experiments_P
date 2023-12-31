@@ -39,10 +39,10 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = False
+Instructions = True
 MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -82,21 +82,21 @@ col_cal_start = RED
 after_response_time = 0.5
 
 # Choose if having the feedback on the response
-Feedback = [1]
+# Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 0.8
-jit_high = 1.4
+jit_low = 0.5
+jit_high = 0.8
 
-gap_time = 1.4
+# gap_time = 1.5
 
 # Force parameters
-level_of_force_1 = 10  # % of the MVC average
-level_of_force_2 = 20
+level_of_force_1 = 8  # % of the MVC average
+level_of_force_2 = 16
 lim_force_1 = 5
 lim_force_2 = 10
 
 # increase time (calibration)
-force_increase_time = 2
+force_increase_time = 1.7
 
 '''
 #####################################
@@ -104,14 +104,14 @@ force_increase_time = 2
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
 # the time window in which a response is possible
 response_window = 4
 # seconds to wait before restart each block
-Wait_blocks = 20
+Wait_blocks = 15
 
 Pr_1_window = 10
 
@@ -127,9 +127,11 @@ intervals_pool = []
 intervals_pool_PR = []
 Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
+Gap_ITI_PR = []
+Gap_ITI = []
 nr_blocks = []
 
-# nr_intervals = 4
+nr_intervals = 4
 
 ##### Smooth the signal #####
 window_size = 70
@@ -144,6 +146,8 @@ def pool_creation():
     global intervals_pool_PR
     global Pre_stim_ITI_PR
     global Pre_stim_ITI
+    global Gap_ITI_PR
+    global Gap_ITI
     global intervals_pool
     global nr_blocks
     # global nr_intervals_block
@@ -156,23 +160,28 @@ def pool_creation():
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            intervals = [1, 1.5, 2]
-            nr_intervals_block = 4  # DO NOT CHANGE IT
+            intervals = [0.9, 1.8, 2.7]
+            nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
             '''
+
+
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 2  # ONLY ODD NUMBERS
+            nr_blocks = 20  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
+
             intervals_pool_PR = np.full((1, nr_intervals_block), intervals[0])
             force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_level[1])
             lim_force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_margin_f[1])
             Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
+            Gap_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
+            Gap_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
 
         else:
             ''' REAL EXPERIMENT '''
@@ -195,6 +204,8 @@ def pool_creation():
             lim_force_pool[lim_force_pool == Experiment.force_level[1]] = Experiment.force_margin_f[1]
             Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
             Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
+            Gap_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
+            Gap_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
 
 
 if not Only_visual and Ni_card is True:
@@ -220,45 +231,6 @@ if not Only_visual and Ni_card is True:
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
-
-    # def Ni_data_collection(between_process_force_list):
-    #     """
-    #     Acquisition of the NI card signal
-    #     :param :
-    #     :return:
-    #     """
-    #
-    #     sample_rate = 1024
-    #     # NI_srate = srate
-    #     # Defining stream info:
-    #     info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
-    #     force_outlet = pylsl.stream_outlet(info_force)
-    #
-    #     with nidaqmx.Task() as task:
-    #         task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
-    #         task.timing.cfg_samp_clk_timing(sample_rate, sample_mode=AcquisitionType.CONTINUOUS,
-    #                                         samps_per_chan=10)
-    #
-    #         start_time = pylsl.local_clock()
-    #         sent_samples = 0
-    #         while True:
-    #             elapsed_time = pylsl.local_clock() - start_time
-    #             required_samples = int(sample_rate * elapsed_time) - sent_samples
-    #             for sample_ix in range(required_samples):
-    #                 # make a new random n_channels sample; this is converted into a pylsl.vectorf (the data type that is expected by push_sample)
-    #                 mysample = [task.read()]
-    #                 between_process_force_list.append(pylsl.vectorf(mysample))
-    #                 # between_process_force_list.append(task.read())
-    #                 # print(task.read())
-    #                 # mysample_marker = [triggered.value]
-    #                 force_outlet.push_sample(mysample)
-    #                 # manual_marker_stream.push_sample(mysample_marker)
-    #                 # timestamps = pylsl.local_clock()
-    #                 # force_outlet.push_sample(sample, timestamps)
-    #
-    #             sent_samples += required_samples
-    #             # now send it and wait for a bit before trying again.
-
 
 
 class MotorReproductionTask(object):
@@ -381,9 +353,10 @@ class MotorReproductionTask(object):
                                     text_str_3='Press the sensor until you see the word "PRESS!" disappear from the screen.',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        self.display_text_on_screen(text_str='After that, you will have 7 second of a relaxation and a new trial will start.',
-                                    text_str_2='You will perform 3 trials in total.',
-                                    text_str_5='To continue, press SPACE')
+        self.display_text_on_screen(
+            text_str='After that, you will have 7 second of a relaxation and a new trial will start.',
+            text_str_2='You will perform 3 trials in total.',
+            text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(text_str='Remember, press for all the period the word will appear on the screen.',
                                     text_str_5='To start the test, press SPACE')
@@ -654,11 +627,11 @@ class MotorReproductionTask(object):
             if stim_nr == "stim_EI":
                 pygame.draw.circle(self.screen, BLACK,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=5)
+                                   stim_circle_size, width=6)
             else:
                 pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=5)
+                                   stim_circle_size, width=6)
             if stim_nr == "stim_EI" and mark is True:
                 self.CSV_df_local.loc[self.total_trial_num, 'stim1_ons'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim1_ons'])
@@ -707,8 +680,6 @@ class MotorReproductionTask(object):
                     elif event.key == pygame.K_9:
                         self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 9
 
-                    # self.trigg_outlet.push_sample(['fatigue_key_press'])
-                    # self.CSV_df_local.loc[self.total_trial_num, 'fatigue_key_press'] = pylsl.local_clock()
                     # stimulus offset
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
@@ -904,7 +875,7 @@ class MotorReproductionTask(object):
         self.practice_inst(practice_part=1)
         self.practice_force_calibration()
 
-    def run_trial(self, T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr, Curr_block, Trial_fatigue):
+    def run_trial(self, T_SOA, PreStim, gap_time, force_level, force_lim, Trial_nr, Pr, Curr_block):
 
         self.does_he_want_out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
@@ -923,10 +894,10 @@ class MotorReproductionTask(object):
         # ------- TRIAL STARTS --------- #
         self.CSV_df_local.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
-        self.wait_code(0.4)
+        self.wait_code(0.2)
 
         self.display_text_on_screen(text_str='Ready?')
-        self.wait_code(0.8)
+        self.wait_code(0.7)
         # permanent display
         self.permanent_display()
         if not Only_visual:
@@ -959,7 +930,7 @@ class MotorReproductionTask(object):
                 self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
-                self.run_trial(T_SOA, PreStim, force_level, force_lim, Feed_back, Trial_nr, Pr, Curr_block, trial_fat)
+                self.run_trial(T_SOA, PreStim, gap_time, force_level, force_lim, Trial_nr, Pr, Curr_block)
                 self.wait_code(0.4)
             else:
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
@@ -968,7 +939,7 @@ class MotorReproductionTask(object):
                 self.wait_code(0.4)
 
             Trial_nr = Trial_nr + 1
-            if Trial_nr == nr_intervals*3:
+            if Trial_nr == nr_intervals * 3:
                 self.fatigue_display()
 
 
@@ -1091,15 +1062,14 @@ if __name__ == '__main__':
     if Practice_2_mood is True:
         Practice = 1
         Experiment.practice_inst(practice_part=5)
-        trial_fat = 0
         for Active_trial in range(len(intervals_pool_PR[0])):
             trial_SOA = intervals_pool_PR[0][Active_trial]
             Trial_PreStim = Pre_stim_ITI_PR[0][Active_trial]
+            Trial_gap = Gap_ITI_PR[0][Active_trial]
             Trial_force = force_pool_PR[0][Active_trial]
             Trial_force_lim = lim_force_pool_PR[0][Active_trial]
-            Trial_feed = Feedback
-            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial,
-                                 Practice, 0, trial_fat)
+            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Trial_force, Trial_force_lim, Active_trial,
+                                 Practice, 0)
             Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                            index=False)
         Experiment.practice_inst(practice_part=7)
@@ -1117,16 +1087,15 @@ if __name__ == '__main__':
             Experiment.exp_instructions()
         trigg_outlet.push_sample(['Exp_start'])
         Nr_curr_block = 0
-        trial_fat = 0
         for Active_Block in range(len(intervals_pool)):
             for Active_trial in range(len(intervals_pool[0])):
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
+                Trial_gap = Gap_ITI[Active_trial]
                 Trial_force = force_pool[Active_Block][Active_trial]
                 Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
-                Trial_feed = Feedback
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_force, Trial_force_lim, Trial_feed, Active_trial,
-                                     Practice, Nr_curr_block + 1, trial_fat)
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Trial_force, Trial_force_lim, Active_trial,
+                                     Practice, Nr_curr_block + 1)
                 # Save CSV
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
@@ -1143,10 +1112,11 @@ if __name__ == '__main__':
                                                   text_str_4='Wait...')
                 #  mandatory pause during the break
                 Experiment.wait_code(Wait_blocks)
-                Experiment.display_text_on_screen(text_str='Check that the electrode in the left hand is not detached (if yes, stick it)',
-                                                  text_str_2='Lay down your right index finger on the sensor a finger of the left hand on the button "A"',
-                                                  text_str_3='Remember: Press the sensor when the circle appear',
-                                                  text_str_5='To continue, Press SPACE key')
+                Experiment.display_text_on_screen(
+                    text_str='Check that the electrodes are not detached (if yes, stick them)',
+                    text_str_2='Lay down your left hand with the index finger on the button "A"',
+                    text_str_3='Remember: Press the sensor when the circle appear',
+                    text_str_5='To continue, Press SPACE key')
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
 

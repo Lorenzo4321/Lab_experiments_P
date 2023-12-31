@@ -96,7 +96,7 @@ lim_force_1 = 5
 lim_force_2 = 10
 
 # increase time (calibration)
-force_increase_time = 2
+force_increase_time = 1.7
 
 '''
 #####################################
