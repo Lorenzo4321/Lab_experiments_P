@@ -39,10 +39,10 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = True
-MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+Instructions = False
+MVC_mood = False
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -57,7 +57,7 @@ size = WIDTH, HEIGHT
 # Stimuli parameters
 # Colours
 BLACK = (0, 0, 0)
-WHITE = (255, 255, 255)
+WHITE = (210, 210, 210)
 BLUE = (0, 0, 255)
 RED = (255, 0, 0)
 YELLOW = (255, 255, 0)
@@ -104,7 +104,7 @@ force_increase_time = 1.7
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -134,7 +134,7 @@ nr_blocks = []
 nr_intervals = 4
 
 ##### Smooth the signal #####
-window_size = 70
+window_size = 35
 buffer = np.zeros(window_size)
 
 
@@ -181,7 +181,7 @@ def pool_creation():
             Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
             Gap_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
-            Gap_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
+            Gap_ITI_PR = np.reshape(Gap_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
 
         else:
             ''' REAL EXPERIMENT '''
@@ -205,7 +205,7 @@ def pool_creation():
             Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
             Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
             Gap_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
-            Gap_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
+            Gap_ITI = np.reshape(Gap_ITI, (nr_blocks, intervals_pool.shape[1]))
 
 
 if not Only_visual and Ni_card is True:
@@ -629,7 +629,7 @@ class MotorReproductionTask(object):
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=6)
             else:
-                pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
+                pygame.draw.circle(self.screen, WHITE,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=6)
             if stim_nr == "stim_EI" and mark is True:
@@ -773,13 +773,20 @@ class MotorReproductionTask(object):
                                 break
                             else:
                                 self.display_text_on_screen('Stay close to the black circle!')
-                                self.wait_code(1)
+                                self.wait_code(0.7)
                                 self.redo_trial = True
                                 break
         else:
             K_p = False
             while calibration:
-                # self.does_he_want_out()
+                actual_force = between_process_force_list[-1]
+                if actual_force <= force_level - Low_cal_lim:
+                    self.screen.fill(Screen_Col)
+                    pygame.display.flip()
+                    self.display_text_on_screen(text_str='DO NOT RELEASE THE FORCE BEFORE PRESSING THE KEY!')
+                    self.wait_code(0.7)
+                    self.redo_trial = True
+                    break
                 for event in pygame.event.get():
                     if event.type == pygame.KEYDOWN:
                         if event.key == pygame.K_a:  # RESPONSE
@@ -820,6 +827,7 @@ class MotorReproductionTask(object):
             if foreperiod is not False:
                 if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
                     response_flag = True
+
                 elif pylsl.local_clock() - self.new_clock > foreperiod + response_window:
                     print(pylsl.local_clock() - self.new_clock)
                     self.screen.fill(Screen_Col)
@@ -827,7 +835,7 @@ class MotorReproductionTask(object):
                     self.redo_trial = True
                     self.display_text_on_screen(text_str='TOO SLOW!',
                                                 text_str_2='stay inside the response window')
-                    self.wait_code(1)
+                    self.wait_code(0.7)
                     break
 
             if indicator is True and response_flag is False:
@@ -866,9 +874,10 @@ class MotorReproductionTask(object):
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
                     self.display_text_on_screen(text_str='DO NOT PRESS THE KEY IN ADVANCE!')
-                    self.wait_code(1)
+                    self.wait_code(0.7)
                     self.redo_trial = True
                     break
+        timeout_end = pylsl.local_clock() + wait_period
 
     def practice_2(self):
 
@@ -1091,7 +1100,7 @@ if __name__ == '__main__':
             for Active_trial in range(len(intervals_pool[0])):
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
-                Trial_gap = Gap_ITI[Active_trial]
+                Trial_gap = Gap_ITI[Active_Block][Active_trial]
                 Trial_force = force_pool[Active_Block][Active_trial]
                 Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Trial_force, Trial_force_lim, Active_trial,
