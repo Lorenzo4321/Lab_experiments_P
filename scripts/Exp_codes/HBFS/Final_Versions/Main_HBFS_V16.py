@@ -41,9 +41,9 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
-Experiment_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
+Experiment_mood = True
 
 if Only_visual is True:
     MVC_mood = False
@@ -72,7 +72,7 @@ SILVER = (192, 192, 192)
 
 # Position
 Screen_Col = LIGHT_GREY
-text_color = WHITE
+text_color = BLACK
 stim_circle_size = 45
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
@@ -80,22 +80,18 @@ Permanent_color = BLACK
 
 after_response_time = 0.5
 
-# Choose if having the feedback on the response
-# Feedback = [1]
 # Choose the jitter between the fixation and the stimulus start
 jit_low = 0.5
-jit_high = 0.8
-
-# gap_time = 1.5
+jit_high = 0.7
 
 # Force parameters
-level_of_force_1 = 8  # % of the MVC average
-level_of_force_2 = 16
+level_of_force_1 = 10  # % of the MVC average
+level_of_force_2 = 20
 lim_force_1 = 5
 lim_force_2 = 10
 
 # increase time (calibration)
-force_increase_time = 1.7
+force_increase_time = 1.5
 
 '''
 #####################################
@@ -133,7 +129,7 @@ nr_blocks = []
 nr_intervals = 4
 
 ##### Smooth the signal #####
-window_size = 35
+window_size = 40
 buffer = np.zeros(window_size)
 
 
@@ -159,7 +155,7 @@ def pool_creation():
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            intervals = [0.9, 1.8, 2.7]
+            intervals = [0.8, 1.6, 2.4]
             nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
             '''
 
@@ -169,7 +165,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 20  # ONLY ODD NUMBERS
+            nr_blocks = 2  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
@@ -215,7 +211,7 @@ if not Only_visual and Ni_card is True:
         :return:
         """
         #
-        sample_rate = 1024
+        sample_rate = 2048
         # Defining stream info:
         info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
         force_outlet = pylsl.stream_outlet(info_force)
@@ -609,7 +605,7 @@ class MotorReproductionTask(object):
                            stim_circle_size + 75, width=60)
         pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                           stim_circle_size + 15, width=15)
+                           stim_circle_size + 16, width=16)
 
     def stimuli_display(self, stim_nr, stim_side, mark):
 
