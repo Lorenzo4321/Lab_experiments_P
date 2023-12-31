@@ -39,11 +39,11 @@ if Only_visual is False and Ni_card is True:
     from GUI3_FINAL import App, name, number
 
 # Choose the modality
-Instructions = False
-MVC_mood = False
+Instructions = True
+MVC_mood = True
 Practice_1_mood = False
 Practice_2_mood = False
-Experiment_mood = True
+Experiment_mood = False
 
 if Only_visual is True:
     MVC_mood = False
@@ -57,14 +57,14 @@ size = WIDTH, HEIGHT
 # Stimuli parameters
 # Colours
 BLACK = (0, 0, 0)
-WHITE = (210, 210, 210)
+WHITE = (200, 200, 200)
 BLUE = (0, 0, 255)
 RED = (255, 0, 0)
 YELLOW = (255, 255, 0)
 GREEN = (69, 229, 33)
 GREY = (167, 167, 167)
 LIGHT_GREY = (120, 120, 120)
-LIGHT_LIGHT_GREY = (140, 140, 140)
+LIGHT_LIGHT_GREY = (160, 160, 160)
 DARK_GREY = (50, 50, 50)
 LIGHT_BLUE = (0, 255, 255)
 LIGHT_YELLOW = (255, 255, 224)
@@ -77,7 +77,6 @@ stim_circle_size = 45
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
 Permanent_color = BLACK
-col_cal_start = RED
 
 after_response_time = 0.5
 
@@ -104,7 +103,7 @@ force_increase_time = 1.7
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -511,9 +510,10 @@ class MotorReproductionTask(object):
 
     def mvc_trial(self, mcv_trial_num):
         self.does_he_want_out()
-        self.MVC_CSV.loc[mcv_trial_num, 'Trial'] = mcv_trial_num
-        self.display_text_on_screen(text_str='To start the trial, press space!')
-        self.wait_for_press()
+        self.MVC_CSV.loc[mcv_trial_num, 'Trial'] = str(mcv_trial_num + 1)
+        if mcv_trial_num == 1:
+            self.display_text_on_screen(text_str='To start the trial, press space!')
+            self.wait_for_press()
         self.display_text_on_screen(text_str='Ready?')
         self.wait_code(1.5)
         self.display_text_on_screen(text_str='3')
@@ -525,10 +525,10 @@ class MotorReproductionTask(object):
         self.display_text_on_screen(text_str='PRESS!')
         self.wait_code(0.5)
         self.trigg_outlet.push_sample(["MVC_press_start"])
-        self.MVC_CSV.loc[mcv_trial_num, 'MVC_press_start'] = pylsl.local_clock()
+        # self.MVC_CSV.loc[mcv_trial_num, 'MVC_press_start'] = pylsl.local_clock()
         self.mvc_collect()
         self.trigg_outlet.push_sample(['MVC_press_end'])
-        self.MVC_CSV.loc[mcv_trial_num, 'MVC_press_start'] = pylsl.local_clock()
+        # self.MVC_CSV.loc[mcv_trial_num, 'MVC_press_end'] = pylsl.local_clock()
         self.screen.fill(Screen_Col)
         pygame.display.flip()
         self.wait_code(0.7)
@@ -964,7 +964,6 @@ if __name__ == '__main__':
     between_process_force_list = mgr.list()
 
     if not Only_visual and Ni_card is True:
-        # Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
         Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
 
     if not Only_visual:
@@ -1008,17 +1007,16 @@ if __name__ == '__main__':
     '''
     if MVC_mood is True:
         trigg_outlet.push_sample(['MVC_start'])
-        MVC_trial_num = 1
         if Instructions is True:
             trigg_outlet.push_sample(['MVC_instr_start'])
             Experiment.MVC_instructions()
             trigg_outlet.push_sample(['MVC_instr_end'])
-        for i in range(nr_MVC):
-            Experiment.mvc_trial(MVC_trial_num)
-            Experiment.MVC_CSV['MVC' + str(i + 1)] = Experiment.subj_MVC[i]
-            MVC_trial_num += 1
+            for i in range(nr_MVC):
+                Experiment.mvc_trial(i)
+                Experiment.MVC_CSV.loc[i, 'MVC'] = Experiment.subj_MVC[i]
+        # Calculate the mean of the peaks
         Experiment.subj_MVC_mean = np.mean(Experiment.subj_MVC)
-        Experiment.MVC_CSV['MVC_mean'] = Experiment.subj_MVC
+        Experiment.MVC_CSV.loc[nr_MVC, 'MVC_mean'] = Experiment.subj_MVC_mean
         Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv', index=False)
         trigg_outlet.push_sample(['MVC_end'])
 
@@ -1027,7 +1025,7 @@ if __name__ == '__main__':
         # level_of_force_2 = 20
         # lim_force_1 = 5
         # lim_force_2 = 10
-        #
+
         """ Here are set the force parameters for the experiment """
         Baseline = 0
         Low_force_lvl = (Experiment.subj_MVC_mean * level_of_force_1) / 100
