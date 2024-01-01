@@ -360,6 +360,7 @@ class MotorReproductionTask(object):
 
     """ INSTRUCTIONS """
 
+
     def MVC_instructions(self):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
                                     text_str_5='To continue, press SPACE')

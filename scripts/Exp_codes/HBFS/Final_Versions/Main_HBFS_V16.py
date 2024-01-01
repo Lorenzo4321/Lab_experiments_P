@@ -336,10 +336,12 @@ class MotorReproductionTask(object):
 
     """ INSTRUCTIONS """
 
-    def MVC_instructions(self):
+    def opening_exp(self):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
-                                    text_str_5='To continue, press SPACE')
+                                    text_str_3='Wait for the experimenter!')
         self.wait_for_press()
+
+    def MVC_instructions(self):
         self.display_text_on_screen(text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
@@ -995,6 +997,7 @@ if __name__ == '__main__':
     Experiment = MotorReproductionTask()
     Experiment.trigg_outlet = trigg_outlet
     pygame.mouse.set_visible(False)
+    Experiment.opening_exp()
 
     '''
     ###############################
