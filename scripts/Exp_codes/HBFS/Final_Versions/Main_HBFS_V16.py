@@ -1019,12 +1019,6 @@ if __name__ == '__main__':
         Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv', index=False)
         trigg_outlet.push_sample(['MVC_end'])
 
-        # subj_MVC_mean = 6
-        # level_of_force_1 = 10
-        # level_of_force_2 = 20
-        # lim_force_1 = 5
-        # lim_force_2 = 10
-
         """ Here are set the force parameters for the experiment """
         Baseline = 0
         Low_force_lvl = (Experiment.subj_MVC_mean * level_of_force_1) / 100
