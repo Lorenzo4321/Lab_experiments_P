@@ -107,7 +107,8 @@ trial_pr_comp = 4
 response_window = 4
 
 # seconds to wait before restart each block (increase with the experiment)
-Wait_blocks = np.arange(10, 30, 1)
+wait_incr = 1
+Wait_blocks = np.arange(10, 30, wait_incr)
 
 Pr_1_window = 10
 
