@@ -81,14 +81,14 @@ Permanent_color = BLACK
 after_response_time = 0.5
 
 # Choose the jitter between the fixation and the stimulus start
-jit_low = 0.5
-jit_high = 0.7
+jit_low = 0.35
+jit_high = 0.55
 
 # Force parameters
-level_of_force_1 = 8  # % of the MVC average
-level_of_force_2 = 16
-lim_force_1 = 5
-lim_force_2 = 10
+level_of_force_1 = 6  # % of the MVC average
+level_of_force_2 = 12
+lim_force_1 = 4
+lim_force_2 = 7
 
 # increase time (calibration)
 force_increase_time = 1.5
@@ -107,7 +107,7 @@ trial_pr_comp = 4
 response_window = 4
 
 # seconds to wait before restart each block (increase with the experiment)
-Wait_blocks = np.arange(10, 20, 1)
+Wait_blocks = np.arange(10, 30, 1)
 
 Pr_1_window = 10
 
@@ -156,17 +156,16 @@ def pool_creation():
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            intervals = [0.8, 1.6, 2.4]
+            intervals = [0.8, 1.4, 2]
             nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
             '''
-
 
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 10  # ONLY ODD NUMBERS
+            nr_blocks = 18  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
@@ -629,7 +628,7 @@ class MotorReproductionTask(object):
             if stim_nr == "stim_EI":
                 pygame.draw.circle(self.screen, BLACK,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=6)
+                                   stim_circle_size, width=7)
             else:
                 pygame.draw.circle(self.screen, WHITE,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -661,7 +660,6 @@ class MotorReproductionTask(object):
                                     text_str_2='(rate from 1 to 9)')
         pygame.display.flip()
         while fat_screen:
-            pygame.event.clear()
             for event in pygame.event.get():
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_1:
@@ -683,7 +681,7 @@ class MotorReproductionTask(object):
                     elif event.key == pygame.K_9:
                         self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 9
 
-                    # stimulus offset
+                        # stimulus offset
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
                     fat_screen = False
