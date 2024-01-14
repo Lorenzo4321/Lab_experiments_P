@@ -86,7 +86,7 @@ jit_high = 0.55
 
 # Force parameters
 level_of_force_1 = 6  # % of the MVC average
-level_of_force_2 = 12
+level_of_force_2 = 15
 lim_force_1 = 4
 lim_force_2 = 7
 
@@ -156,7 +156,7 @@ def pool_creation():
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            intervals = [0.8, 1.4, 2]
+            intervals = [0.8, 1.6, 2.4]
             nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
             '''
 
@@ -165,7 +165,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 18  # ONLY ODD NUMBERS
+            nr_blocks = 20  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
