@@ -130,8 +130,9 @@ nr_blocks = []
 nr_intervals = 4
 
 ##### Smooth the signal #####
-window_size = 40
-buffer = np.zeros(window_size)
+window_size = 45
+# window_size_2 = 40
+buffer = np.zeros(window_size)++
 
 
 def pool_creation():
@@ -335,7 +336,6 @@ class MotorReproductionTask(object):
                         # quit()
 
     """ INSTRUCTIONS """
-
     def opening_exp(self):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
                                     text_str_3='Wait for the experimenter!')
@@ -360,7 +360,6 @@ class MotorReproductionTask(object):
         self.wait_for_press()
 
     def practice_inst(self, practice_part):
-
         if practice_part == 1:
             self.display_text_on_screen(text_str='We will start with a short practice.',
                                         text_str_5='press SPACE to continue')
