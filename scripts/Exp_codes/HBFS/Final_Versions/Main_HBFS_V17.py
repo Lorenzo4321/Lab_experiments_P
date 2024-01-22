@@ -132,7 +132,7 @@ nr_intervals = 4
 ##### Smooth the signal #####
 window_size = 45
 # window_size_2 = 40
-buffer = np.zeros(window_size)++
+buffer = np.zeros(window_size)
 
 
 def pool_creation():
