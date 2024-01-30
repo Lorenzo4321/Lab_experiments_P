@@ -772,7 +772,7 @@ class MotorReproductionTask(object):
                             if pr_cal is True:
                                 break
                             else:
-                                self.display_text_on_screen('Stay close to the black circle!')
+                                self.display_text_on_screen('STAY INSIDE THE WHITE CIRCLE!')
                                 self.wait_code(0.7)
                                 self.redo_trial = True
                                 break
