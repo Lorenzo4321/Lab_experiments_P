@@ -58,6 +58,7 @@ size = WIDTH, HEIGHT
 # Colours
 BLACK = (0, 0, 0)
 WHITE = (200, 200, 200)
+WHITE_2 = (170, 170, 170)
 BLUE = (0, 0, 255)
 RED = (255, 0, 0)
 YELLOW = (255, 255, 0)
@@ -86,7 +87,7 @@ jit_high = 0.55
 
 # Force parameters
 level_of_force_1 = 6  # % of the MVC average
-level_of_force_2 = 15
+level_of_force_2 = 16
 lim_force_1 = 4
 lim_force_2 = 7
 
@@ -629,7 +630,7 @@ class MotorReproductionTask(object):
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=7)
             else:
-                pygame.draw.circle(self.screen, WHITE,
+                pygame.draw.circle(self.screen, WHITE_2,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=6)
             if stim_nr == "stim_EI" and mark is True:
