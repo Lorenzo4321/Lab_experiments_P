@@ -41,8 +41,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -58,6 +58,7 @@ size = WIDTH, HEIGHT
 # Colours
 BLACK = (0, 0, 0)
 WHITE = (200, 200, 200)
+WHITE_2 = (170, 170, 170)
 BLUE = (0, 0, 255)
 RED = (255, 0, 0)
 YELLOW = (255, 255, 0)
@@ -86,12 +87,12 @@ jit_high = 0.55
 
 # Force parameters
 level_of_force_1 = 6  # % of the MVC average
-level_of_force_2 = 15
+level_of_force_2 = 16
 lim_force_1 = 4
 lim_force_2 = 7
 
 # increase time (calibration)
-force_increase_time = 1.5
+force_increase_time = 1
 
 '''
 #####################################
@@ -99,7 +100,7 @@ force_increase_time = 1.5
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -609,7 +610,7 @@ class MotorReproductionTask(object):
                            stim_circle_size + 75, width=60)
         pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
                            (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                           stim_circle_size + 16, width=16)
+                           stim_circle_size + 18, width=18)
 
     def stimuli_display(self, stim_nr, stim_side, mark):
 
@@ -629,7 +630,7 @@ class MotorReproductionTask(object):
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=7)
             else:
-                pygame.draw.circle(self.screen, WHITE,
+                pygame.draw.circle(self.screen, WHITE_2,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=6)
             if stim_nr == "stim_EI" and mark is True:
@@ -772,7 +773,7 @@ class MotorReproductionTask(object):
                             if pr_cal is True:
                                 break
                             else:
-                                self.display_text_on_screen('Stay close to the black circle!')
+                                self.display_text_on_screen('STAY INSIDE THE WHITE CIRCLE!')
                                 self.wait_code(0.7)
                                 self.redo_trial = True
                                 break
