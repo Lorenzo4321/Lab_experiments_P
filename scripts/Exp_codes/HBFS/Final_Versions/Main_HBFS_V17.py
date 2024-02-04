@@ -41,8 +41,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -86,8 +86,8 @@ jit_low = 0.35
 jit_high = 0.55
 
 # Force parameters
-level_of_force_1 = 6  # % of the MVC average
-level_of_force_2 = 16
+level_of_force_1 = 7  # % of the MVC average
+level_of_force_2 = 20
 lim_force_1 = 4
 lim_force_2 = 7
 
@@ -101,7 +101,7 @@ force_increase_time = 1
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
