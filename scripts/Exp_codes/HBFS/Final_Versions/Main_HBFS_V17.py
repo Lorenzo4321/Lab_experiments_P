@@ -91,6 +91,7 @@ level_of_force_2 = 16
 lim_force_1 = 4
 lim_force_2 = 7
 
+
 # increase time (calibration)
 force_increase_time = 1
 
