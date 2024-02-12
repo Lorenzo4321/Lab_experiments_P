@@ -87,7 +87,7 @@ jit_high = 0.55
 
 # Force parameters
 level_of_force_1 = 7  # % of the MVC average
-level_of_force_2 = 20
+level_of_force_2 = 16
 lim_force_1 = 4
 lim_force_2 = 7
 
@@ -132,7 +132,7 @@ nr_blocks = []
 nr_intervals = 4
 
 ##### Smooth the signal #####
-window_size = 45
+window_size = 40
 # window_size_2 = 40
 buffer = np.zeros(window_size)
 
