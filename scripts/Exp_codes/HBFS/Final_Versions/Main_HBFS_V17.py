@@ -215,7 +215,7 @@ if not Only_visual and Ni_card is True:
         :return:
         """
         #
-        sample_rate = 2048
+        sample_rate = 1024
         # Defining stream info:
         info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
         force_outlet = pylsl.stream_outlet(info_force)
