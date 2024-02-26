@@ -109,8 +109,10 @@ trial_pr_comp = 4
 # the time window in which a response is possible
 response_window = 4
 
+N_blocks = 22
+
 # seconds to wait before restart each block (increase with the experiment)
-Wait_blocks = np.arange(10, 30, 1)
+Wait_blocks = np.arange(10, N_blocks+10, 1)
 
 Pr_1_window = 10
 
@@ -169,7 +171,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 22  # ONLY ODD NUMBERS
+            nr_blocks = N_blocks  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
