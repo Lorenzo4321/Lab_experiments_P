@@ -41,8 +41,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_1_mood = True
+Practice_2_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -87,10 +87,10 @@ jit_high = 0.55
 
 # Force parameters
 level_of_force_1 = 7  # % of the MVC average
-level_of_force_2 = 17
+level_of_force_2 = 16
 
 lim_force_1 = 4
-lim_force_2 = 7
+lim_force_2 = 10
 
 
 # increase time (calibration)
@@ -102,7 +102,7 @@ force_increase_time = 1
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -130,10 +130,10 @@ Gap_ITI_PR = []
 Gap_ITI = []
 nr_blocks = []
 
-nr_intervals = 1
+nr_intervals = 4
 
 ##### Smooth the signal #####
-window_size = 40
+window_size = 30
 # window_size_2 = 40
 buffer = np.zeros(window_size)
 
@@ -202,7 +202,7 @@ def pool_creation():
             np.random.shuffle(force_pool)
             lim_force_pool = np.random.randn(*force_pool.shape)
             lim_force_pool[:, :] = force_pool[:, :]
-            lim_force_pool[lim_force_pool == Experiment.force_level[0]] = Experiment.force_margin_f[0]
+            # lim_force_pool[lim_force_pool == Experiment.force_level[0]] = Experiment.force_margin_f[0]
             lim_force_pool[lim_force_pool == Experiment.force_level[1]] = Experiment.force_margin_f[1]
             Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
             Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
