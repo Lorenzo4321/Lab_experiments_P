@@ -661,9 +661,10 @@ class MotorReproductionTask(object):
         self.display_text_on_screen(text_str='How effortful was the block?',
                                     text_str_2='(rate from 1 to 9)')
         pygame.display.flip()
+        pygame.event.clear()
         while fat_screen:
-            for event in pygame.event.get():
-                if event.type == pygame.KEYDOWN:
+            event = pygame.event.wait()
+            if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_1:
                         self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 1
                     elif event.key == pygame.K_2:

@@ -41,8 +41,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -102,7 +102,7 @@ force_increase_time = 1
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -130,7 +130,7 @@ Gap_ITI_PR = []
 Gap_ITI = []
 nr_blocks = []
 
-nr_intervals = 4
+nr_intervals = 1
 
 ##### Smooth the signal #####
 window_size = 40
@@ -664,32 +664,33 @@ class MotorReproductionTask(object):
         self.display_text_on_screen(text_str='How effortful was the block?',
                                     text_str_2='(rate from 1 to 9)')
         pygame.display.flip()
+        pygame.event.clear()
         while fat_screen:
-            for event in pygame.event.get():
-                if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_1:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 1
-                    elif event.key == pygame.K_2:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 2
-                    elif event.key == pygame.K_3:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 3
-                    elif event.key == pygame.K_4:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 4
-                    elif event.key == pygame.K_5:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 5
-                    elif event.key == pygame.K_6:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 6
-                    elif event.key == pygame.K_7:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 7
-                    elif event.key == pygame.K_8:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 8
-                    elif event.key == pygame.K_9:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 9
+            event = pygame.event.wait()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_1:
+                    self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 1
+                elif event.key == pygame.K_2:
+                    self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 2
+                elif event.key == pygame.K_3:
+                    self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 3
+                elif event.key == pygame.K_4:
+                    self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 4
+                elif event.key == pygame.K_5:
+                    self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 5
+                elif event.key == pygame.K_6:
+                    self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 6
+                elif event.key == pygame.K_7:
+                    self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 7
+                elif event.key == pygame.K_8:
+                    self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 8
+                elif event.key == pygame.K_9:
+                    self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 9
 
-                        # stimulus offset
-                    self.screen.fill(Screen_Col)
-                    pygame.display.flip()
-                    fat_screen = False
+                    # stimulus offset
+                self.screen.fill(Screen_Col)
+                pygame.display.flip()
+                fat_screen = False
 
         '''
         #####################
