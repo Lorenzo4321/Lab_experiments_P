@@ -87,10 +87,10 @@ jit_high = 0.55
 
 # Force parameters
 level_of_force_1 = 7  # % of the MVC average
-level_of_force_2 = 16
+level_of_force_2 = 15
 
 lim_force_1 = 4
-lim_force_2 = 10
+lim_force_2 = 9
 
 
 # increase time (calibration)
@@ -169,7 +169,7 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 20  # ONLY ODD NUMBERS
+            nr_blocks = 22  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
@@ -183,7 +183,6 @@ def pool_creation():
             Gap_ITI_PR = np.reshape(Gap_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
 
         else:
-            ''' REAL EXPERIMENT '''
             ''' REAL EXPERIMENT '''
             intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
             intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
