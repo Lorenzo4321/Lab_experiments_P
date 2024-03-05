@@ -830,7 +830,7 @@ class MotorReproductionTask(object):
                     if event.key == pygame.K_a:
                         K_press = True
                         self.trigg_outlet.push_sample(['key_press'])
-
+    
             if foreperiod is not False:
                 if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
                     response_flag = True
@@ -934,8 +934,8 @@ class MotorReproductionTask(object):
                             if not Only_visual:
                                 # Force calibration end
                                 self.force_calibration(2, force_level, T_SOA, True)
-                                if not self.redo_trial:
-                                    self.stimuli_display("stim_RI", "offs", True)
+                                # if not self.redo_trial:
+                                    # self.stimuli_display("stim_RI", "offs", True)
 
             # release finger
             self.display_text_on_screen(text_str='RELEASE')
