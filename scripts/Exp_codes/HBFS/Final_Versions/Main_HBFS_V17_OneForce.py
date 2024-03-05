@@ -90,7 +90,7 @@ level_of_force_1 = 7  # % of the MVC average
 level_of_force_2 = 15
 
 lim_force_1 = 4
-lim_force_2 = 9
+lim_force_2 = 10
 
 
 # increase time (calibration)
@@ -103,13 +103,15 @@ force_increase_time = 1
 '''
 # MVC parameters
 nr_MVC = 3
+# nr_MVC = 1
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
 # the time window in which a response is possible
 response_window = 4
 
-N_blocks = 22
+N_blocks = 24
+# N_blocks = 2
 
 # seconds to wait before restart each block (increase with the experiment)
 Wait_blocks = np.arange(10, N_blocks+10, 1)
@@ -133,9 +135,10 @@ Gap_ITI = []
 nr_blocks = []
 
 nr_intervals = 4
+# nr_intervals = 1
 
 ##### Smooth the signal #####
-window_size = 30
+window_size = 35
 # window_size_2 = 40
 buffer = np.zeros(window_size)
 
