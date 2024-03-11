@@ -24,8 +24,8 @@ LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_expe
                    r"\LabRec\LabRecorder_Disp2_HBFS.lnk"
 Keyboard_path = r"c:\Users\owner\Documents\Experiments\labstreaminglayer_FINAL\Apps\Input-1.15.0-Win_amd64\Input\Keyboard.exe"
 csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
-                   r"\HBFS\CSV\\"
-csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
+                   r"\UnPr\CSV\\"
+csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\UnPr\Main\CSV\\"
 
 # Visualize only visual task and collect the markers
 Only_visual = False
@@ -109,7 +109,7 @@ trial_pr_comp = 4
 # the time window in which a response is possible
 response_window = 4
 
-N_blocks = 24
+N_blocks = 1
 # N_blocks = 2
 
 # seconds to wait before restart each block (increase with the experiment)
