@@ -102,87 +102,15 @@ force_increase_time = 1
 # nr_MVC = 3
 nr_MVC = 1
 MVC_window = 3
-# Number of trials in the second last part of the practice
-trial_pr_comp = 4
-# the time window in which a response is possible
-response_window = 4
-
-N_blocks = 24
-# N_blocks = 2
-
-# seconds to wait before restart each block (increase with the experiment)
-Wait_blocks = np.arange(10, N_blocks + 10, 1)
-
-Pr_1_window = 10
-
-#########
-#################
-
-# Experimental arrays
-force_pool = []
-force_pool_PR = []
-lim_force_pool = []
-lim_force_pool_PR = []
-intervals_pool = []
-intervals_pool_PR = []
-Pre_stim_ITI_PR = []
-Pre_stim_ITI = []
-Gap_ITI_PR = []
-Gap_ITI = []
-nr_blocks = []
 
 nr_intervals = 1
-# nr_intervals = 1
 
-##### Smooth the signal #####
-window_size = 35
-# window_size_2 = 40
-buffer = np.zeros(window_size)
 
 
 def pool_creation():
-    # global force_pool
-    # global force_pool_PR
-    # global lim_force_pool
-    # global lim_force_pool_PR
-    # global intervals_pool_PR
-    # global Pre_stim_ITI_PR
-    # global Pre_stim_ITI
-    # global Gap_ITI_PR
-    # global Gap_ITI
-    # global intervals_pool
-    # global nr_blocks
-    # global nr_intervals_block
 
-    # for n in range(2):
-    #     if n == 0:
-    #         ''' PRACTICE '''
-    #         intervals = [1]
-    #         nr_intervals_block = 4  # DO NOT CHANGE IT
-    #         nr_blocks = 1  # ONLY ODD NUMBERS
-    #     else:
     ''' REAL EXPERIMENT '''
     intervals = [2, 3, 4]
-    # nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
-    '''
-
-            # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
-            # and half of the tot nr that you want
-            # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
-            # of the number that you want
-            '''
-    # nr_blocks = N_blocks  # ONLY ODD NUMBERS
-
-    # if n == 0:
-    #     ''' PRACTICE '''
-    #
-    #     intervals_pool_PR = np.full((1, nr_intervals_block), intervals[0])
-    #     force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_level[1])
-    #     lim_force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_margin_f[1])
-    #     Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
-    #     Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
-    #     Gap_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
-    #     Gap_ITI_PR = np.reshape(Gap_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
 
     # else:
     ''' REAL EXPERIMENT '''
@@ -656,14 +584,17 @@ class MotorReproductionTask(object):
         self.wait_code(4)
         # Show the start stimulus
         self.stimuli_display("stim_start")
+        self.wait_code(1)
         # permanent display
         self.permanent_display()
         # Experimental duration
         self.wait_code(120)
         # Show the end stimulus
         self.stimuli_display("stim_end")
-
         self.wait_code(1)
+        # permanent display
+        self.permanent_display()
+        self.wait_code(10)
 
 
 if __name__ == '__main__':
