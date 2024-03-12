@@ -592,8 +592,7 @@ if __name__ == '__main__':
     if Instructions is True:
         Experiment.exp_instructions()
     trigg_outlet.push_sample(['Exp_start'])
-    Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Trial_force, Trial_force_lim, Active_trial,
-                         Practice, Nr_curr_block + 1)
+    Experiment.run_trial(trial_SOA)
     # Save CSV
     Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                    index=False)
