@@ -87,7 +87,7 @@ jit_high = 0.55
 
 # Force parameters
 level_of_force_1 = 7  # % of the MVC average
-level_of_force_2 = 15
+level_of_force_2 = 14
 
 lim_force_1 = 4
 lim_force_2 = 10
