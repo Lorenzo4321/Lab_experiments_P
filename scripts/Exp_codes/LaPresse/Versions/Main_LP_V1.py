@@ -77,21 +77,6 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
 Permanent_color = BLACK
 
-after_response_time = 0.5
-
-# Choose the jitter between the fixation and the stimulus start
-jit_low = 0.35
-jit_high = 0.55
-
-# Force parameters
-level_of_force_1 = 7  # % of the MVC average
-level_of_force_2 = 15
-
-lim_force_1 = 4
-lim_force_2 = 10
-
-# increase time (calibration)
-force_increase_time = 1
 
 '''
 #####################################
@@ -104,7 +89,6 @@ nr_MVC = 1
 MVC_window = 3
 
 nr_intervals = 1
-
 
 
 def pool_creation():
@@ -292,71 +276,6 @@ class MotorReproductionTask(object):
                                     text_str_5='To start the test, press SPACE')
         self.wait_for_press()
 
-    def practice_inst(self, practice_part):
-        if practice_part == 1:
-            self.display_text_on_screen(text_str='We will start with a short practice.',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='First, we will get familiar with the force element of the experiment.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='You will see a black empty circle in the center of the screen, with a white surround.',
-                text_str_2='While you press on the sensor, a small grey dot will increase in position',
-                text_str_3='Try to reach and stay inside the white layer!',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-        if practice_part == 5:
-            self.display_text_on_screen(text_str='Amazing!',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(text_str='Now that we know how to use our force.',
-                                        text_str_2='We will learn now what to do in the experiment.',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='As first, reach the right amount of force and stay stable, as we did before.',
-                text_str_2='This time, the white surround will disappear after a short amount of time.',
-                text_str_3='Reach the force quickly, you have a limited amount of time',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='After the white circle disappeared, you will see respectively a gap period and a THICK BLACK CIRCLE.',
-                text_str_2='Remember, during this period you are still maintaining the force as stable as possible.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='What you need to do is to REPRODUCE THE LENGTH OF THE THICK BLACK CIRCLE.',
-                text_str_2='After the black circle, you will see respectively another gap period and LIGHT GREY CIRCLE.',
-                text_str_3='Start considering the time from the onset of the LIGHT GREY CIRCLE.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='When you think the same amount of the length of the thick black circle has passed, PRESS THE "A" KEY on the keyboard.',
-                text_str_2='Try to keep the force as stable as possible until the moment of the response.',
-                text_str_3='After the button press, a screen will tell you to release the force from the sensor.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='IMPORTANT!',
-                text_str_2='1) you will have to maintain the force stable (otherwise, repeat the trial).',
-                text_str_3='2) you will have certain amount of time to reach the force level (otherwise, repeat the trial).',
-                text_str_4='3) start pressing after the word "ready?", when the circle will appear on the screen.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-
-        if practice_part == 7:
-            self.display_text_on_screen(text_str='You finished the Practice!',
-                                        text_str_5='press SPACE to continue')
-            self.wait_for_press()
-
-        '''
-        ########################
-        Experiment instructions
-        ########################
-        '''
-
     def exp_instructions(self):
         self.display_text_on_screen(
             text_str='WONDERFUL!',
@@ -364,16 +283,9 @@ class MotorReproductionTask(object):
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
-            text_str_2='You cannot restart a new block of trial before 15 sec from the previous one.',
-            text_str_3='After 15 secs, you can restart automatically a new trial pressing SPACE.',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='The last 2 important points:',
-            text_str_2='1) Try TO NOT COUNT during the trials, or to not use other strategies (ex. tapping with your '
-                       'feet or with the other hand).',
-            text_str_3='2) Leave your arms on the armrests within the block period. You can rest it during the breaks.',
+            text_str='During the experiment you will stay relaxed ad fixating the screen.',
+            text_str_2='What you can do is to press with the index finger on the mouse.',
+            text_str_3='Feel free to press whenever you want and with the intensity that you want.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
