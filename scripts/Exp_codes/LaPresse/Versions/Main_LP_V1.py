@@ -90,37 +90,41 @@ MVC_window = 3
 
 nr_intervals = 1
 
+# Interval (in seconds)
+trial_SOA = 120
 
-def pool_creation():
 
-    ''' REAL EXPERIMENT '''
-    intervals = [2, 3, 4]
+# def pool_creation():
 
-    # else:
-    ''' REAL EXPERIMENT '''
-    intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
-    intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
-    intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
-    intervals_pool = np.hstack((intervals_pool_1, intervals_pool_2, intervals_pool_3))
-    intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
-    rng = np.random.default_rng()
-    intervals_pool = rng.permuted(intervals_pool, axis=1)
-    # force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-    #                        Experiment.force_level[0])
-    # force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-    #                        Experiment.force_level[1])
-    force_pool_2 = np.full((nr_blocks, intervals_pool.shape[1]), Experiment.force_level[1])
-    # force_pool = np.vstack((force_pool_1, force_pool_2))
-    force_pool = np.vstack(force_pool_2)
-    np.random.shuffle(force_pool)
-    lim_force_pool = np.random.randn(*force_pool.shape)
-    lim_force_pool[:, :] = force_pool[:, :]
-    # lim_force_pool[lim_force_pool == Experiment.force_level[0]] = Experiment.force_margin_f[0]
-    lim_force_pool[lim_force_pool == Experiment.force_level[1]] = Experiment.force_margin_f[1]
-    Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
-    Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
-    Gap_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
-    Gap_ITI = np.reshape(Gap_ITI, (nr_blocks, intervals_pool.shape[1]))
+    # Create an interval using the input of the experimenter
+    # ''' REAL EXPERIMENT '''
+    # intervals = [2, 3, 4]
+    #
+    # # else:
+    # ''' REAL EXPERIMENT '''
+    # intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
+    # intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
+    # intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
+    # intervals_pool = np.hstack((intervals_pool_1, intervals_pool_2, intervals_pool_3))
+    # intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
+    # rng = np.random.default_rng()
+    # intervals_pool = rng.permuted(intervals_pool, axis=1)
+    # # force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
+    # #                        Experiment.force_level[0])
+    # # force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
+    # #                        Experiment.force_level[1])
+    # force_pool_2 = np.full((nr_blocks, intervals_pool.shape[1]), Experiment.force_level[1])
+    # # force_pool = np.vstack((force_pool_1, force_pool_2))
+    # force_pool = np.vstack(force_pool_2)
+    # np.random.shuffle(force_pool)
+    # lim_force_pool = np.random.randn(*force_pool.shape)
+    # lim_force_pool[:, :] = force_pool[:, :]
+    # # lim_force_pool[lim_force_pool == Experiment.force_level[0]] = Experiment.force_margin_f[0]
+    # lim_force_pool[lim_force_pool == Experiment.force_level[1]] = Experiment.force_margin_f[1]
+    # Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
+    # Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
+    # Gap_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
+    # Gap_ITI = np.reshape(Gap_ITI, (nr_blocks, intervals_pool.shape[1]))
 
 
 if not Only_visual and Ni_card is True:
@@ -283,9 +287,9 @@ class MotorReproductionTask(object):
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='During the experiment you will stay relaxed ad fixating the screen.',
-            text_str_2='What you can do is to press with the index finger on the mouse.',
-            text_str_3='Feel free to press whenever you want and with the intensity that you want.',
+            text_str='Maintain the fixation on the screen during the experiment.',
+            text_str_2='What you can do is to press with your right index finger on the mouse.',
+            text_str_3='Feel free to press whenever you want and with the intensity that you like.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
@@ -402,9 +406,6 @@ class MotorReproductionTask(object):
         pygame.event.clear()
         self.screen.fill(Screen_Col)
         pygame.display.flip()
-        # pygame.draw.circle(self.screen, color_circle, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-        #                    size_circle, width=2)
-        # pygame.display.flip()
 
     def stimuli_display(self, stim_nr):
 
@@ -429,6 +430,43 @@ class MotorReproductionTask(object):
             self.trigg_outlet.push_sample(['stim_end'])
 
         pygame.display.flip()
+
+    def time_estimate_display(self):
+
+        fat_screen = True
+        self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
+                                    text_str_2='(write before the minuted and after the second)')
+        pygame.display.flip()
+        effort_value = []
+
+        while fat_screen:
+            event = pygame.event.wait()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_1:
+                    effort_value.append(1)
+                elif event.key == pygame.K_2:
+                    effort_value.append(2)
+                elif event.key == pygame.K_3:
+                    effort_value.append(3)
+                elif event.key == pygame.K_4:
+                    effort_value.append(4)
+                elif event.key == pygame.K_5:
+                    effort_value.append(5)
+                elif event.key == pygame.K_6:
+                    effort_value.append(6)
+                elif event.key == pygame.K_7:
+                    effort_value.append(7)
+                elif event.key == pygame.K_8:
+                    effort_value.append(8)
+                elif event.key == pygame.K_9:
+                    effort_value.append(9)
+                elif event.key == pygame.K_SPACE:
+                    # stimulus offset
+                    self.screen.fill(Screen_Col)
+                    pygame.display.flip()
+                    fat_screen = False
+
+        self.CSV_df_local.loc[self.total_trial_num, 'time_est'] = ''.join(map(str, effort_value))
 
     def fatigue_display(self):
 
@@ -493,21 +531,25 @@ class MotorReproductionTask(object):
         self.wait_code(1)
         # permanent display
         self.permanent_display()
-        self.wait_code(4)
+        self.wait_code(3)
         # Show the start stimulus
         self.stimuli_display("stim_start")
-        self.wait_code(1)
+        self.wait_code(0.7)
         # permanent display
         self.permanent_display()
         # Experimental duration
-        self.wait_code(120)
+        self.wait_code(T_SOA)
         # Show the end stimulus
         self.stimuli_display("stim_end")
-        self.wait_code(1)
+        self.wait_code(0.7)
         # permanent display
         self.permanent_display()
-        self.wait_code(10)
-
+        self.wait_code(1)
+        self.time_estimate_display()
+        self.wait_code(1)
+        self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
+        self.trigg_outlet.push_sample(['trial_end'])
+        self.wait_code(0.2)
 
 if __name__ == '__main__':
 
@@ -582,7 +624,7 @@ if __name__ == '__main__':
       ##### Trials pool creation #######
     '''
 
-    pool_creation()
+    # pool_creation()
 
     '''
     ###############################
