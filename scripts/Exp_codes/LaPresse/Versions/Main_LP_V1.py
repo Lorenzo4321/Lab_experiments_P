@@ -437,73 +437,73 @@ class MotorReproductionTask(object):
         self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
                                     text_str_2='(write before the minuted and after the second)')
         pygame.display.flip()
-        effort_value = []
+        est_min = []
 
         while fat_screen:
             event = pygame.event.wait()
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_1:
-                    effort_value.append(1)
+                    est_min.append(1)
                 elif event.key == pygame.K_2:
-                    effort_value.append(2)
+                    est_min.append(2)
                 elif event.key == pygame.K_3:
-                    effort_value.append(3)
+                    est_min.append(3)
                 elif event.key == pygame.K_4:
-                    effort_value.append(4)
+                    est_min.append(4)
                 elif event.key == pygame.K_5:
-                    effort_value.append(5)
+                    est_min.append(5)
                 elif event.key == pygame.K_6:
-                    effort_value.append(6)
+                    est_min.append(6)
                 elif event.key == pygame.K_7:
-                    effort_value.append(7)
+                    est_min.append(7)
                 elif event.key == pygame.K_8:
-                    effort_value.append(8)
+                    est_min.append(8)
                 elif event.key == pygame.K_9:
-                    effort_value.append(9)
+                    est_min.append(9)
                 elif event.key == pygame.K_SPACE:
                     # stimulus offset
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
                     fat_screen = False
 
-        self.CSV_df_local.loc[self.total_trial_num, 'time_est'] = ''.join(map(str, effort_value))
+        self.CSV_df_local.loc[self.total_trial_num, 'Estim_min'] = ''.join(map(str, est_min))
+        self.display_text_on_screen(text_str='minutes:' + str(est_min),
+                                    text_str_2='seconds:')
 
-    def fatigue_display(self):
-
-        fat_screen = True
-        self.display_text_on_screen(text_str='How effortful was the block?',
-                                    text_str_2='(write from 1 and 100)')
-        pygame.display.flip()
-        effort_value = []
+        est_sec = []
 
         while fat_screen:
             event = pygame.event.wait()
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_1:
-                    effort_value.append(1)
+                    est_sec.append(1)
                 elif event.key == pygame.K_2:
-                    effort_value.append(2)
+                    est_sec.append(2)
                 elif event.key == pygame.K_3:
-                    effort_value.append(3)
+                    est_sec.append(3)
                 elif event.key == pygame.K_4:
-                    effort_value.append(4)
+                    est_sec.append(4)
                 elif event.key == pygame.K_5:
-                    effort_value.append(5)
+                    est_sec.append(5)
                 elif event.key == pygame.K_6:
-                    effort_value.append(6)
+                    est_sec.append(6)
                 elif event.key == pygame.K_7:
-                    effort_value.append(7)
+                    est_sec.append(7)
                 elif event.key == pygame.K_8:
-                    effort_value.append(8)
+                    est_sec.append(8)
                 elif event.key == pygame.K_9:
-                    effort_value.append(9)
+                    est_sec.append(9)
                 elif event.key == pygame.K_SPACE:
                     # stimulus offset
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
                     fat_screen = False
 
-        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = ''.join(map(str, effort_value))
+        self.CSV_df_local.loc[self.total_trial_num, 'Estim_sec'] = ''.join(map(str, est_sec))
+        self.display_text_on_screen(text_str='minutes:' + str(est_min),
+                                    text_str_2='seconds:' + str(est_sec))
+
+
 
         '''
         #####################
