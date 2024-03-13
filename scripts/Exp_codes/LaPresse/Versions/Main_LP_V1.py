@@ -396,7 +396,7 @@ class MotorReproductionTask(object):
 
     """ EXPERIMENT DEFINITIONS """
 
-    def permanent_display(self, color_circle=Permanent_color, size_circle=stim_circle_size):
+    def permanent_display(self):
         """
         Displays a fixation dot.
         :param color_circle:
@@ -435,7 +435,9 @@ class MotorReproductionTask(object):
 
         fat_screen = True
         self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
-                                    text_str_2='(write before the minuted and after the second)')
+                                    text_str_2='Digit the number in minutes and press SPACE',
+                                    text_str_3='Digit the number in seconds and press SPACE',
+                                    text_str_4='You can use number from 1 to 9')
         pygame.display.flip()
         est_min = []
 
@@ -502,14 +504,6 @@ class MotorReproductionTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Estim_sec'] = ''.join(map(str, est_sec))
         self.display_text_on_screen(text_str='minutes:' + str(est_min),
                                     text_str_2='seconds:' + str(est_sec))
-
-
-
-        '''
-        #####################
-        Practice definitions
-        #####################
-        '''
 
     def wait_code(self, wait_period):
         timeout_end = pylsl.local_clock() + wait_period
