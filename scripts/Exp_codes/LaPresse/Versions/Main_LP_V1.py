@@ -91,40 +91,7 @@ MVC_window = 3
 nr_intervals = 1
 
 # Interval (in seconds)
-trial_SOA = 120
-
-
-# def pool_creation():
-
-    # Create an interval using the input of the experimenter
-    # ''' REAL EXPERIMENT '''
-    # intervals = [2, 3, 4]
-    #
-    # # else:
-    # ''' REAL EXPERIMENT '''
-    # intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
-    # intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
-    # intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
-    # intervals_pool = np.hstack((intervals_pool_1, intervals_pool_2, intervals_pool_3))
-    # intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
-    # rng = np.random.default_rng()
-    # intervals_pool = rng.permuted(intervals_pool, axis=1)
-    # # force_pool_1 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-    # #                        Experiment.force_level[0])
-    # # force_pool_2 = np.full((nr_blocks // len(Experiment.force_level), intervals_pool.shape[1]),
-    # #                        Experiment.force_level[1])
-    # force_pool_2 = np.full((nr_blocks, intervals_pool.shape[1]), Experiment.force_level[1])
-    # # force_pool = np.vstack((force_pool_1, force_pool_2))
-    # force_pool = np.vstack(force_pool_2)
-    # np.random.shuffle(force_pool)
-    # lim_force_pool = np.random.randn(*force_pool.shape)
-    # lim_force_pool[:, :] = force_pool[:, :]
-    # # lim_force_pool[lim_force_pool == Experiment.force_level[0]] = Experiment.force_margin_f[0]
-    # lim_force_pool[lim_force_pool == Experiment.force_level[1]] = Experiment.force_margin_f[1]
-    # Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
-    # Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
-    # Gap_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
-    # Gap_ITI = np.reshape(Gap_ITI, (nr_blocks, intervals_pool.shape[1]))
+trial_SOA = 60
 
 
 if not Only_visual and Ni_card is True:
@@ -182,7 +149,7 @@ class MotorReproductionTask(object):
 
     """ BASE SCREENS """
 
-    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
+    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5='', text_str_6=''):
 
         self.screen.fill(Screen_Col)
         pygame.display.update()
@@ -215,6 +182,12 @@ class MotorReproductionTask(object):
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery + 150
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_6, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 200
         self.screen.blit(text, textrect)
 
         pygame.display.flip()
@@ -392,8 +365,6 @@ class MotorReproductionTask(object):
         # Code to change
         self.wait_code(5)
 
-    """ PRACTICE DEFINITIONS """
-
     """ EXPERIMENT DEFINITIONS """
 
     def permanent_display(self):
@@ -417,12 +388,12 @@ class MotorReproductionTask(object):
         :return:
         """
         # Display the stimuli for period of time
-        pygame.event.clear()
+        # pygame.event.clear()
         # show the stimulus
+        pygame.draw.circle(self.screen, RED,
+                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                           stim_circle_size, width=7)
         if stim_nr == "stim_start":
-            pygame.draw.circle(self.screen, RED,
-                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                               stim_circle_size, width=7)
             self.CSV_df_local.loc[self.total_trial_num, 'stim_start'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim_start'])
         else:
@@ -433,15 +404,20 @@ class MotorReproductionTask(object):
 
     def time_estimate_display(self):
 
-        fat_screen = True
+        est_min = []
+        est_sec = []
+
         self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
                                     text_str_2='Digit the number in minutes and press SPACE',
                                     text_str_3='Digit the number in seconds and press SPACE',
-                                    text_str_4='You can use number from 1 to 9')
+                                    text_str_4='You can use number from 1 to 9',
+                                    text_str_5='minutes:',
+                                    text_str_6='seconds:')
         pygame.display.flip()
-        est_min = []
 
-        while fat_screen:
+        min_screen = True
+
+        while min_screen:
             event = pygame.event.wait()
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_1:
@@ -466,15 +442,20 @@ class MotorReproductionTask(object):
                     # stimulus offset
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
-                    fat_screen = False
+                    min_screen = False
 
         self.CSV_df_local.loc[self.total_trial_num, 'Estim_min'] = ''.join(map(str, est_min))
-        self.display_text_on_screen(text_str='minutes:' + str(est_min),
-                                    text_str_2='seconds:')
+        self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
+                                    text_str_2='Digit the number in minutes and press SPACE',
+                                    text_str_3='Digit the number in seconds and press SPACE',
+                                    text_str_4='You can use number from 1 to 9',
+                                    text_str_5='minutes:' + ''.join(map(str, est_min)),
+                                    text_str_6='seconds:')
+        pygame.display.flip()
 
-        est_sec = []
+        sec_screen = True
 
-        while fat_screen:
+        while sec_screen:
             event = pygame.event.wait()
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_1:
@@ -499,11 +480,17 @@ class MotorReproductionTask(object):
                     # stimulus offset
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
-                    fat_screen = False
+
+                    sec_screen = False
 
         self.CSV_df_local.loc[self.total_trial_num, 'Estim_sec'] = ''.join(map(str, est_sec))
-        self.display_text_on_screen(text_str='minutes:' + str(est_min),
-                                    text_str_2='seconds:' + str(est_sec))
+        self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
+                                    text_str_2='Digit the number in minutes and press SPACE',
+                                    text_str_3='Digit the number in seconds and press SPACE',
+                                    text_str_4='You can use number from 1 to 9',
+                                    text_str_5='minutes:' + ''.join(map(str, est_min)),
+                                    text_str_6='seconds:' + ''.join(map(str, est_sec)))
+        pygame.display.flip()
 
     def wait_code(self, wait_period):
         timeout_end = pylsl.local_clock() + wait_period
