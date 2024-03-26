@@ -40,7 +40,7 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = True
+MVC_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -91,7 +91,7 @@ MVC_window = 3
 nr_intervals = 1
 
 # Interval (in seconds)
-trial_SOA = 120
+trial_SOA = 3
 
 
 if not Only_visual and Ni_card is True:
@@ -437,6 +437,8 @@ class MotorReproductionTask(object):
                     est_min.append(8)
                 elif event.key == pygame.K_9:
                     est_min.append(9)
+                elif event.key == pygame.K_0:
+                    est_min.append(0)
                 elif event.key == pygame.K_SPACE:
                     # stimulus offset
                     self.screen.fill(Screen_Col)
@@ -472,6 +474,8 @@ class MotorReproductionTask(object):
                     est_sec.append(8)
                 elif event.key == pygame.K_9:
                     est_sec.append(9)
+                elif event.key == pygame.K_0:
+                    est_sec.append(0)
                 elif event.key == pygame.K_SPACE:
                     # stimulus offset
                     self.screen.fill(Screen_Col)

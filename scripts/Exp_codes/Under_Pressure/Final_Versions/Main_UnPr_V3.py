@@ -690,6 +690,8 @@ class MotorReproductionTask(object):
                     effort_value.append(8)
                 elif event.key == pygame.K_9:
                     effort_value.append(9)
+                elif event.key == pygame.K_0:
+                    effort_value.append(0)
                 elif event.key == pygame.K_SPACE:
                     # stimulus offset
                     self.screen.fill(Screen_Col)
