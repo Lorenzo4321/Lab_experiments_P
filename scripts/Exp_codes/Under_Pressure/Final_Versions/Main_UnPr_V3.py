@@ -101,7 +101,7 @@ force_increase_time = 1
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 # nr_MVC = 1
 MVC_window = 3
 # Number of trials in the second last part of the practice
@@ -109,13 +109,13 @@ trial_pr_comp = 4
 # the time window in which a response is possible
 response_window = 4
 
-N_blocks = 24
+N_blocks = 22
 # N_blocks = 1
 
 # seconds to wait before restart each block (increase with the experiment)
 Wait_blocks = np.arange(10, N_blocks + 10, 1)
 
-Pr_1_window = 10
+Pr_1_window = 5
 
 #########
 #################
@@ -137,11 +137,9 @@ nr_intervals = 4
 # nr_intervals = 1
 
 ##### Smooth the signal #####
-window_size = 35
-# window_size_2 = 40
+# window_size = 130
+window_size_2 = 40
 buffer = np.zeros(window_size)
-
-
 
 def pool_creation():
     global force_pool
