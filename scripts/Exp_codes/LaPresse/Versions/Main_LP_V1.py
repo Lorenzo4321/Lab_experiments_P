@@ -91,7 +91,7 @@ MVC_window = 3
 nr_intervals = 1
 
 # Interval (in seconds)
-trial_SOA = 60
+trial_SOA = 120
 
 
 if not Only_visual and Ni_card is True:
@@ -420,6 +420,8 @@ class MotorReproductionTask(object):
         while min_screen:
             event = pygame.event.wait()
             if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_0:
+                    est_min.append(0)
                 if event.key == pygame.K_1:
                     est_min.append(1)
                 elif event.key == pygame.K_2:
