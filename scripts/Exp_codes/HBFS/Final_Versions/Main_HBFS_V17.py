@@ -160,7 +160,7 @@ def pool_creation():
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            intervals = [0.8, 1.6, 2.4]
+            intervals = [0.6, 1.2, 1.8]
             nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
             '''
 
