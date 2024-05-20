@@ -40,7 +40,7 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = False
+# MVC_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -128,7 +128,7 @@ class MotorReproductionTask(object):
         else:
             self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
-        self.font = pygame.font.SysFont("Georgia", 30)
+        self.font = pygame.font.SysFont("Georgia", 35)
         self.total_trial_num = 0
         self.cur_key = ''
         self.trigg_outlet = trigg_outlet
@@ -147,7 +147,8 @@ class MotorReproductionTask(object):
 
     """ BASE SCREENS """
 
-    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5='', text_str_6=''):
+    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5='',
+                               text_str_6=''):
 
         self.screen.fill(Screen_Col)
         pygame.display.update()
@@ -155,7 +156,7 @@ class MotorReproductionTask(object):
         text = self.font.render(text_str, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery - 50
+        textrect.centery = self.screen.get_rect().centery - 70
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_2, True, text_color)
@@ -167,25 +168,19 @@ class MotorReproductionTask(object):
         text = self.font.render(text_str_3, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 50
+        textrect.centery = self.screen.get_rect().centery + 70
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_4, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 100
+        textrect.centery = self.screen.get_rect().centery + 140
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_5, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 150
-        self.screen.blit(text, textrect)
-
-        text = self.font.render(text_str_6, True, text_color)
-        textrect = text.get_rect()
-        textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 200
+        textrect.centery = self.screen.get_rect().centery + 250
         self.screen.blit(text, textrect)
 
         pygame.display.flip()
@@ -233,38 +228,21 @@ class MotorReproductionTask(object):
                                     text_str_3='Wait for the experimenter!')
         self.wait_for_press()
 
-    def MVC_instructions(self):
-        self.display_text_on_screen(text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
-                                    text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(text_str='You will a screen with the word "READY?" followed by a word "PRESS!".',
-                                    text_str_2='When you see the word "PRESS!", you must press AS MUCH AS YOU CAN the force transducer.',
-                                    text_str_3='Press the sensor until you see the word "PRESS!" disappear from the screen.',
-                                    text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='After that, you will have 7 second of a relaxation and a new trial will start.',
-            text_str_2='You will perform 3 trials in total.',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(text_str='Remember, press for all the period the word will appear on the screen.',
-                                    text_str_5='To start the test, press SPACE')
-        self.wait_for_press()
-
     def exp_instructions(self):
         self.display_text_on_screen(
-            text_str='WONDERFUL!',
-            text_str_2='You are ready for the main part!',
+            text_str='This is a simple and relaxing experiment.',
+            text_str_2='The instructions are in the next page.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='Maintain the fixation on the screen during the experiment.',
-            text_str_2='What you can do is to press with your right index finger on the mouse.',
-            text_str_3='Feel free to press whenever you want and with the intensity that you like.',
+            text_str='1) Maintain the fixation on the screen during all the period of the experiment.',
+            text_str_2='2) What you can do is to press with your RIGHT index finger on the mouse.',
+            text_str_3='3) Feel free to press whenever you want and with the intensity that you like.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='You can call the experimenter in every moment during the experiment.',
+            text_str='Wait for the experimenter to go out from the room.',
+            text_str_2='The experiment will start after the next screen.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(text_str='Ready?',
@@ -322,47 +300,6 @@ class MotorReproductionTask(object):
 
             return flag
 
-    """ MVC DEFINITIONS """
-
-    def mvc_collect(self):
-        """
-        Create the bar on the screen and collect each time the mean of the force
-        """
-        self.does_he_want_out()
-        mvc_press = []
-        t_end = pylsl.local_clock() + MVC_window
-        while pylsl.local_clock() < t_end:
-            force = between_process_force_list[-1]
-            # Collect the force
-            mvc_press.append(force)
-        self.subj_MVC.append(np.max(mvc_press))
-
-    def mvc_trial(self, mcv_trial_num):
-        self.does_he_want_out()
-        self.MVC_CSV.loc[mcv_trial_num, 'Trial'] = str(mcv_trial_num + 1)
-        if mcv_trial_num == 1:
-            self.display_text_on_screen(text_str='To start the trial, press space!')
-            self.wait_for_press()
-        self.display_text_on_screen(text_str='Ready?')
-        self.wait_code(1)
-        self.display_text_on_screen(text_str='3')
-        self.wait_code(1)
-        self.display_text_on_screen(text_str='2')
-        self.wait_code(1)
-        self.display_text_on_screen(text_str='1')
-        self.wait_code(1)
-        self.display_text_on_screen(text_str='PRESS!')
-        self.wait_code(0.5)
-        self.trigg_outlet.push_sample(["MVC_press_start"])
-        self.mvc_collect()
-        self.trigg_outlet.push_sample(['MVC_press_end'])
-        self.screen.fill(Screen_Col)
-        pygame.display.flip()
-        self.wait_code(0.7)
-        self.display_text_on_screen(text_str='RELAX!')
-        # Code to change
-        self.wait_code(5)
-
     """ EXPERIMENT DEFINITIONS """
 
     def permanent_display(self):
@@ -407,7 +344,8 @@ class MotorReproductionTask(object):
 
         self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
                                     text_str_2='Digit the number of minutes and press SPACE',
-                                    text_str_4='The period was ... minutes and ... seconds')
+                                    text_str_3='(you can use numbers from 1 to 9)',
+                                    text_str_5='The period was ... minutes and ... seconds')
         pygame.display.flip()
 
         min_screen = True
@@ -446,7 +384,9 @@ class MotorReproductionTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Estim_min'] = ''.join(map(str, est_min))
         self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
                                     text_str_2='Digit the number of seconds and press SPACE',
-                                    text_str_4='the period was ' + ''.join(map(str, est_min)) + ' minutes and ... seconds')
+                                    text_str_3='(you can use numbers from 1 to 9)',
+                                    text_str_5='the period was ' + ''.join(
+                                        map(str, est_min)) + ' minutes and ... seconds')
         pygame.display.flip()
 
         sec_screen = True
@@ -483,7 +423,8 @@ class MotorReproductionTask(object):
 
         self.CSV_df_local.loc[self.total_trial_num, 'Estim_sec'] = ''.join(map(str, est_sec))
         self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
-                                    text_str_4='the period was ' + ''.join(map(str, est_min)) + ' minutes and ' + ''.join(map(str, est_sec)) + ' seconds')
+                                    text_str_5='the period was ' + ''.join(
+                                        map(str, est_min)) + ' minutes and ' + ''.join(map(str, est_sec)) + ' seconds')
         pygame.display.flip()
 
     def wait_code(self, wait_period):
@@ -525,6 +466,7 @@ class MotorReproductionTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_end'])
         self.wait_code(0.2)
+
 
 if __name__ == '__main__':
 
@@ -574,32 +516,6 @@ if __name__ == '__main__':
     Experiment.trigg_outlet = trigg_outlet
     pygame.mouse.set_visible(False)
     Experiment.opening_exp()
-
-    '''
-    ###############################
-     ##### MVC task #######
-    ###############################
-    '''
-    if MVC_mood is True:
-        trigg_outlet.push_sample(['MVC_start'])
-        if Instructions is True:
-            trigg_outlet.push_sample(['MVC_instr_start'])
-            Experiment.MVC_instructions()
-            trigg_outlet.push_sample(['MVC_instr_end'])
-            for i in range(nr_MVC):
-                Experiment.mvc_trial(i)
-                Experiment.MVC_CSV.loc[i, 'MVC'] = Experiment.subj_MVC[i]
-        # Calculate the mean of the peaks
-        Experiment.subj_MVC_mean = np.mean(Experiment.subj_MVC)
-        Experiment.MVC_CSV.loc[nr_MVC, 'MVC_mean'] = Experiment.subj_MVC_mean
-        Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv', index=False)
-        trigg_outlet.push_sample(['MVC_end'])
-
-    '''
-      ##### Trials pool creation #######
-    '''
-
-    # pool_creation()
 
     '''
     ###############################

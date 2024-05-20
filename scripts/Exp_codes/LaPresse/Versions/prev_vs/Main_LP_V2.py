@@ -1,0 +1,637 @@
+# External packages
+import multiprocessing
+import os
+import random
+import socket
+import time
+import tkinter as tk
+from sys import exit
+from tkinter import messagebox
+import nidaqmx
+import numpy
+import numpy as np
+import pandas as pd
+import pygame
+import pylsl
+from nidaqmx.constants import TerminalConfiguration, AcquisitionType
+
+at_lab = True
+Display2_pc = True
+EEG_laptop = True
+
+# Paths programs needed
+LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts" \
+                   r"\LabRec\LabRecorder_Disp2_HBFS.lnk"
+Keyboard_path = r"c:\Users\owner\Documents\Experiments\labstreaminglayer_FINAL\Apps\Input-1.15.0-Win_amd64\Input\Keyboard.exe"
+csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
+                   r"\LP\CSV\\"
+csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\LP\Main\CSV\\"
+
+# Visualize only visual task and collect the markers
+Only_visual = False
+
+if Only_visual is True:
+    Ni_card = False
+else:
+    Ni_card = True
+
+if Only_visual is False and Ni_card is True:
+    from GUI3_FINAL import App, name, number
+
+# Choose the modality
+Instructions = True
+# MVC_mood = False
+Experiment_mood = True
+
+if Only_visual is True:
+    MVC_mood = False
+
+# Screen
+Full_screen = True
+WIDTH = 1400
+HEIGHT = 700
+size = WIDTH, HEIGHT
+
+# Stimuli parameters
+# Colours
+BLACK = (0, 0, 0)
+WHITE = (200, 200, 200)
+WHITE_2 = (170, 170, 170)
+BLUE = (0, 0, 255)
+RED = (255, 0, 0)
+YELLOW = (255, 255, 0)
+GREEN = (69, 229, 33)
+GREY = (167, 167, 167)
+LIGHT_GREY = (120, 120, 120)
+LIGHT_LIGHT_GREY = (160, 160, 160)
+DARK_GREY = (50, 50, 50)
+LIGHT_BLUE = (0, 255, 255)
+LIGHT_YELLOW = (255, 255, 224)
+SILVER = (192, 192, 192)
+
+# Position
+Screen_Col = BLACK
+text_color = WHITE
+stim_circle_size = 45
+Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
+# Permanent colour
+Permanent_color = BLACK
+
+'''
+#####################################
+#### IMPORTANT PARAMETERS  #####
+###########################
+'''
+# MVC parameters
+# nr_MVC = 3
+nr_MVC = 2
+MVC_window = 3
+
+nr_intervals = 1
+
+# Interval (in seconds)
+trial_SOA = 3
+
+if not Only_visual and Ni_card is True:
+    def Ni_data_collection(between_process_force_list):
+        """
+        Acquisition of the NI card signal
+        :param :
+        :return:
+        """
+        #
+        sample_rate = 1024
+        # Defining stream info:
+        info_force = pylsl.stream_info('Force', 'EEG', 1, sample_rate, 'double64', '01A04310')
+        force_outlet = pylsl.stream_outlet(info_force)
+
+        with nidaqmx.Task() as task:
+            task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
+            task.timing.cfg_samp_clk_timing(sample_rate, sample_mode=AcquisitionType.CONTINUOUS,
+                                            samps_per_chan=10)
+            task.di_dig_fltr_enable = True
+            while True:
+                between_process_force_list.append(task.read())
+                sample = pylsl.vectorf([task.read()])
+                timestamps = pylsl.local_clock()
+                force_outlet.push_sample(sample, timestamps)
+
+
+class MotorReproductionTask(object):
+
+    def __init__(self):
+        pygame.init()
+        pygame.mouse.set_visible(False)
+        # screen parameters
+        if Full_screen is False:
+            self.screen = pygame.display.set_mode(size, vsync=1)
+        else:
+            self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+
+        self.font = pygame.font.SysFont("Georgia", 35)
+        self.total_trial_num = 0
+        self.cur_key = ''
+        self.trigg_outlet = trigg_outlet
+
+        # experiments parameters
+        self.screen_centery = self.screen.get_rect().centery
+        self.screen_centerx = self.screen.get_rect().centerx
+        self.screen_centerx = self.screen.get_rect().centerx
+        self.new_clock = 0
+        # CSV file
+        self.CSV_df_local = pd.DataFrame()
+        self.MVC_CSV = pd.DataFrame()
+        self.redo_trial = False
+        # MVC
+        self.subj_MVC = []  # updates later
+
+    """ BASE SCREENS """
+
+    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5='', text_str_6=''):
+
+        self.screen.fill(Screen_Col)
+        pygame.display.update()
+
+        text = self.font.render(text_str, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery - 50
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_2, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_3, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 50
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_4, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 100
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_5, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 150
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_6, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 200
+        self.screen.blit(text, textrect)
+
+        pygame.display.flip()
+
+    def wait_for_press(self):
+        """
+        Wait until a key is pressed
+        """
+        pygame.event.clear()
+        continue_flag = True
+        while continue_flag:
+            for event in pygame.event.get():
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_SPACE:
+                        self.cur_key = "SPACE"
+                        continue_flag = False
+                        pygame.event.clear()
+                        # return cur_key
+                        break
+                    if event.key == pygame.K_ESCAPE:
+                        # create CSV
+                        if not Only_visual:
+                            Experiment.CSV_df_local.to_csv(
+                                csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                        # End of the experiment
+                        pygame.display.quit()
+                        pygame.quit()
+                        # close the stream
+                        if not Only_visual:
+                            if not EEG_laptop:
+                                # close the process
+                                Ni_collect_process.terminate()
+                            if app.LabRecorder_var != 0:
+                                s.sendall(b"stop\n")
+                                os.system("taskkill /f /im LabRecorder.exe")
+                            if app.Keyboard_var != 0:
+                                os.system("taskkill /f /im Keyboard.exe")
+                        exit()
+                        # quit()
+
+    """ INSTRUCTIONS """
+
+    def opening_exp(self):
+        self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
+                                    text_str_3='Wait for the experimenter!')
+        self.wait_for_press()
+
+    def MVC_instructions(self):
+        self.display_text_on_screen(text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
+                                    text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(text_str='You will a screen with the word "READY?" followed by a word "PRESS!".',
+                                    text_str_2='When you see the word "PRESS!", you must press AS MUCH AS YOU CAN the force transducer.',
+                                    text_str_3='Press the sensor until you see the word "PRESS!" disappear from the screen.',
+                                    text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='After that, you will have 7 second of a relaxation and a new trial will start.',
+            text_str_2='You will perform 3 trials in total.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(text_str='Remember, press for all the period the word will appear on the screen.',
+                                    text_str_5='To start the test, press SPACE')
+        self.wait_for_press()
+
+    def exp_instructions(self):
+        self.display_text_on_screen(
+            text_str='WONDERFUL!',
+            text_str_2='You are ready for the main part!',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='Maintain the fixation on the screen during the experiment.',
+            text_str_2='What you can do is to press with your right index finger on the mouse.',
+            text_str_3='Feel free to press whenever you want and with the intensity that you like.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='You can call the experimenter in every moment during the experiment.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(text_str='Ready?',
+                                    text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+
+    def end_instructions(self):
+        self.display_text_on_screen(
+            text_str='Good! You finished the experiment',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='Thanks for the participation :)',
+            text_str_2='Call the experimenter')
+        self.wait_for_press()
+
+    """ BASIC DEFINITIONS """
+
+    def does_he_want_out(self, manual=False):
+        """
+        Checks last pygame events to see if ESCAPE button was presses.
+        if so, moves to the exit screen.
+        """
+        flag = True
+        if not manual:
+            for event in pygame.event.get():
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        # Trigger for the end of the experiment
+                        trigg_outlet.push_sample(['Exp_end'])
+                        # create CSV
+                        Experiment.CSV_df_local.to_csv(
+                            csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                        # End of the experiment
+                        pygame.display.quit()
+                        pygame.quit()
+                        # close the stream
+                        if not Only_visual and not EEG_laptop:
+                            if not Only_visual:
+                                if not EEG_laptop:
+                                    # close the process
+                                    Ni_collect_process.terminate()
+                                if app.LabRecorder_var != 0:
+                                    s.sendall(b"stop\n")
+                                    os.system("taskkill /f /im LabRecorder.exe")
+                                if app.Keyboard_var != 0:
+                                    os.system("taskkill /f /im Keyboard.exe")
+                        exit()
+                    # quit()
+        else:
+            for event in pygame.event.get():
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_e:
+                        flag = False
+
+            return flag
+
+    """ MVC DEFINITIONS """
+
+    def mvc_collect(self):
+        """
+        Create the bar on the screen and collect each time the mean of the force
+        """
+        self.does_he_want_out()
+        mvc_press = []
+        t_end = pylsl.local_clock() + MVC_window
+        while pylsl.local_clock() < t_end:
+            force = between_process_force_list[-1]
+            # Collect the force
+            mvc_press.append(force)
+        self.subj_MVC.append(np.max(mvc_press))
+
+    def mvc_trial(self, mcv_trial_num):
+        self.does_he_want_out()
+        self.MVC_CSV.loc[mcv_trial_num, 'Trial'] = str(mcv_trial_num + 1)
+        if mcv_trial_num == 1:
+            self.display_text_on_screen(text_str='To start the trial, press space!')
+            self.wait_for_press()
+        self.display_text_on_screen(text_str='Ready?')
+        self.wait_code(1)
+        self.display_text_on_screen(text_str='3')
+        self.wait_code(1)
+        self.display_text_on_screen(text_str='2')
+        self.wait_code(1)
+        self.display_text_on_screen(text_str='1')
+        self.wait_code(1)
+        self.display_text_on_screen(text_str='PRESS!')
+        self.wait_code(0.5)
+        self.trigg_outlet.push_sample(["MVC_press_start"])
+        self.mvc_collect()
+        self.trigg_outlet.push_sample(['MVC_press_end'])
+        self.screen.fill(Screen_Col)
+        pygame.display.flip()
+        self.wait_code(0.7)
+        self.display_text_on_screen(text_str='RELAX!')
+        # Code to change
+        self.wait_code(5)
+
+    """ EXPERIMENT DEFINITIONS """
+
+    def permanent_display(self):
+        """
+        Displays a fixation dot.
+        :param color_circle:
+        :param size_circle:
+        :return:
+        """
+        pygame.event.clear()
+        self.screen.fill(Screen_Col)
+        pygame.display.flip()
+
+    def stimuli_display(self, stim_nr):
+
+        """
+        Displays the stimuli on screen.
+        :param stim_side:
+        :param mark:
+        :param stim_nr:
+        :return:
+        """
+        # Display the stimuli for period of time
+        # pygame.event.clear()
+        # show the stimulus
+        pygame.draw.circle(self.screen, RED,
+                           (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                           stim_circle_size, width=7)
+        if stim_nr == "stim_start":
+            self.CSV_df_local.loc[self.total_trial_num, 'stim_start'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim_start'])
+        else:
+            self.CSV_df_local.loc[self.total_trial_num, 'stim_end'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['stim_end'])
+
+        pygame.display.flip()
+
+    def time_estimate_display(self):
+
+        est_min = []
+        est_sec = []
+
+        self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
+                                    text_str_2='Digit the number of minutes and press SPACE',
+                                    text_str_4='The period was ... minutes and ... seconds')
+        pygame.display.flip()
+
+        min_screen = True
+
+        while min_screen:
+            event = pygame.event.wait()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_0:
+                    est_min.append(0)
+                if event.key == pygame.K_1:
+                    est_min.append(1)
+                elif event.key == pygame.K_2:
+                    est_min.append(2)
+                elif event.key == pygame.K_3:
+                    est_min.append(3)
+                elif event.key == pygame.K_4:
+                    est_min.append(4)
+                elif event.key == pygame.K_5:
+                    est_min.append(5)
+                elif event.key == pygame.K_6:
+                    est_min.append(6)
+                elif event.key == pygame.K_7:
+                    est_min.append(7)
+                elif event.key == pygame.K_8:
+                    est_min.append(8)
+                elif event.key == pygame.K_9:
+                    est_min.append(9)
+                elif event.key == pygame.K_0:
+                    est_min.append(0)
+                elif event.key == pygame.K_SPACE:
+                    # stimulus offset
+                    self.screen.fill(Screen_Col)
+                    pygame.display.flip()
+                    min_screen = False
+
+        self.CSV_df_local.loc[self.total_trial_num, 'Estim_min'] = ''.join(map(str, est_min))
+        self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
+                                    text_str_2='Digit the number of seconds and press SPACE',
+                                    text_str_4='the period was ' + ''.join(map(str, est_min)) + ' minutes and ... seconds')
+        pygame.display.flip()
+
+        sec_screen = True
+
+        while sec_screen:
+            event = pygame.event.wait()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_1:
+                    est_sec.append(1)
+                elif event.key == pygame.K_2:
+                    est_sec.append(2)
+                elif event.key == pygame.K_3:
+                    est_sec.append(3)
+                elif event.key == pygame.K_4:
+                    est_sec.append(4)
+                elif event.key == pygame.K_5:
+                    est_sec.append(5)
+                elif event.key == pygame.K_6:
+                    est_sec.append(6)
+                elif event.key == pygame.K_7:
+                    est_sec.append(7)
+                elif event.key == pygame.K_8:
+                    est_sec.append(8)
+                elif event.key == pygame.K_9:
+                    est_sec.append(9)
+                elif event.key == pygame.K_0:
+                    est_sec.append(0)
+                elif event.key == pygame.K_SPACE:
+                    # stimulus offset
+                    self.screen.fill(Screen_Col)
+                    pygame.display.flip()
+
+                    sec_screen = False
+
+        self.CSV_df_local.loc[self.total_trial_num, 'Estim_sec'] = ''.join(map(str, est_sec))
+        self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
+                                    text_str_4='the period was ' + ''.join(map(str, est_min)) + ' minutes and ' + ''.join(map(str, est_sec)) + ' seconds')
+        pygame.display.flip()
+
+    def wait_code(self, wait_period):
+        timeout_end = pylsl.local_clock() + wait_period
+        while pylsl.local_clock() < timeout_end:
+            if pylsl.local_clock() > timeout_end:
+                break
+
+    def run_trial(self, T_SOA):
+
+        self.does_he_want_out()  # checks if ESCAPE was pressed
+        self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(T_SOA)
+
+        # ------- TRIAL STARTS --------- #
+        self.CSV_df_local.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
+        self.trigg_outlet.push_sample(['trial_start'])
+        self.wait_code(0.2)
+
+        self.display_text_on_screen(text_str='Start')
+        self.wait_code(1.5)
+        # permanent display
+        self.permanent_display()
+        self.wait_code(3)
+        # Show the start stimulus
+        self.stimuli_display("stim_start")
+        self.wait_code(0.7)
+        # permanent display
+        self.permanent_display()
+        # Experimental duration
+        self.wait_code(T_SOA)
+        # Show the end stimulus
+        self.stimuli_display("stim_end")
+        self.wait_code(0.7)
+        # permanent display
+        self.permanent_display()
+        self.wait_code(1)
+        self.time_estimate_display()
+        self.wait_code(1)
+        self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
+        self.trigg_outlet.push_sample(['trial_end'])
+        self.wait_code(0.2)
+
+if __name__ == '__main__':
+
+    ''' CREATION TRIGGER STREAM'''
+
+    trigg_info = pylsl.stream_info('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
+    trigg_outlet = pylsl.stream_outlet(trigg_info)
+
+    ''' RECORDING PROCEDURE'''
+    mgr = multiprocessing.Manager()
+    between_process_force_list = mgr.list()
+
+    if not Only_visual and Ni_card is True:
+        Ni_collect_process = multiprocessing.Process(target=Ni_data_collection, args=(between_process_force_list,))
+
+    if not Only_visual:
+        app = App(LabRecorder_path, Keyboard_path, Ni_collect_process)
+        app.root.mainloop()
+
+        if app.Quit_var == 0:
+
+            if app.Ni_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='No Ni Card Signal. \nWould you like to proceed?', )
+                if result is False:
+                    quit()
+
+            # message if LabRecorder not activated
+            if app.LabRecorder_var == 0:
+                root2 = tk.Tk()
+                root2.withdraw()
+                result = tk.messagebox.askokcancel(title=None,
+                                                   message='LabRecorder not active. \n Do you wish to proceed?', )
+                if result is False:
+                    quit()
+            else:
+                s = socket.create_connection(("", 22345))
+
+        else:
+            quit()
+
+    ''' EXPERIMENT START '''
+
+    Experiment = MotorReproductionTask()
+    Experiment.trigg_outlet = trigg_outlet
+    pygame.mouse.set_visible(False)
+    Experiment.opening_exp()
+
+    '''
+    ###############################
+     ##### MVC task #######
+    ###############################
+    '''
+    if MVC_mood is True:
+        trigg_outlet.push_sample(['MVC_start'])
+        if Instructions is True:
+            trigg_outlet.push_sample(['MVC_instr_start'])
+            Experiment.MVC_instructions()
+            trigg_outlet.push_sample(['MVC_instr_end'])
+            for i in range(nr_MVC):
+                Experiment.mvc_trial(i)
+                Experiment.MVC_CSV.loc[i, 'MVC'] = Experiment.subj_MVC[i]
+        # Calculate the mean of the peaks
+        Experiment.subj_MVC_mean = np.mean(Experiment.subj_MVC)
+        Experiment.MVC_CSV.loc[nr_MVC, 'MVC_mean'] = Experiment.subj_MVC_mean
+        Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv', index=False)
+        trigg_outlet.push_sample(['MVC_end'])
+
+    '''
+      ##### Trials pool creation #######
+    '''
+
+    # pool_creation()
+
+    '''
+    ###############################
+     ##### MAIN EXPERIMENT #######
+    ###############################
+    '''
+    if Instructions is True:
+        Experiment.exp_instructions()
+    trigg_outlet.push_sample(['Exp_start'])
+    Experiment.run_trial(trial_SOA)
+    # Save CSV
+    Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                   index=False)
+
+    trigg_outlet.push_sample(['Exp_end'])
+    Experiment.end_instructions()
+
+    # To be sure that the data are saved
+    time.sleep(3)
+    # End of the experiment
+    pygame.display.quit()
+    pygame.quit()
+    # # close the stream
+    if not Only_visual:
+        if not EEG_laptop:
+            # close the process
+            Ni_collect_process.terminate()
+        if app.LabRecorder_var != 0:
+            # s.sendall(b"stop\n")
+            os.system("taskkill /f /im LabRecorder.exe")
+        if app.Keyboard_var != 0:
+            os.system("taskkill /f /im Keyboard.exe")
+    #
+    exit()
+    # quit()
