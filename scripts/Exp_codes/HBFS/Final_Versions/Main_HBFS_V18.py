@@ -236,6 +236,81 @@ if not Only_visual and Ni_card is True:
                 force_outlet.push_sample(sample, timestamps)
 
 
+# def Ni_data_collection2(between_process_list):
+#     """
+#     A function to be used as a sub-process.
+#     Continously feeds an LSL stream with data drawn from the NI card.
+#     :return:
+#     '01A04310'
+#     'myuid34234'
+#     """
+#     # srate = 512
+#     srate = 1024
+#     NI_srate = srate
+#     # Defining stream info:
+#     info_force = pylsl.stream_info('NI', 'EEG', 1, srate, 'float32', 'myuid34234')
+#     force_outlet = pylsl.stream_outlet(info_force)
+#     info_marker = pylsl.stream_info('Manual_Marker_Stream', 'EEG', 1, srate, 'float32', 'myuid34234')
+#     manual_marker_stream = pylsl.stream_outlet(info_marker)
+#
+#     with nidaqmx.Task() as task:
+#         task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
+#         task.timing.cfg_samp_clk_timing(NI_srate, sample_mode=AcquisitionType.CONTINUOUS,
+#                                         samps_per_chan=10)
+#         start_time = pylsl.local_clock()
+#         sent_samples = 0
+#         while True:
+#             elapsed_time = pylsl.local_clock() - start_time
+#             required_samples = int(srate * elapsed_time) - sent_samples
+#             for sample_ix in range(required_samples):
+#                 # make a new random n_channels sample; this is converted into a
+#                 # pylsl.vectorf (the data type that is expected by push_sample)
+#                 mysample = [task.read()]
+#                 print(task.read())
+#                 mysample_marker = [triggered.value]
+#                 # now send it
+#                 force_outlet.push_sample(mysample)
+#                 manual_marker_stream.push_sample(mysample_marker)
+#             sent_samples += required_samples
+#             # now send it and wait for a bit before trying again.
+#
+# def Ni_data_collection3(triggered):
+#     """
+#     A function to be used as a sub-process.
+#     Continously feeds an LSL stream with data drawn from the NI card.
+#     :return:
+#     '01A04310'
+#     'myuid34234'
+#     """
+#     srate = 512
+#     # Defining stream info:
+#     info_NI = pylsl.stream_info('NI', 'EEG', 1, srate, 'float32', 'myuid34234')
+#     NI_outlet = pylsl.stream_outlet(info_NI)
+#     info_marker = pylsl.stream_info('Manual_Marker_Stream', 'EEG', 1, srate, 'float32', 'myuid34234')
+#     manual_marker_stream = pylsl.stream_outlet(info_marker)
+#
+#     with nidaqmx.Task() as task:
+#         task.ai_channels.add_ai_voltage_chan("Dev1/ai2", terminal_config=TerminalConfiguration.RSE)
+#         task.timing.cfg_samp_clk_timing(srate, sample_mode=AcquisitionType.CONTINUOUS,
+#                                         samps_per_chan=10)
+#         start_time = pylsl.local_clock()
+#         sent_samples = 0
+#         NI_buffer = np.zeros((10000, 1), dtype=np.float32)
+#         markers_buffer = np.zeros((10000, 1), dtype=np.float32)
+#         while True:
+#             elapsed_time = pylsl.local_clock() - start_time
+#             required_samples = int(srate * elapsed_time) - sent_samples
+#             for sample_ix in range(required_samples):
+#                 # make a new random n_channels sample; this is converted into a
+#                 # pylsl.vectorf (the data type that is expected by push_sample)
+#                 NI_buffer[sample_ix, 0] = task.read()
+#                 markers_buffer[sample_ix, 0] = triggered.value
+#                 # now send it
+#             NI_outlet.push_chunk(NI_buffer[:required_samples])
+#             manual_marker_stream.push_chunk(markers_buffer[:required_samples])
+#             sent_samples += required_samples
+
+
 class MotorReproductionTask(object):
 
     def __init__(self):
