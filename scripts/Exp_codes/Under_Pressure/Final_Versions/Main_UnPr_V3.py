@@ -409,9 +409,9 @@ class MotorReproductionTask(object):
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='When you think the same amount of the length of the thick black circle has passed, PRESS THE "A" KEY on the keyboard.',
-                text_str_2='Try to keep the force as stable as possible until the moment of the response.',
-                text_str_3='After the button press, a screen will tell you to release the force from the sensor.',
+                text_str='When you think the white circle was on the screen for the same amount of time as the black circle was,\n'
+                         ' PRESS THE "A" KEY on the keyboard.',
+                text_str_2='After the button press, a screen will tell you to release the force from the sensor.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(

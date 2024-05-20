@@ -77,7 +77,6 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
 Permanent_color = BLACK
 
-
 '''
 #####################################
 #### IMPORTANT PARAMETERS  #####
@@ -92,7 +91,6 @@ nr_intervals = 1
 
 # Interval (in seconds)
 trial_SOA = 3
-
 
 if not Only_visual and Ni_card is True:
     def Ni_data_collection(between_process_force_list):

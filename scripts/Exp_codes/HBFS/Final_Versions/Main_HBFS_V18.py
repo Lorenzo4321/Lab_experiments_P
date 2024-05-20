@@ -73,7 +73,7 @@ SILVER = (192, 192, 192)
 
 # Position
 Screen_Col = LIGHT_GREY
-text_color = WHITE
+text_color = BLACK
 stim_circle_size = 45
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
@@ -86,12 +86,11 @@ jit_low = 0.35
 jit_high = 0.55
 
 # Force parameters
-level_of_force_1 = 7  # % of the MVC average
-level_of_force_2 = 16
+level_of_force_1 = 8  # % of the MVC average
+level_of_force_2 = 13
 
-lim_force_1 = 4
+lim_force_1 = 6
 lim_force_2 = 7
-
 
 # increase time (calibration)
 force_increase_time = 1
@@ -102,17 +101,25 @@ force_increase_time = 1
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
 # the time window in which a response is possible
 response_window = 4
 
-# seconds to wait before restart each block (increase with the experiment)
-Wait_blocks = np.arange(10, 30, 1)
+#######################
+# Experiment parameters
+N_blocks = 2
+# N_blocks = 1
 
-Pr_1_window = 10
+nr_intervals = 1
+
+# seconds to wait before restart each block (increase with the experiment)
+# Wait_blocks = np.arange(10, 30, 1)
+Wait_blocks = np.arange(10, N_blocks + 10, 1)
+
+Pr_1_window = 6
 
 #########
 #################
@@ -130,10 +137,8 @@ Gap_ITI_PR = []
 Gap_ITI = []
 nr_blocks = []
 
-nr_intervals = 4
-
 ##### Smooth the signal #####
-window_size = 40
+window_size = 45
 # window_size_2 = 40
 buffer = np.zeros(window_size)
 
@@ -155,7 +160,7 @@ def pool_creation():
     for n in range(2):
         if n == 0:
             ''' PRACTICE '''
-            intervals = [1.7]
+            intervals = [1.5]
             nr_intervals_block = 4  # DO NOT CHANGE IT
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
@@ -163,17 +168,16 @@ def pool_creation():
             intervals = [0.6, 1.2, 1.8]
             nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
             '''
-
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            nr_blocks = 20  # ONLY ODD NUMBERS
+            # nr_blocks = 20  # ONLY ODD NUMBERS
+            nr_blocks = N_blocks  # ONLY ODD NUMBERS
 
         if n == 0:
             ''' PRACTICE '''
-
             intervals_pool_PR = np.full((1, nr_intervals_block), intervals[0])
             force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_level[1])
             lim_force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_margin_f[1])
@@ -243,9 +247,8 @@ class MotorReproductionTask(object):
         else:
             self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
-        self.font = pygame.font.SysFont("Georgia", 30)
+        self.font = pygame.font.SysFont("Georgia", 34)
         self.total_trial_num = 0
-        self.cur_key = ''
         self.trigg_outlet = trigg_outlet
 
         # experiments parameters
@@ -273,7 +276,7 @@ class MotorReproductionTask(object):
         text = self.font.render(text_str, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery - 50
+        textrect.centery = self.screen.get_rect().centery - 70
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_2, True, text_color)
@@ -285,19 +288,19 @@ class MotorReproductionTask(object):
         text = self.font.render(text_str_3, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 50
+        textrect.centery = self.screen.get_rect().centery + 70
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_4, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 100
+        textrect.centery = self.screen.get_rect().centery + 140
         self.screen.blit(text, textrect)
 
         text = self.font.render(text_str_5, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
-        textrect.centery = self.screen.get_rect().centery + 150
+        textrect.centery = self.screen.get_rect().centery + 250
         self.screen.blit(text, textrect)
 
         pygame.display.flip()
@@ -312,10 +315,8 @@ class MotorReproductionTask(object):
             for event in pygame.event.get():
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_SPACE:
-                        self.cur_key = "SPACE"
                         continue_flag = False
                         pygame.event.clear()
-                        # return cur_key
                         break
                     if event.key == pygame.K_ESCAPE:
                         # create CSV
@@ -339,6 +340,7 @@ class MotorReproductionTask(object):
                         # quit()
 
     """ INSTRUCTIONS """
+
     def opening_exp(self):
         self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
                                     text_str_3='Wait for the experimenter!')
@@ -397,14 +399,14 @@ class MotorReproductionTask(object):
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='What you need to do is to REPRODUCE THE LENGTH OF THE THICK BLACK CIRCLE.',
-                text_str_2='After the black circle, you will see respectively another gap period and LIGHT GREY CIRCLE.',
-                text_str_3='Start considering the time from the onset of the LIGHT GREY CIRCLE.',
+                text_str='What you need to do is to REPRODUCE THE TIME PERIOD OF THE THICK BLACK CIRCLE.',
+                text_str_2='After the black circle, you will see respectively another gap followed by a LIGHT GREY CIRCLE.',
+                text_str_3='Start considering the reproduction time from the onset of the LIGHT GREY CIRCLE.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='When you think the same amount of the length of the thick black circle has passed, PRESS THE "A" KEY on the keyboard.',
-                text_str_2='Try to keep the force as stable as possible until the moment of the response.',
+                text_str='When you think the white circle was on the screen for the same amount of time as the black circle was,',
+                text_str_2='PRESS THE "A" KEY on the keyboard.',
                 text_str_3='After the button press, a screen will tell you to release the force from the sensor.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -437,6 +439,11 @@ class MotorReproductionTask(object):
             text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
             text_str_2='You cannot restart a new block of trial before 15 sec from the previous one.',
             text_str_3='After 15 secs, you can restart automatically a new trial pressing SPACE.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='At the end of each block you will have a question: "how effortful was this block?".',
+            text_str_2='Write a nr from 1 to 100, where 1 means very easy/not fatiguing at all and 100 is very hard/very fatiguing.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
@@ -489,7 +496,7 @@ class MotorReproductionTask(object):
                                 if app.Keyboard_var != 0:
                                     os.system("taskkill /f /im Keyboard.exe")
                         exit()
-                       # quit()
+                    # quit()
         else:
             for event in pygame.event.get():
                 if event.type == pygame.KEYDOWN:
@@ -659,35 +666,45 @@ class MotorReproductionTask(object):
 
         fat_screen = True
         self.display_text_on_screen(text_str='How effortful was the block?',
-                                    text_str_2='(rate from 1 to 9)')
+                                    text_str_2='(write from 1 and 100)')
         pygame.display.flip()
-        pygame.event.clear()
+        effort_value = []
+
         while fat_screen:
             event = pygame.event.wait()
             if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_1:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 1
-                    elif event.key == pygame.K_2:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 2
-                    elif event.key == pygame.K_3:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 3
-                    elif event.key == pygame.K_4:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 4
-                    elif event.key == pygame.K_5:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 5
-                    elif event.key == pygame.K_6:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 6
-                    elif event.key == pygame.K_7:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 7
-                    elif event.key == pygame.K_8:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 8
-                    elif event.key == pygame.K_9:
-                        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = 9
-
-                        # stimulus offset
+                if event.key == pygame.K_1:
+                    effort_value.append(1)
+                elif event.key == pygame.K_2:
+                    effort_value.append(2)
+                elif event.key == pygame.K_3:
+                    effort_value.append(3)
+                elif event.key == pygame.K_4:
+                    effort_value.append(4)
+                elif event.key == pygame.K_5:
+                    effort_value.append(5)
+                elif event.key == pygame.K_6:
+                    effort_value.append(6)
+                elif event.key == pygame.K_7:
+                    effort_value.append(7)
+                elif event.key == pygame.K_8:
+                    effort_value.append(8)
+                elif event.key == pygame.K_9:
+                    effort_value.append(9)
+                elif event.key == pygame.K_0:
+                    effort_value.append(0)
+                elif event.key == pygame.K_SPACE:
+                    # stimulus offset
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
                     fat_screen = False
+
+                self.display_text_on_screen(text_str='How effortful was the block?',
+                                            text_str_2='(write from 1 and 100)',
+                                            text_str_4='Effort: ' + ''.join(map(str, effort_value)))
+                pygame.display.flip()
+
+        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = ''.join(map(str, effort_value))
 
         '''
         #####################
@@ -951,7 +968,7 @@ class MotorReproductionTask(object):
                 self.wait_code(0.4)
 
             Trial_nr = Trial_nr + 1
-            if Trial_nr == nr_intervals * 3:
+            if Pr == 0 and Trial_nr == nr_intervals * 3:
                 self.fatigue_display()
 
 
@@ -1031,7 +1048,6 @@ if __name__ == '__main__':
         Low_force_lim = (Experiment.subj_MVC_mean * lim_force_1) / 100
         High_force_lim = (Experiment.subj_MVC_mean * lim_force_2) / 100
         Maximum_value = Experiment.subj_MVC_mean  # detect maximum voltage
-
 
         """ FINAL VALUES """
         Experiment.force_level = [Low_force_lvl, High_force_lvl]
