@@ -110,10 +110,10 @@ response_window = 4
 
 #######################
 # Experiment parameters
-N_blocks = 4
+N_blocks = 20
 # N_blocks = 1
 
-nr_intervals = 2
+nr_intervals = 4
 
 # seconds to wait before restart each block (increase with the experiment)
 # Wait_blocks = np.arange(10, 30, 1)
@@ -165,7 +165,7 @@ def pool_creation():
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            intervals = [0.6, 1.2, 1.8]
+            intervals = [0.8, 1.6, 2.4]
             nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,

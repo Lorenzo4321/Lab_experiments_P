@@ -91,7 +91,7 @@ nr_intervals = 1
 
 ##### IMPORTANT ######
 # Interval (in seconds)
-trial_SOA = 180
+trial_SOA = 120
 
 if not Only_visual and Ni_card is True:
     def Ni_data_collection(between_process_force_list):
@@ -345,7 +345,7 @@ class MotorReproductionTask(object):
 
         self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
                                     text_str_2='Digit the number of minutes and press SPACE',
-                                    text_str_3='(you can use numbers from 1 to 9)',
+                                    text_str_3='(Use the keyboard numbers)',
                                     text_str_5='The period was ... minutes and ... seconds')
         pygame.display.flip()
 
@@ -385,7 +385,7 @@ class MotorReproductionTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'Estim_min'] = ''.join(map(str, est_min))
         self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
                                     text_str_2='Digit the number of seconds and press SPACE',
-                                    text_str_3='(you can use numbers from 1 to 9)',
+                                    text_str_3='(Use the keyboard numbers)',
                                     text_str_5='the period was ' + ''.join(
                                         map(str, est_min)) + ' minutes and ... seconds')
         pygame.display.flip()
