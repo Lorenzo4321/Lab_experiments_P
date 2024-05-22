@@ -89,8 +89,9 @@ MVC_window = 3
 
 nr_intervals = 1
 
+##### IMPORTANT ######
 # Interval (in seconds)
-trial_SOA = 3
+trial_SOA = 180
 
 if not Only_visual and Ni_card is True:
     def Ni_data_collection(between_process_force_list):

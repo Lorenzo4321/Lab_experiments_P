@@ -483,6 +483,7 @@ class MotorReproductionTask(object):
                 text_str='When you think the white circle was on the screen for the same amount of time as the black circle was,',
                 text_str_2='PRESS THE "A" KEY on the keyboard.',
                 text_str_3='After the button press, a screen will tell you to release the force from the sensor.',
+                text_str_4='DO NOT release the force before you see the word RELEASE on the screen.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
