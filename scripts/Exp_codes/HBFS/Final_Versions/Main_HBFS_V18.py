@@ -101,7 +101,7 @@ force_increase_time = 1
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -426,7 +426,7 @@ class MotorReproductionTask(object):
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(text_str='You will a screen with the word "READY?" followed by a word "PRESS!".',
-                                    text_str_2='When you see the word "PRESS!", you must press AS MUCH AS YOU CAN the force transducer.',
+                                    text_str_2='When you see the word "PRESS!", you must press AS HARD AS YOU CAN the force transducer.',
                                     text_str_3='Press the sensor until you see the word "PRESS!" disappear from the screen.',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
