@@ -1175,6 +1175,7 @@ if __name__ == '__main__':
         trigg_outlet.push_sample(['Exp_start'])
         Nr_curr_block = 0
         for Active_Block in range(len(intervals_pool)):
+
             for Active_trial in range(len(intervals_pool[0])):
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
@@ -1192,6 +1193,8 @@ if __name__ == '__main__':
                                                   text_str_5='to continue, Press SPACE key')
                 Experiment.wait_for_press()
             else:
+                trigg_outlet.push_sample(['Block_end'])
+                Experiment.wait_code(0.01)
                 trigg_outlet.push_sample(['Break_start'])
                 Nr_curr_block = Nr_curr_block + 1
                 Experiment.display_text_on_screen(text_str='Good! Take a break',
@@ -1206,6 +1209,8 @@ if __name__ == '__main__':
                     text_str_5='To continue, Press SPACE key')
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
+                Experiment.wait_code(0.01)
+                trigg_outlet.push_sample(['Block_start'])
 
         Experiment.display_text_on_screen(text_str='Thanks for the participation :)',
                                           text_str_2='Call the experimenter')
