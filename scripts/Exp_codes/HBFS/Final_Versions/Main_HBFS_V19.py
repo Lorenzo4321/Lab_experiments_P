@@ -111,9 +111,10 @@ response_window = 4
 #######################
 # Experiment parameters
 N_blocks = 20
-# N_blocks = 1
+# N_blocks = 2
 
 nr_intervals = 4
+# nr_intervals = 1
 
 # seconds to wait before restart each block (increase with the experiment)
 # Wait_blocks = np.arange(10, 30, 1)
