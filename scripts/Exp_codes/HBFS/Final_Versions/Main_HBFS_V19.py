@@ -40,8 +40,8 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = True
-Practice_1_mood = True
+MVC_mood = False
+Practice_1_mood = False
 Practice_2_mood = True
 Experiment_mood = True
 
@@ -59,16 +59,11 @@ size = WIDTH, HEIGHT
 BLACK = (0, 0, 0)
 WHITE = (200, 200, 200)
 WHITE_2 = (170, 170, 170)
-BLUE = (0, 0, 255)
 RED = (255, 0, 0)
-YELLOW = (255, 255, 0)
-GREEN = (69, 229, 33)
 GREY = (167, 167, 167)
 LIGHT_GREY = (120, 120, 120)
 LIGHT_LIGHT_GREY = (160, 160, 160)
 DARK_GREY = (50, 50, 50)
-LIGHT_BLUE = (0, 255, 255)
-LIGHT_YELLOW = (255, 255, 224)
 SILVER = (192, 192, 192)
 
 # Position
@@ -87,10 +82,10 @@ jit_high = 0.55
 
 # Force parameters
 level_of_force_1 = 8  # % of the MVC average
-level_of_force_2 = 13
+level_of_force_2 = 15
 
 lim_force_1 = 6
-lim_force_2 = 7
+lim_force_2 = 10
 
 # increase time (calibration)
 force_increase_time = 1
@@ -101,7 +96,7 @@ force_increase_time = 1
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
+nr_MVC = 1
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -110,11 +105,11 @@ response_window = 4
 
 #######################
 # Experiment parameters
-N_blocks = 20
-# N_blocks = 2
+# N_blocks = 20
+N_blocks = 2
 
-nr_intervals = 4
-# nr_intervals = 1
+# nr_intervals = 4
+nr_intervals = 1
 
 # seconds to wait before restart each block (increase with the experiment)
 # Wait_blocks = np.arange(10, 30, 1)
@@ -174,7 +169,6 @@ def pool_creation():
             # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
             # of the number that you want
             '''
-            # nr_blocks = 20  # ONLY ODD NUMBERS
             nr_blocks = N_blocks  # ONLY ODD NUMBERS
 
         if n == 0:
@@ -235,81 +229,6 @@ if not Only_visual and Ni_card is True:
                 sample = pylsl.vectorf([task.read()])
                 timestamps = pylsl.local_clock()
                 force_outlet.push_sample(sample, timestamps)
-
-
-# def Ni_data_collection2(between_process_list):
-#     """
-#     A function to be used as a sub-process.
-#     Continously feeds an LSL stream with data drawn from the NI card.
-#     :return:
-#     '01A04310'
-#     'myuid34234'
-#     """
-#     # srate = 512
-#     srate = 1024
-#     NI_srate = srate
-#     # Defining stream info:
-#     info_force = pylsl.stream_info('NI', 'EEG', 1, srate, 'float32', 'myuid34234')
-#     force_outlet = pylsl.stream_outlet(info_force)
-#     info_marker = pylsl.stream_info('Manual_Marker_Stream', 'EEG', 1, srate, 'float32', 'myuid34234')
-#     manual_marker_stream = pylsl.stream_outlet(info_marker)
-#
-#     with nidaqmx.Task() as task:
-#         task.ai_channels.add_ai_voltage_chan("Dev1/ai0", terminal_config=TerminalConfiguration.RSE)
-#         task.timing.cfg_samp_clk_timing(NI_srate, sample_mode=AcquisitionType.CONTINUOUS,
-#                                         samps_per_chan=10)
-#         start_time = pylsl.local_clock()
-#         sent_samples = 0
-#         while True:
-#             elapsed_time = pylsl.local_clock() - start_time
-#             required_samples = int(srate * elapsed_time) - sent_samples
-#             for sample_ix in range(required_samples):
-#                 # make a new random n_channels sample; this is converted into a
-#                 # pylsl.vectorf (the data type that is expected by push_sample)
-#                 mysample = [task.read()]
-#                 print(task.read())
-#                 mysample_marker = [triggered.value]
-#                 # now send it
-#                 force_outlet.push_sample(mysample)
-#                 manual_marker_stream.push_sample(mysample_marker)
-#             sent_samples += required_samples
-#             # now send it and wait for a bit before trying again.
-#
-# def Ni_data_collection3(triggered):
-#     """
-#     A function to be used as a sub-process.
-#     Continously feeds an LSL stream with data drawn from the NI card.
-#     :return:
-#     '01A04310'
-#     'myuid34234'
-#     """
-#     srate = 512
-#     # Defining stream info:
-#     info_NI = pylsl.stream_info('NI', 'EEG', 1, srate, 'float32', 'myuid34234')
-#     NI_outlet = pylsl.stream_outlet(info_NI)
-#     info_marker = pylsl.stream_info('Manual_Marker_Stream', 'EEG', 1, srate, 'float32', 'myuid34234')
-#     manual_marker_stream = pylsl.stream_outlet(info_marker)
-#
-#     with nidaqmx.Task() as task:
-#         task.ai_channels.add_ai_voltage_chan("Dev1/ai2", terminal_config=TerminalConfiguration.RSE)
-#         task.timing.cfg_samp_clk_timing(srate, sample_mode=AcquisitionType.CONTINUOUS,
-#                                         samps_per_chan=10)
-#         start_time = pylsl.local_clock()
-#         sent_samples = 0
-#         NI_buffer = np.zeros((10000, 1), dtype=np.float32)
-#         markers_buffer = np.zeros((10000, 1), dtype=np.float32)
-#         while True:
-#             elapsed_time = pylsl.local_clock() - start_time
-#             required_samples = int(srate * elapsed_time) - sent_samples
-#             for sample_ix in range(required_samples):
-#                 # make a new random n_channels sample; this is converted into a
-#                 # pylsl.vectorf (the data type that is expected by push_sample)
-#                 NI_buffer[sample_ix, 0] = task.read()
-#                 markers_buffer[sample_ix, 0] = triggered.value
-#                 # now send it
-#             NI_outlet.push_chunk(NI_buffer[:required_samples])
-#             manual_marker_stream.push_chunk(markers_buffer[:required_samples])
-#             sent_samples += required_samples
 
 
 class MotorReproductionTask(object):
@@ -986,6 +905,7 @@ class MotorReproductionTask(object):
 
     def run_trial(self, T_SOA, PreStim, gap_time, force_level, force_lim, Trial_nr, Pr, Curr_block):
 
+        Trial_nr = Trial_nr + 1
         self.does_he_want_out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
         self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
@@ -1047,10 +967,10 @@ class MotorReproductionTask(object):
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
                 self.wait_code(0.4)
 
-            Trial_nr = Trial_nr + 1
             # if Pr == 0 and Trial_nr == nr_intervals * 3:
-            if Trial_nr == nr_intervals * 3:
+            if (Pr == 0 and Trial_nr == nr_intervals * 3) or (Pr == 1 and Trial_nr == 4):
                 self.fatigue_display()
+
 
 
 if __name__ == '__main__':
@@ -1166,6 +1086,7 @@ if __name__ == '__main__':
             Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                            index=False)
         Experiment.practice_inst(practice_part=7)
+
         trigg_outlet.push_sample(['Pr_end'])
 
     '''
@@ -1192,6 +1113,7 @@ if __name__ == '__main__':
                 # Save CSV
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
+
             if Active_Block == len(intervals_pool) - 1:
                 trigg_outlet.push_sample(['Exp_end'])
                 Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
