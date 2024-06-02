@@ -166,7 +166,7 @@ def pool_creation():
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            intervals = [0.8, 1.6, 2.4]
+            intervals = [0.6, 1, 1.4]
             nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
