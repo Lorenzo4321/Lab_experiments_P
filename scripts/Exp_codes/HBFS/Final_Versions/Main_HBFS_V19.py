@@ -85,7 +85,7 @@ level_of_force_1 = 8  # % of the MVC average
 level_of_force_2 = 15
 
 lim_force_1 = 6
-lim_force_2 = 10
+lim_force_2 = 11
 
 # increase time (calibration)
 force_increase_time = 1
@@ -109,13 +109,18 @@ response_window = 4
 N_blocks = 2
 
 # nr_intervals = 4
-nr_intervals = 1
+# nr_intervals = 1
+interval_rep_PR = 4
+interval_rep = 3
 
 # seconds to wait before restart each block (increase with the experiment)
 # Wait_blocks = np.arange(10, 30, 1)
 Wait_blocks = np.arange(10, N_blocks + 10, 1)
 
 Pr_1_window = 6
+
+interval_array_PR = [1]
+interval_array = [0.6, 1.1, 1.6]
 
 #########
 #################
@@ -156,13 +161,13 @@ def pool_creation():
     for n in range(2):
         if n == 0:
             ''' PRACTICE '''
-            intervals = [1.5]
-            nr_intervals_block = 4  # DO NOT CHANGE IT
+            intervals = interval_array_PR
+            nr_intervals_block = interval_rep_PR  # DO NOT CHANGE IT
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
             ''' REAL EXPERIMENT '''
-            intervals = [0.6, 1, 1.4]
-            nr_intervals_block = nr_intervals  # DO NOT CHANGE IT
+            intervals = interval_array
+            nr_intervals_block = interval_rep  # DO NOT CHANGE IT
             '''
             # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
             # and half of the tot nr that you want
@@ -967,9 +972,9 @@ class MotorReproductionTask(object):
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
                 self.wait_code(0.4)
 
-            # if Pr == 0 and Trial_nr == nr_intervals * 3:
-            if (Pr == 0 and Trial_nr == nr_intervals * 3) or (Pr == 1 and Trial_nr == 4):
+            if (Pr == 0 and Trial_nr == len(interval_rep*interval_array)) or (Pr == 1 and Trial_nr == len(interval_rep_PR*interval_array_PR)):
                 self.fatigue_display()
+            # if Pr == 0 and Trial_nr == nr_intervals * 3:
 
 
 
