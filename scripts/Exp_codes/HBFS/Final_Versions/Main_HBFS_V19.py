@@ -40,8 +40,8 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = False
-Practice_1_mood = False
+MVC_mood = True
+Practice_1_mood = True
 Practice_2_mood = True
 Experiment_mood = True
 
@@ -96,7 +96,7 @@ force_increase_time = 1
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -105,8 +105,8 @@ response_window = 4
 
 #######################
 # Experiment parameters
-# N_blocks = 20
-N_blocks = 2
+N_blocks = 20
+# N_blocks = 2
 
 # nr_intervals = 4
 # nr_intervals = 1
@@ -120,7 +120,8 @@ Wait_blocks = np.arange(10, N_blocks + 10, 1)
 Pr_1_window = 6
 
 interval_array_PR = [1]
-interval_array = [0.6, 1.1, 1.6]
+# interval_array = [0.6, 1.1, 1.6]
+interval_array = [0.8, 1.6, 2.4]
 
 #########
 #################
@@ -139,7 +140,7 @@ Gap_ITI = []
 nr_blocks = []
 
 ##### Smooth the signal #####
-window_size = 45
+window_size = 50
 # window_size_2 = 40
 buffer = np.zeros(window_size)
 
