@@ -110,8 +110,8 @@ N_blocks = 20
 
 # nr_intervals = 4
 # nr_intervals = 1
-interval_rep_PR = 4
-interval_rep = 3
+interval_rep_PR = 3
+interval_rep = 4
 
 # seconds to wait before restart each block (increase with the experiment)
 # Wait_blocks = np.arange(10, 30, 1)
