@@ -120,8 +120,8 @@ Wait_blocks = np.arange(10, N_blocks + 10, 1)
 Pr_1_window = 6
 
 interval_array_PR = [1]
-# interval_array = [0.6, 1.1, 1.6]
-interval_array = [0.8, 1.6, 2.4]
+interval_array = [0.6, 1.1, 1.6]
+# interval_array = [0.8, 1.6, 2.4]
 
 #########
 #################
