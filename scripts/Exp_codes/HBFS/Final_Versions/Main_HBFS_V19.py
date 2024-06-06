@@ -1108,6 +1108,8 @@ if __name__ == '__main__':
         Nr_curr_block = 0
         for Active_Block in range(len(intervals_pool)):
 
+            trigg_outlet.push_sample(['Block_start'])
+
             for Active_trial in range(len(intervals_pool[0])):
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
@@ -1143,7 +1145,6 @@ if __name__ == '__main__':
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
                 Experiment.wait_code(0.001)
-                trigg_outlet.push_sample(['Block_start'])
 
         Experiment.display_text_on_screen(text_str='Thanks for the participation :)',
                                           text_str_2='Call the experimenter')
