@@ -69,7 +69,8 @@ SILVER = (192, 192, 192)
 # Position
 Screen_Col = LIGHT_GREY
 text_color = BLACK
-stim_circle_size = 45
+stim_circle_size =
+
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
 Permanent_color = BLACK
