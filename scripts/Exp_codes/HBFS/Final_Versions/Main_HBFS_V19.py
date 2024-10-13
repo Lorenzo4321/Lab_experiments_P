@@ -41,8 +41,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = True
-Practice_1_mood = True
-Practice_2_mood = True
+Practice_1_mood = False
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -106,7 +106,7 @@ response_window = 4
 
 #######################
 # Experiment parameters
-N_blocks = 4
+N_blocks = 20
 # N_blocks = 2
 
 # nr_intervals = 4
