@@ -69,7 +69,7 @@ SILVER = (192, 192, 192)
 # Position
 Screen_Col = LIGHT_GREY
 text_color = BLACK
-stim_circle_size =45
+stim_circle_size = 45
 
 Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
@@ -82,8 +82,8 @@ jit_low = 0.35
 jit_high = 0.55
 
 # Force parameters
-level_of_force_1 = 8  # % of the MVC average
-level_of_force_2 = 15
+level_of_force_1 = 7  # % of the MVC average
+level_of_force_2 = 14
 
 lim_force_1 = 6
 lim_force_2 = 11
@@ -106,7 +106,7 @@ response_window = 4
 
 #######################
 # Experiment parameters
-N_blocks = 20
+N_blocks = 4
 # N_blocks = 2
 
 # nr_intervals = 4
@@ -115,7 +115,6 @@ interval_rep_PR = 3
 interval_rep = 4
 
 # seconds to wait before restart each block (increase with the experiment)
-# Wait_blocks = np.arange(10, 30, 1)
 Wait_blocks = np.arange(10, N_blocks + 10, 1)
 
 Pr_1_window = 6
@@ -140,8 +139,8 @@ Gap_ITI_PR = []
 Gap_ITI = []
 nr_blocks = []
 
-##### Smooth the signal #####
-window_size = 50
+# Smooth the signal
+window_size = 40
 # window_size_2 = 40
 buffer = np.zeros(window_size)
 
@@ -187,7 +186,6 @@ def pool_creation():
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
             Gap_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Gap_ITI_PR = np.reshape(Gap_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
-
         else:
             ''' REAL EXPERIMENT '''
             intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
@@ -712,12 +710,6 @@ class MotorReproductionTask(object):
 
         self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = ''.join(map(str, effort_value))
 
-        '''
-        #####################
-        Practice definitions
-        #####################
-        '''
-
     def force_calibration(self, zone, force_level, SOA, mark, pr_cal=False):
 
         """
@@ -910,7 +902,7 @@ class MotorReproductionTask(object):
         self.practice_inst(practice_part=1)
         self.practice_force_calibration()
 
-    def run_trial(self, T_SOA, PreStim, gap_time, force_level, force_lim, Trial_nr, Pr, Curr_block):
+    def run_trial(self, T_SOA, PreStim, gap_time, force_level, force_lim, Trial_nr, Pr, Curr_block, Curr_trial):
 
         Trial_nr = Trial_nr + 1
         self.does_he_want_out()  # checks if ESCAPE was pressed
@@ -966,18 +958,16 @@ class MotorReproductionTask(object):
                 self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
-                self.run_trial(T_SOA, PreStim, gap_time, force_level, force_lim, Trial_nr, Pr, Curr_block)
+                self.run_trial(T_SOA, PreStim, gap_time, force_level, force_lim, Trial_nr, Pr, Curr_block, Curr_trial)
                 self.wait_code(0.4)
             else:
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
                 self.wait_code(0.4)
-
-            if (Pr == 0 and Trial_nr == len(interval_rep*interval_array)) or (Pr == 1 and Trial_nr == len(interval_rep_PR*interval_array_PR)):
-                self.fatigue_display()
-            # if Pr == 0 and Trial_nr == nr_intervals * 3:
-
+                if (Pr == 0 and Curr_trial == len(interval_rep * interval_array)) or (
+                        Pr == 1 and Curr_trial == len(interval_rep_PR * interval_array_PR)):
+                    self.fatigue_display()
 
 
 if __name__ == '__main__':
@@ -1082,14 +1072,16 @@ if __name__ == '__main__':
     if Practice_2_mood is True:
         Practice = 1
         Experiment.practice_inst(practice_part=5)
+        Nr_curr_trial = 0
         for Active_trial in range(len(intervals_pool_PR[0])):
+            Nr_curr_trial = Nr_curr_trial + 1
             trial_SOA = intervals_pool_PR[0][Active_trial]
             Trial_PreStim = Pre_stim_ITI_PR[0][Active_trial]
             Trial_gap = Gap_ITI_PR[0][Active_trial]
             Trial_force = force_pool_PR[0][Active_trial]
             Trial_force_lim = lim_force_pool_PR[0][Active_trial]
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Trial_force, Trial_force_lim, Active_trial,
-                                 Practice, 0)
+                                 Practice, 0, Nr_curr_trial)
             Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                            index=False)
         Experiment.practice_inst(practice_part=7)
@@ -1108,17 +1100,17 @@ if __name__ == '__main__':
         trigg_outlet.push_sample(['Exp_start'])
         Nr_curr_block = 0
         for Active_Block in range(len(intervals_pool)):
-
             trigg_outlet.push_sample(['Block_start'])
-
+            Nr_curr_trial = 0
             for Active_trial in range(len(intervals_pool[0])):
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
                 Trial_gap = Gap_ITI[Active_Block][Active_trial]
                 Trial_force = force_pool[Active_Block][Active_trial]
                 Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
+                Nr_curr_trial = Nr_curr_trial + 1
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Trial_force, Trial_force_lim, Active_trial,
-                                     Practice, Nr_curr_block + 1)
+                                     Practice, Nr_curr_block + 1, Nr_curr_trial)
                 # Save CSV
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)
