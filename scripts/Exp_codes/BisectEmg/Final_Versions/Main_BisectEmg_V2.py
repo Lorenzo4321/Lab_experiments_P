@@ -111,7 +111,7 @@ N_blocks = 20
 
 # nr_intervals = 4
 # nr_intervals = 1
-interval_rep_PR = 3
+interval_rep_PR = 10
 interval_rep = 4
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
@@ -171,9 +171,6 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals_pool_PR = np.full((1, nr_intervals_block), intervals[0])
-
-            # force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_level[1])
-            # lim_force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_margin_f[1])
             Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
             Gap_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
@@ -487,11 +484,8 @@ class BisectionTask(object):
         mvc_press = []
         t_end = pylsl.local_clock() + MVC_window
         while pylsl.local_clock() < t_end:
-            force = between_process_force_list[-1]
-            # Collect the force
-            mvc_press.append(force)
-        self.subj_MVC.append(np.max(mvc_press))
-
+            break
+            
     def mvc_trial(self, mcv_trial_num):
         self.does_he_want_out()
         self.MVC_CSV.loc[mcv_trial_num, 'Trial'] = str(mcv_trial_num + 1)
