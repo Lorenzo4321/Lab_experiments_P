@@ -21,11 +21,11 @@ EEG_laptop = True
 
 # Paths programs needed
 LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts" \
-                   r"\LabRec\LabRecorder_Disp2_HBFS.lnk"
+                   r"\LabRec\LabRecorder_Disp2_BisectEmg.lnk"
 Keyboard_path = r"c:\Users\owner\Documents\Experiments\labstreaminglayer_FINAL\Apps\Input-1.15.0-Win_amd64\Input\Keyboard.exe"
 csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
-                   r"\HBFS\CSV\\"
-csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\HBFS\Main\CSV\\"
+                   r"\BisectEmg\CSV\\"
+csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\BisectEmg\Main\CSV\\"
 
 # Visualize only visual task and collect the markers
 Only_visual = False
@@ -36,7 +36,7 @@ else:
     Ni_card = True
 
 if Only_visual is False and Ni_card is True:
-    from GUI3_FINAL import App, name, number
+    from GUI4_FINAL import App, name, number
 
 # Choose the modality
 Instructions = True
@@ -119,7 +119,7 @@ Wait_blocks = 15
 
 Pr_1_window = 6
 
-interval_array_PR = [1]
+interval_array_PR = [0.9]
 interval_array = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
 
 # Experimental arrays
@@ -171,8 +171,9 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals_pool_PR = np.full((1, nr_intervals_block), intervals[0])
-            force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_level[1])
-            lim_force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_margin_f[1])
+
+            # force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_level[1])
+            # lim_force_pool_PR = np.full((1, nr_intervals_block), Experiment.force_margin_f[1])
             Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
             Gap_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
@@ -197,11 +198,6 @@ def pool_creation():
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool = rng.permuted(intervals_pool, axis=1)
-            force_pool = np.vstack((force_pool_1, force_pool_2))
-            np.random.shuffle(force_pool)
-            lim_force_pool = np.random.randn(*force_pool.shape)
-            lim_force_pool[:, :] = force_pool[:, :]
-            lim_force_pool[lim_force_pool == Experiment.force_level[0]] = Experiment.force_margin_f[0]
             Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
             Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
             Gap_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
@@ -640,11 +636,18 @@ class BisectionTask(object):
             if pylsl.local_clock() > timeout_end:
                 break
 
+            ''' This is the actual response!!!
+            Divide in 2 keys (A and L) 
+            '''
+
             for event in pygame.event.get():
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_a:
                         K_press = True
-                        self.trigg_outlet.push_sample(['key_press'])
+                        self.trigg_outlet.push_sample(['key_press_A'])
+                    elif event.key == pygame.K_l:
+                        K_press = True
+                        self.trigg_outlet.push_sample(['key_press_L'])
 
             if foreperiod is not False:
                 if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
@@ -672,7 +675,6 @@ class BisectionTask(object):
     def practice_2(self):
 
         self.practice_inst(practice_part=1)
-        # self.practice_force_calibration()
         self.practice_trial()
 
     def run_trial(self, T_SOA, PreStim, gap_time, Trial_nr, Pr, Curr_block, Curr_trial):
