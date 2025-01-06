@@ -332,10 +332,10 @@ class BisectionTask(object):
             self.display_text_on_screen(text_str='We will start with a short practice.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='First, we will get familiar with the force element of the experiment.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
+            # self.display_text_on_screen(
+            #     text_str='First, we will get familiar with the force element of the experiment.',
+            #     text_str_5='press SPACE to continue')
+            # self.wait_for_press()
             self.display_text_on_screen(
                 text_str='You will see a black empty circle in the center of the screen, with a white surround.',
                 text_str_2='While you press on the sensor, a small grey dot will increase in position',
@@ -361,12 +361,12 @@ class BisectionTask(object):
                 text_str_2='Remember, during this period you are still maintaining the force as stable as possible.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='What you need to do is to REPRODUCE THE TIME PERIOD OF THE THICK BLACK CIRCLE.',
-                text_str_2='After the black circle, you will see respectively another gap followed by a LIGHT GREY CIRCLE.',
-                text_str_3='Start considering the reproduction time from the onset of the LIGHT GREY CIRCLE.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
+            # self.display_text_on_screen(
+            #     text_str='What you need to do is to REPRODUCE THE TIME PERIOD OF THE THICK BLACK CIRCLE.',
+            #     text_str_2='After the black circle, you will see respectively another gap followed by a LIGHT GREY CIRCLE.',
+            #     text_str_3='Start considering the reproduction time from the onset of the LIGHT GREY CIRCLE.',
+            #     text_str_5='press SPACE to continue')
+            # self.wait_for_press()
             self.display_text_on_screen(
                 text_str='When you think the white circle was on the screen for the same amount of time as the black circle was,',
                 text_str_2='PRESS THE "A" KEY on the keyboard.',
