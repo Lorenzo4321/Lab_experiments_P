@@ -42,7 +42,7 @@ if Only_visual is False and Ni_card is True:
 Instructions = True
 MVC_mood = False
 Ref_mood = False
-Practice_mood = True
+Practice_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -75,7 +75,7 @@ Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
 # Permanent colour
 Permanent_color = BLACK
 
-after_response_time = 0.5
+after_response_time = 0.4
 
 # Choose the jitter
 # for references
@@ -109,7 +109,7 @@ response_window = 5
 N_blocks = 2
 
 interval_rep_REF = 5
-interval_rep_PR = 1
+interval_rep_PR = 4
 interval_rep = 1
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
@@ -179,9 +179,9 @@ def pool_creation():
         elif n == 1:
             ''' PRACTICE '''
             intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
-            intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
+            intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
             intervals_pool_PR = np.hstack((intervals_pool_1,
-                                           intervals_pool_7))
+                                           intervals_pool_8))
             intervals_pool_PR = np.repeat(intervals_pool_PR, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool_PR = rng.permuted(intervals_pool_PR, axis=1)
@@ -200,6 +200,7 @@ def pool_creation():
             intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
             intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
             intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
+            intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
 
             intervals_pool = np.hstack((intervals_pool_1,
                                         intervals_pool_2,
@@ -207,7 +208,8 @@ def pool_creation():
                                         intervals_pool_4,
                                         intervals_pool_5,
                                         intervals_pool_6,
-                                        intervals_pool_7))
+                                        intervals_pool_7,
+                                        intervals_pool_8))
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool = rng.permuted(intervals_pool, axis=1)
@@ -415,28 +417,28 @@ class BisectionTask(object):
         '''
 
     def exp_instructions(self):
-        self.display_text_on_screen(
-            text_str='WONDERFUL!',
-            text_str_2='You are ready for the main part!',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
-            text_str_2='You cannot restart a new block of trial before 15 sec from the previous one.',
-            text_str_3='After 15 secs, you can restart automatically a new trial pressing SPACE.',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='The last 2 important points:',
-            text_str_2='1) Try TO NOT COUNT during the trials, or to not use other strategies (ex. tapping with your '
-                       'feet or with the other hand).',
-            text_str_3='2) Leave your arms on the armrests within the block period. You can rest it during the breaks.',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='You can call the experimenter in every moment during the experiment.',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
+        # self.display_text_on_screen(
+        #     text_str='WONDERFUL!',
+        #     text_str_2='You are ready for the main part!',
+        #     text_str_5='To continue, press SPACE')
+        # self.wait_for_press()
+        # self.display_text_on_screen(
+        #     text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
+        #     text_str_2='You cannot restart a new block of trial before 15 sec from the previous one.',
+        #     text_str_3='After 15 secs, you can restart automatically a new trial pressing SPACE.',
+        #     text_str_5='To continue, press SPACE')
+        # self.wait_for_press()
+        # self.display_text_on_screen(
+        #     text_str='The last 2 important points:',
+        #     text_str_2='1) Try TO NOT COUNT during the trials, or to not use other strategies (ex. tapping with your '
+        #                'feet or with the other hand).',
+        #     text_str_3='2) Leave your arms on the armrests within the block period. You can rest it during the breaks.',
+        #     text_str_5='To continue, press SPACE')
+        # self.wait_for_press()
+        # self.display_text_on_screen(
+        #     text_str='You can call the experimenter in every moment during the experiment.',
+        #     text_str_5='To continue, press SPACE')
+        # self.wait_for_press()
         self.display_text_on_screen(text_str='Ready?',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
@@ -657,9 +659,6 @@ class BisectionTask(object):
                         self.redo_trial = True
                         break
 
-                    # elif Pract == 1:
-                    #     self.feedback_display(T_SOA, Subj_resp)
-
                 elif press_period is True and resp_period is False:
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
@@ -673,18 +672,19 @@ class BisectionTask(object):
         Trial_nr = Trial_nr + 1
         self.does_he_want_out()  # checks if ESCAPE was pressed
         self.total_trial_num = self.total_trial_num + 1
-        self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
 
-        if Pr == 0:
-            self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(0)
-        else:
-            self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
+        if Ref_tr == 0:
+            self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
+            if Pr == 0:
+                self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(0)
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
 
-        self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(T_SOA)
-        self.CSV_df_local.loc[self.total_trial_num, 'Block'] = str(Curr_block)
+            self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(T_SOA)
+            self.CSV_df_local.loc[self.total_trial_num, 'Block'] = str(Curr_block)
 
-        # ------- TRIAL STARTS --------- #
-        self.CSV_df_local.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
+            # ------- TRIAL STARTS --------- #
+            self.CSV_df_local.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
         self.trigg_outlet.push_sample(['trial_start'])
         self.wait_code(0.2)
 
@@ -839,13 +839,31 @@ if __name__ == '__main__':
     '''
     if Experiment_mood is True:
         Practice = 0
-        Ref_trials = 0
+        # Ref_trials = 0
         if Instructions is True:
             Experiment.exp_instructions()
         trigg_outlet.push_sample(['Exp_start'])
         Nr_curr_block = 0
         for Active_Block in range(len(intervals_pool)):
+
+            ''' Shows 3 references'''
+            Ref_trials = 1
+            Nr_curr_trial = 0
+            for Active_trial in range(len(intervals_pool_REF[0])):
+                Nr_curr_trial = Nr_curr_trial + 1
+                trial_SOA = intervals_pool_REF[0][Active_trial]
+                Trial_PreStim = Pre_stim_ITI_REF[0][Active_trial]
+                Trial_gap = Gap_ITI_REF[0][Active_trial]
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
+                                     Nr_curr_trial)
+
+            Experiment.display_text_on_screen(text_str='Ready to start the new block',
+                                              text_str_2='Press SPACE to continue')
+            Experiment.wait_for_press()
+
+            ''' Start the new block'''
             trigg_outlet.push_sample(['Block_start'])
+            Ref_trials = 0
             Nr_curr_trial = 0
             for Active_trial in range(len(intervals_pool[0])):
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
