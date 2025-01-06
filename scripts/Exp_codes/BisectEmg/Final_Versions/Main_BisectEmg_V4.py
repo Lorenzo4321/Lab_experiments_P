@@ -41,8 +41,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = False
-Practice_1_mood = False
-Practice_2_mood = False
+Practice_mood = True
+# Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -106,9 +106,8 @@ response_window = 5
 # N_blocks = 20
 N_blocks = 2
 
-# nr_intervals = 4
-# nr_intervals = 1
-interval_rep_PR = 10
+interval_rep_REF = 6
+interval_rep_PR = 1
 interval_rep = 1
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
@@ -116,41 +115,42 @@ Wait_blocks = 15
 
 Pr_1_window = 6
 
-interval_array_PR = [0.9]
+interval_array_REF = [0.9]
 interval_array = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
 
 # Experimental arrays
-force_pool = []
-force_pool_PR = []
-lim_force_pool = []
-lim_force_pool_PR = []
+intervals_pool_REF = []
 intervals_pool = []
 intervals_pool_PR = []
+Pre_stim_ITI_REF = []
 Pre_stim_ITI_PR = []
 Pre_stim_ITI = []
+Gap_ITI_REF = []
 Gap_ITI_PR = []
 Gap_ITI = []
 nr_blocks = []
 
 
 def pool_creation():
-    global force_pool
-    global force_pool_PR
-    global lim_force_pool
-    global lim_force_pool_PR
+    global intervals_pool_REF
     global intervals_pool_PR
+    global Pre_stim_ITI_REF
     global Pre_stim_ITI_PR
     global Pre_stim_ITI
+    global Gap_ITI_REF
     global Gap_ITI_PR
     global Gap_ITI
     global intervals_pool
     global nr_blocks
-    # global nr_intervals_block
 
-    for n in range(2):
+    for n in range(3):
         if n == 0:
             ''' PRACTICE '''
-            intervals = interval_array_PR
+            intervals = interval_array_REF
+            nr_intervals_block = interval_rep_REF  # DO NOT CHANGE IT
+            nr_blocks = 1  # ONLY ODD NUMBERS
+        elif n == 1:
+            intervals = interval_array
             nr_intervals_block = interval_rep_PR  # DO NOT CHANGE IT
             nr_blocks = 1  # ONLY ODD NUMBERS
         else:
@@ -166,13 +166,29 @@ def pool_creation():
             nr_blocks = N_blocks  # ONLY ODD NUMBERS
 
         if n == 0:
+            ''' REFERENCES '''
+            intervals_pool_REF = np.full((1, nr_intervals_block), intervals[0])
+            Pre_stim_ITI_REF = np.random.uniform(jit_low_PreStim, jit_high_PreStim,
+                                                 nr_blocks * intervals_pool_REF.shape[1])
+            Pre_stim_ITI_REF = np.reshape(Pre_stim_ITI_REF, (nr_blocks, intervals_pool_REF.shape[1]))
+            Gap_ITI_REF = np.random.uniform(jit_low_ITI, jit_high_ITI, nr_blocks * intervals_pool_REF.shape[1])
+            Gap_ITI_REF = np.reshape(Gap_ITI_REF, (nr_blocks, intervals_pool_REF.shape[1]))
+
+        elif n == 1:
             ''' PRACTICE '''
-            intervals_pool_PR = np.full((1, nr_intervals_block), intervals[0])
+            intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
+            intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
+            intervals_pool_PR = np.hstack((intervals_pool_1,
+                                           intervals_pool_7))
+            intervals_pool_PR = np.repeat(intervals_pool_PR, nr_blocks, axis=0)
+            rng = np.random.default_rng()
+            intervals_pool_PR = rng.permuted(intervals_pool_PR, axis=1)
             Pre_stim_ITI_PR = np.random.uniform(jit_low_PreStim, jit_high_PreStim,
                                                 nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
             Gap_ITI_PR = np.random.uniform(jit_low_ITI, jit_high_ITI, nr_blocks * intervals_pool_PR.shape[1])
             Gap_ITI_PR = np.reshape(Gap_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
+
         else:
             ''' REAL EXPERIMENT '''
             intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
@@ -328,59 +344,62 @@ class BisectionTask(object):
         self.wait_for_press()
 
     def practice_inst(self, practice_part):
+
         if practice_part == 1:
             self.display_text_on_screen(text_str='We will start with a short practice.',
                                         text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='Now you will see a sequence of THICK BLACK CIRCLES separates by gap periods.',
-                text_str_2='What you have to do is to look at them and try to memorize how long do they last on the screen.',
-                text_str_3='(To help, all of them have the same length).',
-                text_str_4='They are the reference circles, and they will be important afterwards.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
+        #     self.wait_for_press()
+        #     self.display_text_on_screen(
+        #         text_str='Now you will see a sequence of THICK BLACK CIRCLES separates by gap periods.',
+        #         text_str_2='What you have to do is to look at them and try to memorize how long do they last on the screen.',
+        #         text_str_3='(To help, all of them have the same length).',
+        #         text_str_4='They are the reference circles, and they will be important afterwards.',
+        #         text_str_5='press SPACE to continue')
+        #     self.wait_for_press()
         if practice_part == 2:
-            self.display_text_on_screen(
-                text_str='At the start of every trial you will see a word "PRESS on the screen".',
-                text_str_2='When you see this word, you have to press the buttons A and L with you index fingers.',
-                text_str_3='Press both the buttons before the word "PRESS" disappear from the screen!',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='At the start of every trial you will see a word "PRESS on the screen".',
-                text_str_2='When you see this word, you have to press the buttons A and L with you index fingers.',
-                text_str_3='Press both the buttons before the word "PRESS" disappear from the screen!',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='After the word "PRESS", you will see respectively a gap period and a THICK BLACK CIRCLE.',
-                text_str_2='Remember, DO NOT release the buttons now.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='When the THICK BLACK CIRCLE disappear from the screen, you have to give a response, releasing ONE of the buttons.',
-                text_str_2='Release the button "S" if the circle on the screen was SHORTER than the references circles.',
-                text_str_3='Release the button "L" if the circle on the screen was LONGER than the references circles.',
-                text_str_4='After the button press, a screen will tell you to release the force from the sensor.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='After your response, you will see a word on the screen, representing your feedback',
-                text_str_2='In case of a mistake, you will see the word "WRONG", followed by the right answer',
-                text_str_3='Otherwise, you will see the word "CORRECT".',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(
-                text_str='IMPORTANT!',
-                text_str_2='1) you will have to maintain the buttons pressed until the response (otherwise, repeat the trial).',
-                text_str_3='2) start pressing while the word "PRESS" is still on the screen.',
-                text_str_5='press SPACE to continue')
-            self.wait_for_press()
-            self.display_text_on_screen(text_str='Ready?',
-                                        text_str_5='To continue, press SPACE')
-            self.wait_for_press()
+            self.display_text_on_screen(text_str='Perfect!',
+                                        text_str_5='press SPACE to continue')
+            #     self.display_text_on_screen(
+            #         text_str='At the start of every trial you will see a word "PRESS on the screen".',
+            #         text_str_2='When you see this word, you have to press the buttons A and L with you index fingers.',
+            #         text_str_3='Press both the buttons before the word "PRESS" disappear from the screen!',
+            #         text_str_5='press SPACE to continue')
+            #     self.wait_for_press()
+            #     self.display_text_on_screen(
+            #         text_str='At the start of every trial you will see a word "PRESS on the screen".',
+            #         text_str_2='When you see this word, you have to press the buttons A and L with you index fingers.',
+            #         text_str_3='Press both the buttons before the word "PRESS" disappear from the screen!',
+            #         text_str_5='press SPACE to continue')
+            #     self.wait_for_press()
+            #     self.display_text_on_screen(
+            #         text_str='After the word "PRESS", you will see respectively a gap period and a THICK BLACK CIRCLE.',
+            #         text_str_2='Remember, DO NOT release the buttons now.',
+            #         text_str_5='press SPACE to continue')
+            #     self.wait_for_press()
+            #     self.display_text_on_screen(
+            #         text_str='When the THICK BLACK CIRCLE disappear from the screen, you have to give a response, releasing ONE of the buttons.',
+            #         text_str_2='Release the button "S" if the circle on the screen was SHORTER than the references circles.',
+            #         text_str_3='Release the button "L" if the circle on the screen was LONGER than the references circles.',
+            #         text_str_4='After the button press, a screen will tell you to release the force from the sensor.',
+            #         text_str_5='press SPACE to continue')
+            #     self.wait_for_press()
+            #     self.display_text_on_screen(
+            #         text_str='After your response, you will see a word on the screen, representing your feedback',
+            #         text_str_2='In case of a mistake, you will see the word "WRONG", followed by the right answer',
+            #         text_str_3='Otherwise, you will see the word "CORRECT".',
+            #         text_str_5='press SPACE to continue')
+            #     self.wait_for_press()
+            #     self.display_text_on_screen(
+            #         text_str='IMPORTANT!',
+            #         text_str_2='1) you will have to maintain the buttons pressed until the response (otherwise, repeat the trial).',
+            #         text_str_3='2) start pressing while the word "PRESS" is still on the screen.',
+            #         text_str_5='press SPACE to continue')
+            #     self.wait_for_press()
+            # self.display_text_on_screen(text_str='Ready?',
+            #                             text_str_5='To continue, press SPACE')
+            # self.wait_for_press()
 
-        if practice_part == 7:
+        if practice_part == 3:
             self.display_text_on_screen(text_str='You finished the Practice!',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
@@ -621,7 +640,7 @@ class BisectionTask(object):
                     self.redo_trial = True
                     break
 
-    def run_trial(self, T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Curr_block, Curr_trial):
+    def run_trial(self, T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Ref_tr, Curr_block, Curr_trial):
 
         Trial_nr = Trial_nr + 1
         self.does_he_want_out()  # checks if ESCAPE was pressed
@@ -641,8 +660,9 @@ class BisectionTask(object):
         self.trigg_outlet.push_sample(['trial_start'])
         self.wait_code(0.2)
 
-        self.display_text_on_screen(text_str='PRESS')
-        self.wait_code(1.2, press_period=True)
+        if Ref_tr == 0:
+            self.display_text_on_screen(text_str='PRESS')
+            self.wait_code(1.2, press_period=True)
         self.display_text_on_screen(text_str='')
         self.wait_code(PreStim_gap, press_period=True)
 
@@ -653,10 +673,11 @@ class BisectionTask(object):
             self.stimuli_display("offs")
             # response window
             self.display_text_on_screen(text_str='')
-            self.wait_code(response_window, press_period=True, resp_period=True)
-            # press/release finger
-            self.stimuli_display("resp", resp_period=True)
-            self.wait_code(0.05)
+            if Ref_tr == 0:
+                self.wait_code(response_window, press_period=True, resp_period=True)
+                # press/release finger
+                self.stimuli_display("resp", resp_period=True)
+                self.wait_code(0.05)
             self.display_text_on_screen(text_str='')
             self.wait_code(0.8)
 
@@ -667,7 +688,7 @@ class BisectionTask(object):
             self.trigg_outlet.push_sample(['trial_end'])
             self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
-            self.run_trial(T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Curr_block, Curr_trial)
+            self.run_trial(T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Ref_tr, Curr_block, Curr_trial)
             # self.wait_code(0.4)
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
@@ -748,24 +769,33 @@ if __name__ == '__main__':
      ##### PRACTICE #######
     ###############################
     '''
-    if Practice_1_mood is True:
+    if Practice_mood is True:
         Practice = 1
+        Ref_trials = 1
         trigg_outlet.push_sample(['Pr_start'])
-        Experiment.practice_2()
-    if Practice_2_mood is True:
-        Practice = 1
-        Experiment.practice_inst(practice_part=5)
+        Experiment.practice_inst(practice_part=1)
         Nr_curr_trial = 0
-        for Active_trial in range(len(intervals_pool_PR)):
+        for Active_trial in range(len(intervals_pool_REF[0])):
+            Nr_curr_trial = Nr_curr_trial + 1
+            trial_SOA = intervals_pool_REF[0][Active_trial]
+            Trial_PreStim = Pre_stim_ITI_REF[0][Active_trial]
+            Trial_gap = Gap_ITI_REF[0][Active_trial]
+            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
+                                 Nr_curr_trial)
+
+        Experiment.practice_inst(practice_part=2)
+        Ref_trials = 0
+        Nr_curr_trial = 0
+        for Active_trial in range(len(intervals_pool_PR[0])):
             Nr_curr_trial = Nr_curr_trial + 1
             trial_SOA = intervals_pool_PR[0][Active_trial]
             Trial_PreStim = Pre_stim_ITI_PR[0][Active_trial]
             Trial_gap = Gap_ITI_PR[0][Active_trial]
-            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, 0, Nr_curr_trial)
+            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
+                                 Nr_curr_trial)
             Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                            index=False)
-        Experiment.practice_inst(practice_part=7)
-
+        Experiment.practice_inst(practice_part=3)
         trigg_outlet.push_sample(['Pr_end'])
 
     '''
@@ -775,6 +805,7 @@ if __name__ == '__main__':
     '''
     if Experiment_mood is True:
         Practice = 0
+        Ref_trials = 0
         if Instructions is True:
             Experiment.exp_instructions()
         trigg_outlet.push_sample(['Exp_start'])
@@ -787,7 +818,8 @@ if __name__ == '__main__':
                 Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
                 Trial_gap = Gap_ITI[Active_Block][Active_trial]
                 Nr_curr_trial = Nr_curr_trial + 1
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Nr_curr_block + 1,
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials,
+                                     Nr_curr_block + 1,
                                      Nr_curr_trial)
                 # Save CSV
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
