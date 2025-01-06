@@ -40,8 +40,8 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = True
-Practice_1_mood = True
+MVC_mood = False
+Practice_1_mood = False
 Practice_2_mood = True
 Experiment_mood = True
 
@@ -485,7 +485,7 @@ class BisectionTask(object):
         t_end = pylsl.local_clock() + MVC_window
         while pylsl.local_clock() < t_end:
             break
-            
+
     def mvc_trial(self, mcv_trial_num):
         self.does_he_want_out()
         self.MVC_CSV.loc[mcv_trial_num, 'Trial'] = str(mcv_trial_num + 1)
@@ -691,18 +691,21 @@ class BisectionTask(object):
         self.trigg_outlet.push_sample(['trial_start'])
         self.wait_code(0.2)
 
-        self.display_text_on_screen(text_str='Ready?')
+        self.display_text_on_screen(text_str='+')
         self.wait_code(0.7)
         # permanent display
         self.permanent_display()
 
         if not self.redo_trial:
+            #
+            self.wait_code(gap_time, K_press=False)
             self.stimuli_display("ons")
             self.wait_code(T_SOA, K_press=False)
             self.stimuli_display("offs")
+            # self.wait_code(0.5, K_press=False)
 
-            # release finger
-            self.display_text_on_screen(text_str='RELEASE')
+            # press/release finger
+            # self.display_text_on_screen(text_str='RELEASE')
             self.wait_code(0.6)
 
         if self.redo_trial:
@@ -717,9 +720,12 @@ class BisectionTask(object):
             self.trigg_outlet.push_sample(['trial_end'])
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
             self.wait_code(0.4)
-            if (Pr == 0 and Curr_trial == len(interval_rep * interval_array)) or (
-                    Pr == 1 and Curr_trial == len(interval_rep_PR * interval_array_PR)):
-                self.fatigue_display()
+            # if (Pr == 0 and Curr_trial == len(interval_rep * interval_array)) or (
+            #         Pr == 1 and Curr_trial == len(interval_rep_PR * interval_array_PR)):
+            #     self.fatigue_display()
+
+        # Inter-trial interval
+        self.wait_code(gap_time, K_press=False)
 
 
 if __name__ == '__main__':
@@ -795,13 +801,11 @@ if __name__ == '__main__':
         Practice = 1
         Experiment.practice_inst(practice_part=5)
         Nr_curr_trial = 0
-        for Active_trial in range(len(intervals_pool_PR[0])):
+        for Active_trial in range(len(intervals_pool_PR)):
             Nr_curr_trial = Nr_curr_trial + 1
             trial_SOA = intervals_pool_PR[0][Active_trial]
             Trial_PreStim = Pre_stim_ITI_PR[0][Active_trial]
             Trial_gap = Gap_ITI_PR[0][Active_trial]
-            Trial_force = force_pool_PR[0][Active_trial]
-            Trial_force_lim = lim_force_pool_PR[0][Active_trial]
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, 0, Nr_curr_trial)
             Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                            index=False)
@@ -827,8 +831,6 @@ if __name__ == '__main__':
                 trial_SOA = intervals_pool[Active_Block][Active_trial]
                 Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
                 Trial_gap = Gap_ITI[Active_Block][Active_trial]
-                Trial_force = force_pool[Active_Block][Active_trial]
-                Trial_force_lim = lim_force_pool[Active_Block][Active_trial]
                 Nr_curr_trial = Nr_curr_trial + 1
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Nr_curr_block + 1, Nr_curr_trial)
                 # Save CSV
