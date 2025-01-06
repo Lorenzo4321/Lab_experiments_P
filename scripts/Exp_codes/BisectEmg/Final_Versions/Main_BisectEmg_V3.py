@@ -42,7 +42,7 @@ if Only_visual is False and Ni_card is True:
 Instructions = True
 MVC_mood = False
 Practice_1_mood = False
-Practice_2_mood = True
+Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -77,16 +77,13 @@ Permanent_color = BLACK
 
 after_response_time = 0.5
 
-# Choose the jitter between the fixation and the stimulus start
-jit_low = 0.35
-jit_high = 0.55
-
-# Force parameters
-# level_of_force_1 = 7  # % of the MVC average
-# level_of_force_2 = 14
-
-# lim_force_1 = 6
-# lim_force_2 = 11
+# Choose the jitter
+# for prestim gap
+jit_low_PreStim = 0.65
+jit_high_PreStim = 1.50
+# for prestim gap
+jit_low_ITI = 0.65
+jit_high_ITI = 1.25
 
 # increase time (calibration)
 force_increase_time = 1
@@ -102,7 +99,7 @@ MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
 # the time window in which a response is possible
-response_window = 4
+response_window = 5
 
 #######################
 # Experiment parameters
@@ -171,9 +168,10 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals_pool_PR = np.full((1, nr_intervals_block), intervals[0])
-            Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
+            Pre_stim_ITI_PR = np.random.uniform(jit_low_PreStim, jit_high_PreStim,
+                                                nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
-            Gap_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
+            Gap_ITI_PR = np.random.uniform(jit_low_ITI, jit_high_ITI, nr_blocks * intervals_pool_PR.shape[1])
             Gap_ITI_PR = np.reshape(Gap_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
         else:
             ''' REAL EXPERIMENT '''
@@ -195,9 +193,9 @@ def pool_creation():
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool = rng.permuted(intervals_pool, axis=1)
-            Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
+            Pre_stim_ITI = np.random.uniform(jit_low_PreStim, jit_high_PreStim, nr_blocks * intervals_pool.shape[1])
             Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
-            Gap_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
+            Gap_ITI = np.random.uniform(jit_low_ITI, jit_high_ITI, nr_blocks * intervals_pool.shape[1])
             Gap_ITI = np.reshape(Gap_ITI, (nr_blocks, intervals_pool.shape[1]))
 
 
@@ -404,33 +402,31 @@ class BisectionTask(object):
         '''
 
     def exp_instructions(self):
-        self.display_text_on_screen(
-            text_str='WONDERFUL!',
-            text_str_2='You are ready for the main part!',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
-            text_str_2='You cannot restart a new block of trial before 15 sec from the previous one.',
-            text_str_3='After 15 secs, you can restart automatically a new trial pressing SPACE.',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='The last 2 important points:',
-            text_str_2='1) Try TO NOT COUNT during the trials, or to not use other strategies (ex. tapping with your '
-                       'feet or with the other hand).',
-            text_str_3='2) Leave your arms on the armrests within the block period. You can rest it during the breaks.',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='You can call the experimenter in every moment during the experiment.',
-            text_str_5='To continue, press SPACE')
-        self.wait_for_press()
+        # self.display_text_on_screen(
+        #     text_str='WONDERFUL!',
+        #     text_str_2='You are ready for the main part!',
+        #     text_str_5='To continue, press SPACE')
+        # self.wait_for_press()
+        # self.display_text_on_screen(
+        #     text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
+        #     text_str_2='You cannot restart a new block of trial before 15 sec from the previous one.',
+        #     text_str_3='After 15 secs, you can restart automatically a new trial pressing SPACE.',
+        #     text_str_5='To continue, press SPACE')
+        # self.wait_for_press()
+        # self.display_text_on_screen(
+        #     text_str='The last 2 important points:',
+        #     text_str_2='1) Try TO NOT COUNT during the trials, or to not use other strategies (ex. tapping with your '
+        #                'feet or with the other hand).',
+        #     text_str_3='2) Leave your arms on the armrests within the block period. You can rest it during the breaks.',
+        #     text_str_5='To continue, press SPACE')
+        # self.wait_for_press()
+        # self.display_text_on_screen(
+        #     text_str='You can call the experimenter in every moment during the experiment.',
+        #     text_str_5='To continue, press SPACE')
+        # self.wait_for_press()
         self.display_text_on_screen(text_str='Ready?',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
-
-    """ BASIC DEFINITIONS """
 
     def does_he_want_out(self, manual=False):
         """
@@ -444,9 +440,6 @@ class BisectionTask(object):
                     if event.key == pygame.K_ESCAPE:
                         # Trigger for the end of the experiment
                         trigg_outlet.push_sample(['Exp_end'])
-                        # Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
-                        #                                   text_str_5='to continue, Press SPACE key')
-                        # Experiment.wait_for_press()
                         # create CSV
                         Experiment.CSV_df_local.to_csv(
                             csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
@@ -512,51 +505,13 @@ class BisectionTask(object):
         # Code to change
         self.wait_code(5)
 
-    """ PRACTICE DEFINITIONS """
-
-    def practice_trial(self):
-        self.permanent_display()
-        force_level = self.force_level[1]
-        calibration = True
-        first_buff = True
-        timeout_end = pylsl.local_clock() + Pr_1_window
-        while calibration:
-            force = between_process_force_list[-1]
-            smoothed_signal = []
-            smoothed_force = self.smooth_signal(force, first_buff)
-            smoothed_signal.append(smoothed_force)
-            actual_force = smoothed_signal[-1]
-            reference_circle_size = stim_circle_size
-            first_buff = False
-            updated_circle_position = round(actual_force * (reference_circle_size / force_level))
-            pygame.draw.circle(self.screen, DARK_GREY,
-                               (self.screen.get_rect().centerx,
-                                self.screen.get_rect().centery - updated_circle_position), 5)
-            pygame.display.flip()
-            self.force_display()
-            if pylsl.local_clock() > timeout_end:
-                break
-
     """ EXPERIMENT DEFINITIONS """
 
-    def permanent_display(self, color_circle=Permanent_color, size_circle=stim_circle_size):
-        """
-        Displays a fixation dot.
-        :param color_circle:
-        :param size_circle:
-        :return:
-        """
-        pygame.event.clear()
-        self.screen.fill(Screen_Col)
-        pygame.display.flip()
-        pygame.draw.circle(self.screen, color_circle, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                           size_circle, width=2)
-        pygame.display.flip()
-
-    def stimuli_display(self, stim_side):
+    def stimuli_display(self, stim_side, resp_period=False):
 
         """
         Displays the stimuli on screen.
+        :param resp_period:
         :param stim_side:
         :param mark:
         :param stim_nr:
@@ -564,26 +519,32 @@ class BisectionTask(object):
         """
         # Display the stimuli for period of time
         pygame.event.clear()
-        # show the stimulus
-        if stim_side == "ons":
-            pygame.draw.circle(self.screen, BLACK,
-                               (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                               stim_circle_size, width=7)
-            self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim_ons'])
-            pygame.display.flip()
+        if resp_period is False:
+            # show the stimulus
+            if stim_side == "ons":
+                pygame.draw.circle(self.screen, BLACK,
+                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size, width=7)
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
+                self.trigg_outlet.push_sample(['stim_ons'])
+                pygame.display.flip()
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
+                self.trigg_outlet.push_sample(['stim_offs'])
+                self.new_clock = pylsl.local_clock()
         else:
-            self.permanent_display()
-            self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['stim_offs'])
-            self.new_clock = pylsl.local_clock()
+            pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
+                               (self.screen.get_rect().centerx, self.screen.get_rect().centery), 15, width=2)
+            pygame.display.flip()
 
-    # def fatigue_display(self):
     def confidence_display(self):
 
         fat_screen = True
-        self.display_text_on_screen(text_str='How effortful was the block?',
+        # self.display_text_on_screen(text_str='How effortful was the block?',
+        #                             text_str_2='(write from 1 and 100)')
+        self.display_text_on_screen(text_str='How confident you were in this block?',
                                     text_str_2='(write from 1 and 100)')
+
         pygame.display.flip()
         effort_value = []
 
@@ -623,55 +584,52 @@ class BisectionTask(object):
 
         self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = ''.join(map(str, effort_value))
 
-    def wait_code(self, wait_period, foreperiod=False, K_press=False):
-        response_flag = False
+    def wait_code(self, wait_period, press_period=False, resp_period=False, K_release=False):
+
+        pygame.event.clear()
         timeout_end = pylsl.local_clock() + wait_period
         while pylsl.local_clock() < timeout_end:
-            if pylsl.local_clock() > timeout_end:
-                break
+
+            ''' Standard wait (excluded response window) '''
+            if resp_period is False:
+                if pylsl.local_clock() > timeout_end:
+                    break
 
             ''' This is the actual response!!!
             Divide in 2 keys (A and L) 
             '''
-
             for event in pygame.event.get():
-                if event.type == pygame.KEYDOWN:
+                if event.type == pygame.KEYUP:
                     if event.key == pygame.K_a:
-                        K_press = True
+                        K_release = True
                         self.trigg_outlet.push_sample(['key_press_A'])
                     elif event.key == pygame.K_l:
-                        K_press = True
+                        K_release = True
                         self.trigg_outlet.push_sample(['key_press_L'])
 
-            if foreperiod is not False:
-                if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
-                    response_flag = True
+            if K_release is True:
+                if press_period is True and resp_period is True:
+                    if pylsl.local_clock() - self.new_clock <= wait_period:
+                        break
 
-                elif pylsl.local_clock() - self.new_clock > foreperiod + response_window:
-                    print(pylsl.local_clock() - self.new_clock)
-                    self.screen.fill(Screen_Col)
-                    pygame.display.flip()
-                    self.redo_trial = True
-                    self.display_text_on_screen(text_str='TOO SLOW!',
-                                                text_str_2='stay inside the response window')
-                    self.wait_code(0.7)
-                    break
+                    elif pylsl.local_clock() - self.new_clock > wait_period:
+                        self.screen.fill(Screen_Col)
+                        pygame.display.flip()
+                        self.display_text_on_screen(text_str='TOO SLOW!',
+                                                    text_str_2='stay inside the response window')
+                        self.wait_code(0.7)
+                        self.redo_trial = True
+                        break
 
-                if K_press is True:
+                elif press_period is True and resp_period is False:
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
                     self.display_text_on_screen(text_str='DO NOT PRESS THE KEY IN ADVANCE!')
                     self.wait_code(0.7)
                     self.redo_trial = True
                     break
-        timeout_end = pylsl.local_clock() + wait_period
 
-    def practice_2(self):
-
-        self.practice_inst(practice_part=1)
-        self.practice_trial()
-
-    def run_trial(self, T_SOA, PreStim, gap_time, Trial_nr, Pr, Curr_block, Curr_trial):
+    def run_trial(self, T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Curr_block, Curr_trial):
 
         Trial_nr = Trial_nr + 1
         self.does_he_want_out()  # checks if ESCAPE was pressed
@@ -691,41 +649,54 @@ class BisectionTask(object):
         self.trigg_outlet.push_sample(['trial_start'])
         self.wait_code(0.2)
 
-        self.display_text_on_screen(text_str='+')
-        self.wait_code(0.7)
+        self.display_text_on_screen(text_str='PRESS')
+        self.wait_code(1.2, press_period=True)
+        # self.display_text_on_screen(text_str='')
+        # self.wait_code(1.3, press_period=True)
+        # self.display_text_on_screen(text_str='', text_str_2='+')
+        # self.wait_code(0.7, press_period=True)
+        self.display_text_on_screen(text_str='')
+        self.wait_code(PreStim_gap, press_period=True)
         # permanent display
-        self.permanent_display()
+        # self.permanent_display()
 
         if not self.redo_trial:
             #
-            self.wait_code(gap_time, K_press=False)
             self.stimuli_display("ons")
-            self.wait_code(T_SOA, K_press=False)
+            self.wait_code(T_SOA, press_period=True)
             self.stimuli_display("offs")
-            # self.wait_code(0.5, K_press=False)
-
+            # response window
+            self.display_text_on_screen(text_str='')
+            self.wait_code(response_window, press_period=True, resp_period=True)
             # press/release finger
+            self.stimuli_display("resp", resp_period=True)
+            self.wait_code(0.05)
+            self.display_text_on_screen(text_str='')
+            self.wait_code(0.8)
             # self.display_text_on_screen(text_str='RELEASE')
-            self.wait_code(0.6)
+            # self.wait_code(1)
 
         if self.redo_trial:
+            # self.display_text_on_screen(text_str='REdo')
+            # self.wait_code(0.5)
             self.redo_trial = False
             self.trigg_outlet.push_sample(['trial_end'])
             self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
-            self.run_trial(T_SOA, PreStim, gap_time, Trial_nr, Pr, Curr_block, Curr_trial)
-            self.wait_code(0.4)
+            self.run_trial(T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Curr_block, Curr_trial)
+            # self.wait_code(0.4)
         else:
             self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['trial_end'])
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
-            self.wait_code(0.4)
+            # self.wait_code(0.4)
             # if (Pr == 0 and Curr_trial == len(interval_rep * interval_array)) or (
             #         Pr == 1 and Curr_trial == len(interval_rep_PR * interval_array_PR)):
             #     self.fatigue_display()
 
         # Inter-trial interval
-        self.wait_code(gap_time, K_press=False)
+        self.display_text_on_screen(text_str='')
+        self.wait_code(ITI_gap)
 
 
 if __name__ == '__main__':
@@ -832,7 +803,8 @@ if __name__ == '__main__':
                 Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
                 Trial_gap = Gap_ITI[Active_Block][Active_trial]
                 Nr_curr_trial = Nr_curr_trial + 1
-                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Nr_curr_block + 1, Nr_curr_trial)
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Nr_curr_block + 1,
+                                     Nr_curr_trial)
                 # Save CSV
                 Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                index=False)

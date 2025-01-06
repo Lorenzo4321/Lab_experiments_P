@@ -77,9 +77,13 @@ Permanent_color = BLACK
 
 after_response_time = 0.5
 
-# Choose the jitter between the fixation and the stimulus start
-jit_low = 0.35
-jit_high = 0.55
+# Choose the jitter
+# for prestim gap
+jit_low_PreStim = 0.65
+jit_high_PreStim = 1.25
+# for prestim gap
+jit_low_ITI = 0.75
+jit_high_ITI = 1.05
 
 # Force parameters
 # level_of_force_1 = 7  # % of the MVC average
@@ -171,9 +175,9 @@ def pool_creation():
         if n == 0:
             ''' PRACTICE '''
             intervals_pool_PR = np.full((1, nr_intervals_block), intervals[0])
-            Pre_stim_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
+            Pre_stim_ITI_PR = np.random.uniform(jit_low_PreStim, jit_high_PreStim, nr_blocks * intervals_pool_PR.shape[1])
             Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
-            Gap_ITI_PR = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool_PR.shape[1])
+            Gap_ITI_PR = np.random.uniform(jit_low_ITI, jit_high_ITI, nr_blocks * intervals_pool_PR.shape[1])
             Gap_ITI_PR = np.reshape(Gap_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
         else:
             ''' REAL EXPERIMENT '''
@@ -195,9 +199,11 @@ def pool_creation():
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool = rng.permuted(intervals_pool, axis=1)
-            Pre_stim_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
+            # gap between fixation cross and the stimulus
+            Pre_stim_ITI = np.random.uniform(jit_low_PreStim, jit_high_PreStim, nr_blocks * intervals_pool.shape[1])
             Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
-            Gap_ITI = np.random.uniform(jit_low, jit_high, nr_blocks * intervals_pool.shape[1])
+            # Inter-trial gap
+            Gap_ITI = np.random.uniform(jit_low_ITI, jit_high_ITI, nr_blocks * intervals_pool.shape[1])
             Gap_ITI = np.reshape(Gap_ITI, (nr_blocks, intervals_pool.shape[1]))
 
 
@@ -539,19 +545,19 @@ class BisectionTask(object):
 
     """ EXPERIMENT DEFINITIONS """
 
-    def permanent_display(self, color_circle=Permanent_color, size_circle=stim_circle_size):
-        """
-        Displays a fixation dot.
-        :param color_circle:
-        :param size_circle:
-        :return:
-        """
-        pygame.event.clear()
-        self.screen.fill(Screen_Col)
-        pygame.display.flip()
-        pygame.draw.circle(self.screen, color_circle, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                           size_circle, width=2)
-        pygame.display.flip()
+    # def permanent_display(self, color_circle=Permanent_color, size_circle=stim_circle_size):
+    #     """
+    #     Displays a fixation dot.
+    #     :param color_circle:
+    #     :param size_circle:
+    #     :return:
+    #     """
+    #     pygame.event.clear()
+    #     self.screen.fill(Screen_Col)
+    #     pygame.display.flip()
+    #     pygame.draw.circle(self.screen, color_circle, (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+    #                        size_circle, width=2)
+    #     pygame.display.flip()
 
     def stimuli_display(self, stim_side):
 
@@ -573,7 +579,7 @@ class BisectionTask(object):
             self.trigg_outlet.push_sample(['stim_ons'])
             pygame.display.flip()
         else:
-            self.permanent_display()
+            # self.permanent_display()
             self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['stim_offs'])
             self.new_clock = pylsl.local_clock()
@@ -643,27 +649,27 @@ class BisectionTask(object):
                         K_press = True
                         self.trigg_outlet.push_sample(['key_press_L'])
 
-            if foreperiod is not False:
-                if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
-                    response_flag = True
+            # if foreperiod is not False:
+            #     if pylsl.local_clock() - self.new_clock <= foreperiod + response_window:
+            #         response_flag = True
+            #
+            #     elif pylsl.local_clock() - self.new_clock > foreperiod + response_window:
+            #         print(pylsl.local_clock() - self.new_clock)
+            #         self.screen.fill(Screen_Col)
+            #         pygame.display.flip()
+            #         self.redo_trial = True
+            #         self.display_text_on_screen(text_str='TOO SLOW!',
+            #                                     text_str_2='stay inside the response window')
+            #         self.wait_code(0.7)
+            #         break
 
-                elif pylsl.local_clock() - self.new_clock > foreperiod + response_window:
-                    print(pylsl.local_clock() - self.new_clock)
-                    self.screen.fill(Screen_Col)
-                    pygame.display.flip()
-                    self.redo_trial = True
-                    self.display_text_on_screen(text_str='TOO SLOW!',
-                                                text_str_2='stay inside the response window')
-                    self.wait_code(0.7)
-                    break
-
-                if K_press is True:
-                    self.screen.fill(Screen_Col)
-                    pygame.display.flip()
-                    self.display_text_on_screen(text_str='DO NOT PRESS THE KEY IN ADVANCE!')
-                    self.wait_code(0.7)
-                    self.redo_trial = True
-                    break
+                # if K_press is True:
+                #     self.screen.fill(Screen_Col)
+                #     pygame.display.flip()
+                #     self.display_text_on_screen(text_str='DO NOT PRESS THE KEY IN ADVANCE!')
+                #     self.wait_code(0.7)
+                #     self.redo_trial = True
+                #     break
         timeout_end = pylsl.local_clock() + wait_period
 
     def practice_2(self):
@@ -671,7 +677,7 @@ class BisectionTask(object):
         self.practice_inst(practice_part=1)
         self.practice_trial()
 
-    def run_trial(self, T_SOA, PreStim, gap_time, Trial_nr, Pr, Curr_block, Curr_trial):
+    def run_trial(self, T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Curr_block, Curr_trial):
 
         Trial_nr = Trial_nr + 1
         self.does_he_want_out()  # checks if ESCAPE was pressed
@@ -691,21 +697,27 @@ class BisectionTask(object):
         self.trigg_outlet.push_sample(['trial_start'])
         self.wait_code(0.2)
 
-        self.display_text_on_screen(text_str='+')
-        self.wait_code(0.7)
+        self.display_text_on_screen(text_str='PRESS')
+        self.wait_code(0.5)
+        self.display_text_on_screen(text_str='')
+        self.wait_code(1)
+        self.display_text_on_screen(text_str='', text_str_2='+')
+        self.wait_code(0.5)
+        self.display_text_on_screen(text_str='')
+        self.wait_code(PreStim_gap)
         # permanent display
-        self.permanent_display()
+        # self.permanent_display()
 
         if not self.redo_trial:
             #
-            self.wait_code(gap_time, K_press=False)
             self.stimuli_display("ons")
             self.wait_code(T_SOA, K_press=False)
             self.stimuli_display("offs")
-            # self.wait_code(0.5, K_press=False)
 
             # press/release finger
-            # self.display_text_on_screen(text_str='RELEASE')
+            self.display_text_on_screen(text_str='')
+            self.wait_code(0.6)
+            self.display_text_on_screen(text_str='RELEASE')
             self.wait_code(0.6)
 
         if self.redo_trial:
@@ -725,7 +737,7 @@ class BisectionTask(object):
             #     self.fatigue_display()
 
         # Inter-trial interval
-        self.wait_code(gap_time, K_press=False)
+        self.wait_code(ITI_gap, K_press=False)
 
 
 if __name__ == '__main__':
