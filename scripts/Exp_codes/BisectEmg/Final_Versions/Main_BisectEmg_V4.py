@@ -41,8 +41,8 @@ if Only_visual is False and Ni_card is True:
 # Choose the modality
 Instructions = True
 MVC_mood = False
+Ref_mood = False
 Practice_mood = True
-# Practice_2_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -78,6 +78,8 @@ Permanent_color = BLACK
 after_response_time = 0.5
 
 # Choose the jitter
+# for references
+jit_Ref = 0.5
 # for prestim gap
 jit_low_PreStim = 0.65
 jit_high_PreStim = 1.50
@@ -106,7 +108,7 @@ response_window = 5
 # N_blocks = 20
 N_blocks = 2
 
-interval_rep_REF = 6
+interval_rep_REF = 5
 interval_rep_PR = 1
 interval_rep = 1
 
@@ -116,7 +118,7 @@ Wait_blocks = 15
 Pr_1_window = 6
 
 interval_array_REF = [0.9]
-interval_array = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
+interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
 
 # Experimental arrays
 intervals_pool_REF = []
@@ -168,10 +170,10 @@ def pool_creation():
         if n == 0:
             ''' REFERENCES '''
             intervals_pool_REF = np.full((1, nr_intervals_block), intervals[0])
-            Pre_stim_ITI_REF = np.random.uniform(jit_low_PreStim, jit_high_PreStim,
+            Pre_stim_ITI_REF = np.random.uniform(jit_Ref, jit_Ref,
                                                  nr_blocks * intervals_pool_REF.shape[1])
             Pre_stim_ITI_REF = np.reshape(Pre_stim_ITI_REF, (nr_blocks, intervals_pool_REF.shape[1]))
-            Gap_ITI_REF = np.random.uniform(jit_low_ITI, jit_high_ITI, nr_blocks * intervals_pool_REF.shape[1])
+            Gap_ITI_REF = np.random.uniform(jit_Ref, jit_Ref, nr_blocks * intervals_pool_REF.shape[1])
             Gap_ITI_REF = np.reshape(Gap_ITI_REF, (nr_blocks, intervals_pool_REF.shape[1]))
 
         elif n == 1:
@@ -244,6 +246,7 @@ class BisectionTask(object):
         self.force_level = []  # updates later
         self.force_margin_f = []  # updates later
         self.force_margin_nf = []  # updates later
+        # self.Subj_resp = []
 
     """ BASE SCREENS """
 
@@ -348,7 +351,7 @@ class BisectionTask(object):
         if practice_part == 1:
             self.display_text_on_screen(text_str='We will start with a short practice.',
                                         text_str_5='press SPACE to continue')
-        #     self.wait_for_press()
+            self.wait_for_press()
         #     self.display_text_on_screen(
         #         text_str='Now you will see a sequence of THICK BLACK CIRCLES separates by gap periods.',
         #         text_str_2='What you have to do is to look at them and try to memorize how long do they last on the screen.',
@@ -359,6 +362,7 @@ class BisectionTask(object):
         if practice_part == 2:
             self.display_text_on_screen(text_str='Perfect!',
                                         text_str_5='press SPACE to continue')
+            self.wait_for_press()
             #     self.display_text_on_screen(
             #         text_str='At the start of every trial you will see a word "PRESS on the screen".',
             #         text_str_2='When you see this word, you have to press the buttons A and L with you index fingers.',
@@ -546,6 +550,24 @@ class BisectionTask(object):
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery), 15, width=2)
             pygame.display.flip()
 
+    def feedback_display(self, T_SOA):
+
+        if T_SOA in interval_array[0:4] and Subj_resp == 'long':
+            self.display_text_on_screen(text_str='WRONG',
+                                        text_str_2='The interval was SHORTER than the reference')
+
+        elif T_SOA in interval_array[4:8] and Subj_resp == 'short':
+            self.display_text_on_screen(text_str='WRONG',
+                                        text_str_2='The interval was LONGER than the reference')
+
+        elif T_SOA in interval_array[0:4] and Subj_resp == 'short':
+            self.display_text_on_screen(text_str='CORRECT!!!')
+
+        elif T_SOA in interval_array[4:8] and Subj_resp == 'long':
+            self.display_text_on_screen(text_str='CORRECT!!!')
+
+        self.wait_code(1.5)
+
     def confidence_display(self):
 
         fat_screen = True
@@ -594,6 +616,7 @@ class BisectionTask(object):
         self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = ''.join(map(str, effort_value))
 
     def wait_code(self, wait_period, press_period=False, resp_period=False, K_release=False):
+        global Subj_resp
 
         pygame.event.clear()
         timeout_end = pylsl.local_clock() + wait_period
@@ -612,11 +635,13 @@ class BisectionTask(object):
                     if event.key == pygame.K_a:
                         K_release = True
                         self.trigg_outlet.push_sample(['key_press_A'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = 'short'
+                        Subj_resp = 'short'
+                        self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = Subj_resp
                     elif event.key == pygame.K_l:
                         K_release = True
                         self.trigg_outlet.push_sample(['key_press_L'])
-                        self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = 'long'
+                        Subj_resp = 'long'
+                        self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = Subj_resp
 
             if K_release is True:
                 if press_period is True and resp_period is True:
@@ -631,6 +656,9 @@ class BisectionTask(object):
                         self.wait_code(0.7)
                         self.redo_trial = True
                         break
+
+                    # elif Pract == 1:
+                    #     self.feedback_display(T_SOA, Subj_resp)
 
                 elif press_period is True and resp_period is False:
                     self.screen.fill(Screen_Col)
@@ -676,8 +704,12 @@ class BisectionTask(object):
             if Ref_tr == 0:
                 self.wait_code(response_window, press_period=True, resp_period=True)
                 # press/release finger
-                self.stimuli_display("resp", resp_period=True)
-                self.wait_code(0.05)
+                if Pr == 0:
+                    self.stimuli_display("resp", resp_period=True)
+                    self.wait_code(0.05)
+                else:
+                    self.feedback_display(T_SOA)
+
             self.display_text_on_screen(text_str='')
             self.wait_code(0.8)
 
@@ -769,7 +801,7 @@ if __name__ == '__main__':
      ##### PRACTICE #######
     ###############################
     '''
-    if Practice_mood is True:
+    if Ref_mood is True:
         Practice = 1
         Ref_trials = 1
         trigg_outlet.push_sample(['Pr_start'])
@@ -783,7 +815,9 @@ if __name__ == '__main__':
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
                                  Nr_curr_trial)
 
+    if Practice_mood is True:
         Experiment.practice_inst(practice_part=2)
+        Practice = 1
         Ref_trials = 0
         Nr_curr_trial = 0
         for Active_trial in range(len(intervals_pool_PR[0])):
