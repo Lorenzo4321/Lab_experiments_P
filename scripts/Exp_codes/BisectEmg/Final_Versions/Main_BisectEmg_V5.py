@@ -40,9 +40,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = False
-Ref_mood = False
-Practice_mood = False
+MVC_mood = True
+Ref_mood = True
+Practice_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -105,17 +105,15 @@ response_window = 5
 
 #######################
 # Experiment parameters
-# N_blocks = 20
-N_blocks = 2
+N_blocks = 20
+# N_blocks = 2
 
-interval_rep_REF = 1
+interval_rep_REF = 2
 interval_rep_PR = 4
-interval_rep = 1
+interval_rep = 2
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
 Wait_blocks = 15
-
-Pr_1_window = 6
 
 interval_array_REF = [0.9]
 interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
@@ -632,7 +630,8 @@ class BisectionTask(object):
                             self.trigg_outlet.push_sample(['key_press_S'])
                             Subj_resp = 'short'
                             # Subj_resp = 'long'
-                            self.CSV_df_local.loc[self.total_trial_num, 'response'] = Subj_resp
+                            self.CSV_df_local.loc[self.total_trial_num, 'response_type'] = Subj_resp
+                            self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 0
                             self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
                     elif event.key == pygame.K_l:
                         K_release = True
@@ -640,7 +639,8 @@ class BisectionTask(object):
                             self.trigg_outlet.push_sample(['key_press_L'])
                             Subj_resp = 'long'
                             # Subj_resp = 'short'
-                            self.CSV_df_local.loc[self.total_trial_num, 'response'] = Subj_resp
+                            self.CSV_df_local.loc[self.total_trial_num, 'response_type'] = Subj_resp
+                            self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 1
                             self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
 
             if K_release is True:
