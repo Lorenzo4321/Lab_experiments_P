@@ -108,7 +108,7 @@ response_window = 5
 # N_blocks = 20
 N_blocks = 2
 
-interval_rep_REF = 5
+interval_rep_REF = 1
 interval_rep_PR = 4
 interval_rep = 1
 
@@ -522,10 +522,11 @@ class BisectionTask(object):
 
     """ EXPERIMENT DEFINITIONS """
 
-    def stimuli_display(self, stim_side, resp_period=False):
+    def stimuli_display(self, stim_side, Ref_tr, resp_period=False):
 
         """
         Displays the stimuli on screen.
+        :param Ref_tr:
         :param resp_period:
         :param stim_side:
         :param mark:
@@ -540,11 +541,13 @@ class BisectionTask(object):
                 pygame.draw.circle(self.screen, BLACK,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=8)
-                self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim_ons'])
+                if Ref_tr == 0:
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
                 pygame.display.flip()
             else:
-                self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
+                if Ref_tr == 0:
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim_offs'])
                 self.new_clock = pylsl.local_clock()
         else:
@@ -637,13 +640,17 @@ class BisectionTask(object):
                     if event.key == pygame.K_a:
                         K_release = True
                         self.trigg_outlet.push_sample(['key_press_A'])
-                        Subj_resp = 'short'
-                        self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = Subj_resp
+                        # Subj_resp = 'short'
+                        Subj_resp = 'long'
+                        self.CSV_df_local.loc[self.total_trial_num, 'response'] = Subj_resp
+                        self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
                     elif event.key == pygame.K_l:
                         K_release = True
                         self.trigg_outlet.push_sample(['key_press_L'])
-                        Subj_resp = 'long'
-                        self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = Subj_resp
+                        # Subj_resp = 'long'
+                        Subj_resp = 'short'
+                        self.CSV_df_local.loc[self.total_trial_num, 'response'] = Subj_resp
+                        self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
 
             if K_release is True:
                 if press_period is True and resp_period is True:
@@ -691,22 +698,26 @@ class BisectionTask(object):
         if Ref_tr == 0:
             self.display_text_on_screen(text_str='PRESS')
             self.wait_code(1.2, press_period=True)
-        self.display_text_on_screen(text_str='')
-        self.wait_code(PreStim_gap, press_period=True)
+        if Ref_tr == 0:
+            self.display_text_on_screen(text_str='')
+            self.wait_code(PreStim_gap, press_period=True)
+        else:
+            self.display_text_on_screen(text_str='')
+            self.wait_code(PreStim_gap)
 
         if not self.redo_trial:
-            #
-            self.stimuli_display("ons")
+            self.stimuli_display("ons", Ref_tr)
             self.wait_code(T_SOA, press_period=True)
-            self.stimuli_display("offs")
+            self.stimuli_display("offs", Ref_tr)
             # response window
             self.display_text_on_screen(text_str='')
             if Ref_tr == 0:
                 self.wait_code(response_window, press_period=True, resp_period=True)
                 # press/release finger
                 if Pr == 0:
-                    self.stimuli_display("resp", resp_period=True)
-                    self.wait_code(0.05)
+                    if self.redo_trial is False:
+                        self.stimuli_display("resp", Ref_tr, resp_period=True)
+                        self.wait_code(0.05)
                 else:
                     self.feedback_display(T_SOA)
 
@@ -718,14 +729,16 @@ class BisectionTask(object):
             # self.wait_code(0.5)
             self.redo_trial = False
             self.trigg_outlet.push_sample(['trial_end'])
-            self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
+            if Ref_tr == 0:
+                self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
             self.run_trial(T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Ref_tr, Curr_block, Curr_trial)
             # self.wait_code(0.4)
         else:
-            self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['trial_end'])
-            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
+            if Ref_tr == 0:
+                self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
+                self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
             # self.wait_code(0.4)
             # if (Pr == 0 and Curr_trial == len(interval_rep * interval_array)) or (
             #         Pr == 1 and Curr_trial == len(interval_rep_PR * interval_array_PR)):
