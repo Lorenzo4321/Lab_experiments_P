@@ -40,9 +40,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = False
-Ref_mood = False
-Practice_mood = False
+MVC_mood = True
+Ref_mood = True
+Practice_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -105,12 +105,12 @@ response_window = 5
 
 #######################
 # Experiment parameters
-# N_blocks = 20
-N_blocks = 2
+N_blocks = 20
+# N_blocks = 2
 
-interval_rep_REF = 1
-interval_rep_PR = 4
-interval_rep = 1
+interval_rep_REF = 3
+interval_rep_PR = 6
+interval_rep = 3
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
 Wait_blocks = 15
@@ -335,8 +335,8 @@ class BisectionTask(object):
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(text_str='You will a screen with the word "READY?" followed by a word "PRESS!".',
-                                    text_str_2='When you see the word "PRESS!", you must press AS HARD AS YOU CAN the force transducer.',
-                                    text_str_3='Press the sensor until you see the word "PRESS!" disappear from the screen.',
+                                    text_str_2='When you see the word "PRESS!", you must grip AS HARD AS you can this (?).',
+                                    text_str_3='Grip until you see the word "PRESS!" disappearing from the screen.',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
@@ -354,57 +354,50 @@ class BisectionTask(object):
             self.display_text_on_screen(text_str='We will start with a short practice.',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-        #     self.display_text_on_screen(
-        #         text_str='Now you will see a sequence of THICK BLACK CIRCLES separates by gap periods.',
-        #         text_str_2='What you have to do is to look at them and try to memorize how long do they last on the screen.',
-        #         text_str_3='(To help, all of them have the same length).',
-        #         text_str_4='They are the reference circles, and they will be important afterwards.',
-        #         text_str_5='press SPACE to continue')
-        #     self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='Now you will see a sequence of THICK BLACK CIRCLES separates by gap periods.',
+                text_str_2='What you have to do is to look at them and try to memorize HOW LONG do they last on the screen.',
+                text_str_3='They are the reference circles, and they will be important afterwards.',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
         if practice_part == 2:
             self.display_text_on_screen(text_str='Perfect!',
+                                        text_str_2='Now we will continue with the second part of the practice',
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
-            #     self.display_text_on_screen(
-            #         text_str='At the start of every trial you will see a word "PRESS on the screen".',
-            #         text_str_2='When you see this word, you have to press the buttons A and L with you index fingers.',
-            #         text_str_3='Press both the buttons before the word "PRESS" disappear from the screen!',
-            #         text_str_5='press SPACE to continue')
-            #     self.wait_for_press()
-            #     self.display_text_on_screen(
-            #         text_str='At the start of every trial you will see a word "PRESS on the screen".',
-            #         text_str_2='When you see this word, you have to press the buttons A and L with you index fingers.',
-            #         text_str_3='Press both the buttons before the word "PRESS" disappear from the screen!',
-            #         text_str_5='press SPACE to continue')
-            #     self.wait_for_press()
-            #     self.display_text_on_screen(
-            #         text_str='After the word "PRESS", you will see respectively a gap period and a THICK BLACK CIRCLE.',
-            #         text_str_2='Remember, DO NOT release the buttons now.',
-            #         text_str_5='press SPACE to continue')
-            #     self.wait_for_press()
-            #     self.display_text_on_screen(
-            #         text_str='When the THICK BLACK CIRCLE disappear from the screen, you have to give a response, releasing ONE of the buttons.',
-            #         text_str_2='Release the button "S" if the circle on the screen was SHORTER than the references circles.',
-            #         text_str_3='Release the button "L" if the circle on the screen was LONGER than the references circles.',
-            #         text_str_4='After the button press, a screen will tell you to release the force from the sensor.',
-            #         text_str_5='press SPACE to continue')
-            #     self.wait_for_press()
-            #     self.display_text_on_screen(
-            #         text_str='After your response, you will see a word on the screen, representing your feedback',
-            #         text_str_2='In case of a mistake, you will see the word "WRONG", followed by the right answer',
-            #         text_str_3='Otherwise, you will see the word "CORRECT".',
-            #         text_str_5='press SPACE to continue')
-            #     self.wait_for_press()
-            #     self.display_text_on_screen(
-            #         text_str='IMPORTANT!',
-            #         text_str_2='1) you will have to maintain the buttons pressed until the response (otherwise, repeat the trial).',
-            #         text_str_3='2) start pressing while the word "PRESS" is still on the screen.',
-            #         text_str_5='press SPACE to continue')
-            #     self.wait_for_press()
-            # self.display_text_on_screen(text_str='Ready?',
-            #                             text_str_5='To continue, press SPACE')
-            # self.wait_for_press()
-
+            self.display_text_on_screen(
+                text_str='At the start of every trial you will see a word "PRESS on the screen".',
+                text_str_2='When you see this word, you have to press the buttons A and L with you index fingers.',
+                text_str_3='IMPORTANT: Press both the buttons before the word "PRESS" disappear from the screen!',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='After the word "PRESS", you will see respectively a gap period and a THICK BLACK CIRCLE.',
+                text_str_2='Remember, DO NOT release the buttons now.',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='When the THICK BLACK CIRCLE disappear from the screen, you have to give a response, releasing ONLY ONE of the buttons.',
+                text_str_2='Release the button "S" if the circle on the screen was SHORTER than the references circles.',
+                text_str_3='Release the button "L" if the circle on the screen was LONGER than the references circles.',
+                text_str_4='After the first finger release (the response), you will release also the other one.',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='After your response, you will see a word on the screen, representing your feedback',
+                text_str_2='In case of a mistake, you will see the word "WRONG", followed by the right answer',
+                text_str_3='Otherwise, you will see the word "CORRECT".',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='IMPORTANT!',
+                text_str_2='1) you will have to maintain the buttons pressed until the response (otherwise, repeat the trial).',
+                text_str_3='2) start pressing while the word "PRESS" is still on the screen.',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(text_str='Ready?',
+                                        text_str_5='To continue, press SPACE')
+            self.wait_for_press()
         if practice_part == 3:
             self.display_text_on_screen(text_str='You finished the Practice!',
                                         text_str_5='press SPACE to continue')
@@ -417,28 +410,33 @@ class BisectionTask(object):
         '''
 
     def exp_instructions(self):
-        # self.display_text_on_screen(
-        #     text_str='WONDERFUL!',
-        #     text_str_2='You are ready for the main part!',
-        #     text_str_5='To continue, press SPACE')
-        # self.wait_for_press()
-        # self.display_text_on_screen(
-        #     text_str='Throughout the experiment you will have breaks in which you can relax a bit.',
-        #     text_str_2='You cannot restart a new block of trial before 15 sec from the previous one.',
-        #     text_str_3='After 15 secs, you can restart automatically a new trial pressing SPACE.',
-        #     text_str_5='To continue, press SPACE')
-        # self.wait_for_press()
-        # self.display_text_on_screen(
-        #     text_str='The last 2 important points:',
-        #     text_str_2='1) Try TO NOT COUNT during the trials, or to not use other strategies (ex. tapping with your '
-        #                'feet or with the other hand).',
-        #     text_str_3='2) Leave your arms on the armrests within the block period. You can rest it during the breaks.',
-        #     text_str_5='To continue, press SPACE')
-        # self.wait_for_press()
-        # self.display_text_on_screen(
-        #     text_str='You can call the experimenter in every moment during the experiment.',
-        #     text_str_5='To continue, press SPACE')
-        # self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='WONDERFUL!',
+            text_str_2='You are ready for the main part!',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='The experiment trials will be divided in different blocks.',
+            text_str_2='At the start of each block you will have the same references to memorize.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='Between the blocks, you will have breaks.',
+            text_str_2='You cannot restart a new block of trials before 15 sec from the previous one.',
+            text_str_3='After 15 secs, you can restart automatically a new block pressing SPACE.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='The last 2 important points:',
+            text_str_2='1) Try TO NOT COUNT during the trials, or to not use other strategies (ex. tapping with your '
+                       'feet or with the other hand).',
+            text_str_3='2) Leave your arms on the armrests within the block period. You can rest it during the breaks.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='You can call the experimenter in every moment during the experiment.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
         self.display_text_on_screen(text_str='Ready?',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
@@ -637,9 +635,9 @@ class BisectionTask(object):
             '''
             for event in pygame.event.get():
                 if event.type == pygame.KEYUP:
-                    if event.key == pygame.K_a:
+                    if event.key == pygame.K_s:
                         K_release = True
-                        self.trigg_outlet.push_sample(['key_press_A'])
+                        self.trigg_outlet.push_sample(['key_press_S'])
                         # Subj_resp = 'short'
                         Subj_resp = 'long'
                         self.CSV_df_local.loc[self.total_trial_num, 'response'] = Subj_resp
@@ -796,11 +794,12 @@ if __name__ == '__main__':
             trigg_outlet.push_sample(['MVC_instr_end'])
             for i in range(nr_MVC):
                 Experiment.mvc_trial(i)
-                Experiment.MVC_CSV.loc[i, 'MVC'] = Experiment.subj_MVC[i]
+                # Experiment.MVC_CSV.loc[i, 'MVC'] = Experiment.subj_MVC[i]
         # Calculate the mean of the peaks
-        Experiment.subj_MVC_mean = np.mean(Experiment.subj_MVC)
-        Experiment.MVC_CSV.loc[nr_MVC, 'MVC_mean'] = Experiment.subj_MVC_mean
-        Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv', index=False)
+        # Experiment.subj_MVC_mean = np.mean(Experiment.subj_MVC)
+        # Experiment.MVC_CSV.loc[nr_MVC, 'MVC_mean'] = Experiment.subj_MVC_mean
+        # Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv', index=False)
+        Experiment.wait_code(0.01)
         trigg_outlet.push_sample(['MVC_end'])
 
     '''
