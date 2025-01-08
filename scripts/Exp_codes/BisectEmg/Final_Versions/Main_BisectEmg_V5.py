@@ -542,23 +542,41 @@ class BisectionTask(object):
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery), 15, width=2)
             pygame.display.flip()
 
-    def feedback_display(self, T_SOA):
+    def feedback_display(self, T_SOA, Pr):
+
+        '''
+        This function helps both for
+        '''
 
         if T_SOA in interval_array[0:4] and Subj_resp == 'long':
-            self.display_text_on_screen(text_str='WRONG',
-                                        text_str_2='The interval was SHORTER than the reference')
+            if Pr == 1:
+                self.display_text_on_screen(text_str='WRONG',
+                                            text_str_2='The interval was SHORTER than the reference')
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 0
 
         elif T_SOA in interval_array[4:8] and Subj_resp == 'short':
-            self.display_text_on_screen(text_str='WRONG',
-                                        text_str_2='The interval was LONGER than the reference')
+            if Pr == 1:
+                self.display_text_on_screen(text_str='WRONG',
+                                            text_str_2='The interval was LONGER than the reference')
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 0
 
         elif T_SOA in interval_array[0:4] and Subj_resp == 'short':
-            self.display_text_on_screen(text_str='CORRECT!!!')
+            if Pr == 1:
+                self.display_text_on_screen(text_str='CORRECT!!!')
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 1
 
         elif T_SOA in interval_array[4:8] and Subj_resp == 'long':
-            self.display_text_on_screen(text_str='CORRECT!!!')
 
-        self.wait_code(1.5)
+            if Pr == 1:
+                self.display_text_on_screen(text_str='CORRECT!!!')
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 1
+
+        if Pr == 1:
+            self.wait_code(1.2)
 
     def confidence_display(self):
 
@@ -631,7 +649,7 @@ class BisectionTask(object):
                             Subj_resp = 'short'
                             # Subj_resp = 'long'
                             self.CSV_df_local.loc[self.total_trial_num, 'response_type'] = Subj_resp
-                            self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 0
+                            # self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 0
                             self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
                     elif event.key == pygame.K_l:
                         K_release = True
@@ -640,7 +658,7 @@ class BisectionTask(object):
                             Subj_resp = 'long'
                             # Subj_resp = 'short'
                             self.CSV_df_local.loc[self.total_trial_num, 'response_type'] = Subj_resp
-                            self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 1
+                            # self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 1
                             self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
 
             if K_release is True:
@@ -703,6 +721,7 @@ class BisectionTask(object):
         if Ref_tr == 0:
             self.display_text_on_screen(text_str='PRESS')
             self.wait_code(1.2, press_period=True)
+
         if Ref_tr == 0:
             self.display_text_on_screen(text_str='')
             self.wait_code(PreStim_gap, press_period=True)
@@ -723,8 +742,9 @@ class BisectionTask(object):
                     if self.redo_trial is False:
                         self.stimuli_display("resp", Ref_tr, resp_period=True)
                         self.wait_code(0.05)
+                        self.feedback_display(T_SOA, Pr)
                 else:
-                    self.feedback_display(T_SOA)
+                    self.feedback_display(T_SOA, Pr)
 
             self.display_text_on_screen(text_str='')
             self.wait_code(0.8)
