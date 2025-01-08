@@ -583,35 +583,35 @@ class BisectionTask(object):
         fat_screen = True
         # self.display_text_on_screen(text_str='How effortful was the block?',
         #                             text_str_2='(write from 1 and 100)')
-        self.display_text_on_screen(text_str='How confident you were in this block?',
-                                    text_str_2='(write from 1 and 100)')
+        self.display_text_on_screen(text_str='How confident you were in this trial?',
+                                    text_str_2='(write from 1 and 9)')
 
         pygame.display.flip()
-        effort_value = []
+        conf_value = []
 
         while fat_screen:
             event = pygame.event.wait()
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_1:
-                    effort_value.append(1)
+                    conf_value.append(1)
                 elif event.key == pygame.K_2:
-                    effort_value.append(2)
+                    conf_value.append(2)
                 elif event.key == pygame.K_3:
-                    effort_value.append(3)
+                    conf_value.append(3)
                 elif event.key == pygame.K_4:
-                    effort_value.append(4)
+                    conf_value.append(4)
                 elif event.key == pygame.K_5:
-                    effort_value.append(5)
+                    conf_value.append(5)
                 elif event.key == pygame.K_6:
-                    effort_value.append(6)
+                    conf_value.append(6)
                 elif event.key == pygame.K_7:
-                    effort_value.append(7)
+                    conf_value.append(7)
                 elif event.key == pygame.K_8:
-                    effort_value.append(8)
+                    conf_value.append(8)
                 elif event.key == pygame.K_9:
-                    effort_value.append(9)
+                    conf_value.append(9)
                 elif event.key == pygame.K_0:
-                    effort_value.append(0)
+                    conf_value.append(0)
                 elif event.key == pygame.K_SPACE:
                     # stimulus offset
                     self.screen.fill(Screen_Col)
@@ -619,11 +619,11 @@ class BisectionTask(object):
                     fat_screen = False
 
                 self.display_text_on_screen(text_str='How effortful was the block?',
-                                            text_str_2='(write from 1 and 100)',
-                                            text_str_4='Effort: ' + ''.join(map(str, effort_value)))
+                                            text_str_2='(write from 1 and 1)',
+                                            text_str_4='Effort: ' + ''.join(map(str, conf_value)))
                 pygame.display.flip()
 
-        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = ''.join(map(str, effort_value))
+        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = ''.join(map(str, conf_value))
 
     def wait_code(self, wait_period, press_period=False, resp_period=False, K_release=False):
         global Subj_resp
