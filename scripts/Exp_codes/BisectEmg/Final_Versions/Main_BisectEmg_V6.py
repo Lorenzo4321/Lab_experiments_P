@@ -581,8 +581,6 @@ class BisectionTask(object):
     def confidence_display(self):
 
         fat_screen = True
-        # self.display_text_on_screen(text_str='How effortful was the block?',
-        #                             text_str_2='(write from 1 and 100)')
         self.display_text_on_screen(text_str='How confident you were in this trial?',
                                     text_str_2='(write from 1 and 9)')
 
@@ -647,18 +645,14 @@ class BisectionTask(object):
                         if resp_period is True:
                             self.trigg_outlet.push_sample(['key_press_S'])
                             Subj_resp = 'short'
-                            # Subj_resp = 'long'
                             self.CSV_df_local.loc[self.total_trial_num, 'response_type'] = Subj_resp
-                            # self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 0
                             self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
                     elif event.key == pygame.K_l:
                         K_release = True
                         if resp_period is True:
                             self.trigg_outlet.push_sample(['key_press_L'])
                             Subj_resp = 'long'
-                            # Subj_resp = 'short'
                             self.CSV_df_local.loc[self.total_trial_num, 'response_type'] = Subj_resp
-                            # self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 1
                             self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
 
             if K_release is True:
@@ -750,24 +744,17 @@ class BisectionTask(object):
             self.wait_code(0.8)
 
         if self.redo_trial:
-            # self.display_text_on_screen(text_str='REdo')
-            # self.wait_code(0.5)
             self.redo_trial = False
             self.trigg_outlet.push_sample(['trial_end'])
             if Ref_tr == 0:
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
             self.run_trial(T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Ref_tr, Curr_block, Curr_trial)
-            # self.wait_code(0.4)
         else:
             self.trigg_outlet.push_sample(['trial_end'])
             if Ref_tr == 0:
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
-            # self.wait_code(0.4)
-            # if (Pr == 0 and Curr_trial == len(interval_rep * interval_array)) or (
-            #         Pr == 1 and Curr_trial == len(interval_rep_PR * interval_array_PR)):
-            #     self.fatigue_display()
 
         # Inter-trial interval
         self.display_text_on_screen(text_str='')
@@ -821,11 +808,6 @@ if __name__ == '__main__':
             trigg_outlet.push_sample(['MVC_instr_end'])
             for i in range(nr_MVC):
                 Experiment.mvc_trial(i)
-                # Experiment.MVC_CSV.loc[i, 'MVC'] = Experiment.subj_MVC[i]
-        # Calculate the mean of the peaks
-        # Experiment.subj_MVC_mean = np.mean(Experiment.subj_MVC)
-        # Experiment.MVC_CSV.loc[nr_MVC, 'MVC_mean'] = Experiment.subj_MVC_mean
-        # Experiment.MVC_CSV.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + 'MVC' + '.csv', index=False)
         trigg_outlet.push_sample(['MVC_end'])
 
     '''
