@@ -643,14 +643,14 @@ class BisectionTask(object):
                     if event.key == pygame.K_s:
                         K_release = True
                         if resp_period is True:
-                            self.trigg_outlet.push_sample(['key_press_S'])
+                            self.trigg_outlet.push_sample(['key_press'])
                             Subj_resp = 'short'
                             self.CSV_df_local.loc[self.total_trial_num, 'response_type'] = Subj_resp
                             self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
                     elif event.key == pygame.K_l:
                         K_release = True
                         if resp_period is True:
-                            self.trigg_outlet.push_sample(['key_press_L'])
+                            self.trigg_outlet.push_sample(['key_press'])
                             Subj_resp = 'long'
                             self.CSV_df_local.loc[self.total_trial_num, 'response_type'] = Subj_resp
                             self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
@@ -705,7 +705,8 @@ class BisectionTask(object):
 
             # ------- TRIAL STARTS --------- #
             self.CSV_df_local.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
-        self.trigg_outlet.push_sample(['trial_start'])
+            self.trigg_outlet.push_sample(['trial_start'])
+
 
         if Trial_nr == 1:
             self.wait_code(0.6)
@@ -745,14 +746,14 @@ class BisectionTask(object):
 
         if self.redo_trial:
             self.redo_trial = False
-            self.trigg_outlet.push_sample(['trial_end'])
             if Ref_tr == 0:
+                self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
             self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
             self.run_trial(T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Ref_tr, Curr_block, Curr_trial)
         else:
-            self.trigg_outlet.push_sample(['trial_end'])
             if Ref_tr == 0:
+                self.trigg_outlet.push_sample(['trial_end'])
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
