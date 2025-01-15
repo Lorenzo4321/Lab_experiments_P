@@ -40,9 +40,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = False
-Ref_mood = False
-Practice_mood = False
+MVC_mood = True
+Ref_mood = True
+Practice_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -82,8 +82,8 @@ after_response_time = 0.4
 jit_Ref = 0.4
 # for prestim gap
 jit_low_PreStim = 0.65
-jit_high_PreStim = 1.50
-# for prestim gap
+jit_high_PreStim = 1.35
+# for ITI gap
 jit_low_ITI = 0.65
 jit_high_ITI = 1.25
 
@@ -105,10 +105,10 @@ response_window = 5
 
 #######################
 # Experiment parameters
-# N_blocks = 20
-N_blocks = 2
+N_blocks = 20
+# N_blocks = 2
 
-interval_rep_REF = 2
+interval_rep_REF = 3
 interval_rep_PR = 4
 interval_rep = 2
 
@@ -719,9 +719,11 @@ class BisectionTask(object):
 
         if Ref_tr == 0:
             self.display_text_on_screen(text_str='')
+            # self.wait_code(0.7, press_period=True)
             self.wait_code(PreStim_gap, press_period=True)
         else:
             self.display_text_on_screen(text_str='')
+            # self.wait_code(0.7)
             self.wait_code(PreStim_gap)
 
         if not self.redo_trial:
