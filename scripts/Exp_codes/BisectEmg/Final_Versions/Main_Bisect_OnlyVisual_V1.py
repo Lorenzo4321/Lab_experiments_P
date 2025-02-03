@@ -1,0 +1,804 @@
+# External packages
+# import pipes
+import os
+import random
+import socket
+import time
+from sys import exit
+import numpy
+import numpy as np
+import pandas as pd
+import pygame
+import pylsl
+
+at_lab = True
+Display2_pc = True
+EEG_laptop = True
+
+# Visualize only visual task and collect the markers
+Only_visual = False
+
+if Only_visual is True:
+    Ni_card = False
+else:
+    Ni_card = True
+
+# Choose the modality
+Instructions = True
+Ref_mood = False
+Practice_mood = False
+Experiment_mood = True
+
+if Only_visual is True:
+    MVC_mood = False
+
+# Screen
+Full_screen = True
+WIDTH = 1400
+HEIGHT = 700
+size = WIDTH, HEIGHT
+
+# Stimuli parameters
+# Colours
+BLACK = (0, 0, 0)
+WHITE = (200, 200, 200)
+WHITE_2 = (170, 170, 170)
+RED = (255, 0, 0)
+GREY = (167, 167, 167)
+LIGHT_GREY = (120, 120, 120)
+LIGHT_LIGHT_GREY = (160, 160, 160)
+DARK_GREY = (50, 50, 50)
+SILVER = (192, 192, 192)
+
+# Position
+Screen_Col = LIGHT_GREY
+text_color = BLACK
+stim_circle_size = 45
+
+Center = [(200, 425), (250, 425), (250, 375), (200, 375)]
+# Permanent colour
+Permanent_color = BLACK
+
+after_response_time = 0.4
+
+# Choose the jitter
+# for references
+jit_Ref = 0.4
+# for prestim gap
+jit_low_PreStim = 0.65
+jit_high_PreStim = 1.35
+# for ITI gap
+jit_low_ITI = 0.65
+jit_high_ITI = 1.25
+
+# increase time (calibration)
+force_increase_time = 1
+
+'''
+#####################################
+#### IMPORTANT PARAMETERS  #####
+###########################
+'''
+# MVC parameters
+# Number of trials in the second last part of the practice
+trial_pr_comp = 3
+# the time window in which a response is possible
+response_window = 5
+
+#######################
+# Experiment parameters
+# N_blocks = 20
+N_blocks = 2
+
+interval_rep_REF = 3
+interval_rep_PR = 4
+interval_rep = 1
+
+# seconds to wait before restart each block (increase with the experiment) - Not need
+Wait_blocks = 15
+
+interval_array_REF = [0.9]
+interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
+
+# Experimental arrays
+intervals_pool_REF = []
+intervals_pool = []
+intervals_pool_PR = []
+Pre_stim_ITI_REF = []
+Pre_stim_ITI_PR = []
+Pre_stim_ITI = []
+Gap_ITI_REF = []
+Gap_ITI_PR = []
+Gap_ITI = []
+nr_blocks = []
+
+
+def pool_creation():
+    global intervals_pool_REF
+    global intervals_pool_PR
+    global Pre_stim_ITI_REF
+    global Pre_stim_ITI_PR
+    global Pre_stim_ITI
+    global Gap_ITI_REF
+    global Gap_ITI_PR
+    global Gap_ITI
+    global intervals_pool
+    global nr_blocks
+
+    for n in range(3):
+        if n == 0:
+            ''' PRACTICE '''
+            intervals = interval_array_REF
+            nr_intervals_block = interval_rep_REF  # DO NOT CHANGE IT
+            nr_blocks = 1  # ONLY ODD NUMBERS
+        elif n == 1:
+            intervals = interval_array
+            nr_intervals_block = interval_rep_PR  # DO NOT CHANGE IT
+            nr_blocks = 1  # ONLY ODD NUMBERS
+        else:
+            ''' REAL EXPERIMENT '''
+            intervals = interval_array
+            nr_intervals_block = interval_rep  # DO NOT CHANGE IT
+            '''
+            # IMPORTANT: if you use the block force condition, the numbers of blocks must be even number,
+            # and half of the tot nr that you want
+            # IMPORTANT: if you use the block force condition, the nr_intervals_block must be the double
+            # of the number that you want
+            '''
+            nr_blocks = N_blocks  # ONLY ODD NUMBERS
+
+        if n == 0:
+            ''' REFERENCES '''
+            intervals_pool_REF = np.full((1, nr_intervals_block), intervals[0])
+            Pre_stim_ITI_REF = np.random.uniform(jit_Ref, jit_Ref,
+                                                 nr_blocks * intervals_pool_REF.shape[1])
+            Pre_stim_ITI_REF = np.reshape(Pre_stim_ITI_REF, (nr_blocks, intervals_pool_REF.shape[1]))
+            Gap_ITI_REF = np.random.uniform(jit_Ref, jit_Ref, nr_blocks * intervals_pool_REF.shape[1])
+            Gap_ITI_REF = np.reshape(Gap_ITI_REF, (nr_blocks, intervals_pool_REF.shape[1]))
+
+        elif n == 1:
+            ''' PRACTICE '''
+            intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
+            intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
+            intervals_pool_PR = np.hstack((intervals_pool_1,
+                                           intervals_pool_8))
+            intervals_pool_PR = np.repeat(intervals_pool_PR, nr_blocks, axis=0)
+            rng = np.random.default_rng()
+            intervals_pool_PR = rng.permuted(intervals_pool_PR, axis=1)
+            Pre_stim_ITI_PR = np.random.uniform(jit_low_PreStim, jit_high_PreStim,
+                                                nr_blocks * intervals_pool_PR.shape[1])
+            Pre_stim_ITI_PR = np.reshape(Pre_stim_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
+            Gap_ITI_PR = np.random.uniform(jit_low_ITI, jit_high_ITI, nr_blocks * intervals_pool_PR.shape[1])
+            Gap_ITI_PR = np.reshape(Gap_ITI_PR, (nr_blocks, intervals_pool_PR.shape[1]))
+
+        else:
+            ''' REAL EXPERIMENT '''
+            intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
+            intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
+            intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
+            intervals_pool_4 = np.full((1, nr_intervals_block), intervals[3])
+            intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
+            intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
+            intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
+            intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
+
+            intervals_pool = np.hstack((intervals_pool_1,
+                                        intervals_pool_2,
+                                        intervals_pool_3,
+                                        intervals_pool_4,
+                                        intervals_pool_5,
+                                        intervals_pool_6,
+                                        intervals_pool_7,
+                                        intervals_pool_8))
+            intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
+            rng = np.random.default_rng()
+            intervals_pool = rng.permuted(intervals_pool, axis=1)
+            Pre_stim_ITI = np.random.uniform(jit_low_PreStim, jit_high_PreStim, nr_blocks * intervals_pool.shape[1])
+            Pre_stim_ITI = np.reshape(Pre_stim_ITI, (nr_blocks, intervals_pool.shape[1]))
+            Gap_ITI = np.random.uniform(jit_low_ITI, jit_high_ITI, nr_blocks * intervals_pool.shape[1])
+            Gap_ITI = np.reshape(Gap_ITI, (nr_blocks, intervals_pool.shape[1]))
+
+
+class BisectionTask(object):
+
+    def __init__(self):
+        pygame.init()
+        pygame.mouse.set_visible(False)
+        # screen parameters
+        if Full_screen is False:
+            self.screen = pygame.display.set_mode(size, vsync=1)
+        else:
+            self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+
+        self.font = pygame.font.SysFont("Georgia", 34)
+        self.total_trial_num = 0
+        # self.trigg_outlet = trigg_outlet
+
+        # experiments parameters
+        self.screen_centery = self.screen.get_rect().centery
+        self.screen_centerx = self.screen.get_rect().centerx
+        self.screen_centerx = self.screen.get_rect().centerx
+        self.new_clock = 0
+        # CSV file
+        self.CSV_df_local = pd.DataFrame()
+        self.MVC_CSV = pd.DataFrame()
+        self.redo_trial = False
+        # MVC
+        self.subj_MVC = []  # updates later
+        self.force_level = []  # updates later
+        self.force_margin_f = []  # updates later
+        self.force_margin_nf = []  # updates later
+        # self.Subj_resp = []
+
+    """ BASE SCREENS """
+
+    def display_text_on_screen(self, text_str='', text_str_2='', text_str_3='', text_str_4='', text_str_5=''):
+
+        self.screen.fill(Screen_Col)
+        pygame.display.update()
+
+        text = self.font.render(text_str, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery - 70
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_2, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_3, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 70
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_4, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 140
+        self.screen.blit(text, textrect)
+
+        text = self.font.render(text_str_5, True, text_color)
+        textrect = text.get_rect()
+        textrect.centerx = self.screen.get_rect().centerx
+        textrect.centery = self.screen.get_rect().centery + 250
+        self.screen.blit(text, textrect)
+
+        pygame.display.flip()
+
+    def wait_for_press(self):
+        """
+        Wait until a key is pressed
+        """
+        pygame.event.clear()
+        continue_flag = True
+        while continue_flag:
+            for event in pygame.event.get():
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_SPACE:
+                        continue_flag = False
+                        pygame.event.clear()
+                        break
+                    if event.key == pygame.K_ESCAPE:
+                        # create CSV
+                        if not Only_visual:
+                            Experiment.CSV_df_local.to_csv(
+                                csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                        # End of the experiment
+                        pygame.display.quit()
+                        pygame.quit()
+                        # close the stream
+                        if not Only_visual:
+                            if not EEG_laptop:
+                                # close the process
+                                Ni_collect_process.terminate()
+                            if app.LabRecorder_var != 0:
+                                s.sendall(b"stop\n")
+                                os.system("taskkill /f /im LabRecorder.exe")
+                            if app.Keyboard_var != 0:
+                                os.system("taskkill /f /im Keyboard.exe")
+                        exit()
+                        # quit()
+
+    """ INSTRUCTIONS """
+
+    def opening_exp(self):
+        self.display_text_on_screen(text_str='Hello and welcome to our experiment!!!',
+                                    text_str_3='Wait for the experimenter!')
+        self.wait_for_press()
+
+    def practice_inst(self, practice_part):
+
+        if practice_part == 1:
+            self.display_text_on_screen(text_str='We will start with a short practice.',
+                                        text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='Now you will see a sequence of THICK BLACK CIRCLES separates by gap periods.',
+                text_str_2='What you have to do is to look at them and try to memorize HOW LONG do they last on the screen.',
+                text_str_3='They are the reference circles, and they will be important afterwards.',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+        if practice_part == 2:
+            self.display_text_on_screen(text_str='Perfect!',
+                                        text_str_2='Now we will continue with the second part of the practice',
+                                        text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='At the start of every trial you will see a word "PRESS on the screen".',
+                text_str_2='When you see this word, you have to press the buttons "S" and "L" with you index fingers.',
+                text_str_3='IMPORTANT: Press both the buttons before the word "PRESS" disappear from the screen!',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='After the word "PRESS", you will see respectively a gap period and a THICK BLACK CIRCLE.',
+                text_str_2='Remember, DO NOT release the buttons now.',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='When the THICK BLACK CIRCLE disappear from the screen, you have to give a response, releasing ONLY ONE of the buttons.',
+                text_str_2='Release the button "S" if the circle on the screen was SHORTER than the references circles.',
+                text_str_3='Release the button "L" if the circle on the screen was LONGER than the references circles.',
+                text_str_4='After the first finger release (the response), you will release also the other one.',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='After your response, you will see a word on the screen, representing your feedback',
+                text_str_2='In case of a mistake, you will see the word "WRONG", followed by the right answer',
+                text_str_3='Otherwise, you will see the word "CORRECT".',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='IMPORTANT!',
+                text_str_2='1) you will have to maintain the buttons pressed until the response (otherwise, repeat the trial).',
+                text_str_3='2) start pressing while the word "PRESS" is still on the screen.',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(text_str='Ready?',
+                                        text_str_5='To continue, press SPACE')
+            self.wait_for_press()
+        if practice_part == 3:
+            self.display_text_on_screen(text_str='You finished the Practice!',
+                                        text_str_5='press SPACE to continue')
+            self.wait_for_press()
+
+        '''
+        ########################
+        Experiment instructions
+        ########################
+        '''
+
+    def exp_instructions(self):
+        self.display_text_on_screen(
+            text_str='WONDERFUL!',
+            text_str_2='You are ready for the main part!',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='You will perform the same trials as before, but without having the correction feedback.',
+            text_str_2='Your final response (fist button release) will be indicated by a single tiny circle on the screen.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='The experiment trials will be divided in different blocks.',
+            text_str_2='At the start of each block you will have the same references to memorize.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='Between the blocks, you will have breaks.',
+            text_str_2='You cannot restart a new block of trials before 15 sec from the previous one.',
+            text_str_3='After 15 secs, you can restart automatically a new block pressing SPACE.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='The last 2 important points:',
+            text_str_2='1) Try TO NOT COUNT during the trials, or to not use other strategies (ex. tapping with your '
+                       'feet or with the other hand).',
+            text_str_3='2) Leave your arms on the armrests within the block period. You can rest it during the breaks.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='You can call the experimenter in every moment during the experiment.',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        # self.display_text_on_screen(text_str='Now we will start with few references',
+        #                             text_str_3='Ready?',
+        #                             text_str_5='To continue, press SPACE')
+        # self.wait_for_press()
+
+    def does_he_want_out(self, manual=False):
+        """
+        Checks last pygame events to see if ESCAPE button was presses.
+        if so, moves to the exit screen.
+        """
+        flag = True
+        if not manual:
+            for event in pygame.event.get():
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        # Trigger for the end of the experiment
+                        trigg_outlet.push_sample(['Exp_end'])
+                        # create CSV
+                        Experiment.CSV_df_local.to_csv(
+                            csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                        # End of the experiment
+                        pygame.display.quit()
+                        pygame.quit()
+                        # close the stream
+                        if not Only_visual and not EEG_laptop:
+                            if not Only_visual:
+                                if not EEG_laptop:
+                                    # close the process
+                                    Ni_collect_process.terminate()
+                                if app.LabRecorder_var != 0:
+                                    s.sendall(b"stop\n")
+                                    os.system("taskkill /f /im LabRecorder.exe")
+                                if app.Keyboard_var != 0:
+                                    os.system("taskkill /f /im Keyboard.exe")
+                        exit()
+                    # quit()
+        else:
+            for event in pygame.event.get():
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_e:
+                        flag = False
+
+            return flag
+
+
+    """ EXPERIMENT DEFINITIONS """
+
+    def stimuli_display(self, stim_side, Ref_tr, resp_period=False):
+
+        """
+        Displays the stimuli on screen.
+        :param Ref_tr:
+        :param resp_period:
+        :param stim_side:
+        :param mark:
+        :param stim_nr:
+        :return:
+        """
+        # Display the stimuli for period of time
+        pygame.event.clear()
+        if resp_period is False:
+            # show the stimulus
+            if stim_side == "ons":
+                pygame.draw.circle(self.screen, BLACK,
+                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size, width=8)
+                # self.trigg_outlet.push_sample(['stim_ons'])
+                if Ref_tr == 0:
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
+                pygame.display.flip()
+            else:
+                if Ref_tr == 0:
+                    self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
+                # self.trigg_outlet.push_sample(['stim_offs'])
+                self.new_clock = pylsl.local_clock()
+        else:
+            pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
+                               (self.screen.get_rect().centerx, self.screen.get_rect().centery), 15, width=2)
+            pygame.display.flip()
+
+    def feedback_display(self, T_SOA, Pr):
+
+        '''
+        This function helps both for
+        '''
+
+        if T_SOA in interval_array[0:4] and Subj_resp == 'long':
+            if Pr == 1:
+                self.display_text_on_screen(text_str='WRONG',
+                                            text_str_2='The interval was SHORTER than the reference')
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 0
+
+        elif T_SOA in interval_array[4:8] and Subj_resp == 'short':
+            if Pr == 1:
+                self.display_text_on_screen(text_str='WRONG',
+                                            text_str_2='The interval was LONGER than the reference')
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 0
+
+        elif T_SOA in interval_array[0:4] and Subj_resp == 'short':
+            if Pr == 1:
+                self.display_text_on_screen(text_str='CORRECT!!!')
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 1
+
+        elif T_SOA in interval_array[4:8] and Subj_resp == 'long':
+
+            if Pr == 1:
+                self.display_text_on_screen(text_str='CORRECT!!!')
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'response_value'] = 1
+
+        if Pr == 1:
+            self.wait_code(1.2)
+
+    def wait_code(self, wait_period, press_period=False, resp_period=False, K_release=False):
+        global Subj_resp
+
+        pygame.event.clear()
+        timeout_end = pylsl.local_clock() + wait_period
+        while pylsl.local_clock() < timeout_end:
+
+            ''' Standard wait (excluded response window) '''
+            if resp_period is False:
+                if pylsl.local_clock() > timeout_end:
+                    break
+
+            ''' This is the actual response!!!
+            Divide in 2 keys (A and L) 
+            '''
+            for event in pygame.event.get():
+                if event.type == pygame.KEYUP:
+                    if event.key == pygame.K_s:
+                        K_release = True
+                        if resp_period is True:
+                            # self.trigg_outlet.push_sample(['key_press'])
+                            Subj_resp = 'short'
+                            self.CSV_df_local.loc[self.total_trial_num, 'response_type'] = Subj_resp
+                            self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
+                    elif event.key == pygame.K_l:
+                        K_release = True
+                        if resp_period is True:
+                            # self.trigg_outlet.push_sample(['key_press'])
+                            Subj_resp = 'long'
+                            self.CSV_df_local.loc[self.total_trial_num, 'response_type'] = Subj_resp
+                            self.CSV_df_local.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
+
+            if K_release is True:
+                if press_period is True and resp_period is True:
+                    if pylsl.local_clock() - self.new_clock <= wait_period:
+                        break
+
+                    elif pylsl.local_clock() - self.new_clock > wait_period:
+                        self.screen.fill(Screen_Col)
+                        pygame.display.flip()
+                        self.display_text_on_screen(text_str='TOO SLOW!',
+                                                    text_str_2='stay inside the response window')
+                        self.wait_code(0.7)
+                        self.redo_trial = True
+                        break
+
+                elif press_period is True and resp_period is False:
+                    self.screen.fill(Screen_Col)
+                    pygame.display.flip()
+                    self.display_text_on_screen(text_str='DO NOT PRESS THE KEY IN ADVANCE!')
+                    self.wait_code(0.7)
+                    self.redo_trial = True
+                    break
+
+    def run_trial(self, T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Ref_tr, Curr_block, Curr_trial):
+
+        self.does_he_want_out()  # checks if ESCAPE was pressed
+
+        if Pr == 1 or Ref_tr == 1:
+            Trial_nr = 0
+        else:
+            Trial_nr = Trial_nr + 1
+
+        if Ref_tr == 0:
+
+            # Define the cumulative trials
+            if Pr == 1:
+                self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = 0
+            else:
+                self.total_trial_num = self.total_trial_num + 1
+                self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
+
+            if Pr == 1:
+                self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
+            else:
+                self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(0)
+
+            self.CSV_df_local.loc[self.total_trial_num, 'Foreperiod'] = str(T_SOA)
+            self.CSV_df_local.loc[self.total_trial_num, 'Block'] = str(Curr_block)
+
+            # ------- TRIAL STARTS --------- #
+            self.CSV_df_local.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
+
+
+        if Trial_nr == 1:
+            self.wait_code(0.6)
+        else:
+            self.wait_code(0.2)
+
+        if Ref_tr == 0:
+            self.display_text_on_screen(text_str='PRESS')
+            self.wait_code(1.2, press_period=True)
+
+        if Ref_tr == 0:
+            self.display_text_on_screen(text_str='')
+            self.wait_code(PreStim_gap, press_period=True)
+        else:
+            self.display_text_on_screen(text_str='')
+            # self.wait_code(0.7)
+            self.wait_code(PreStim_gap)
+
+        if not self.redo_trial:
+            self.stimuli_display("ons", Ref_tr)
+            self.wait_code(T_SOA, press_period=True)
+            self.stimuli_display("offs", Ref_tr)
+            # response window
+            self.display_text_on_screen(text_str='')
+            if Ref_tr == 0:
+                self.wait_code(response_window, press_period=True, resp_period=True)
+                # press/release finger
+                if Pr == 0:
+                    if self.redo_trial is False:
+                        self.stimuli_display("resp", Ref_tr, resp_period=True)
+                        self.wait_code(0.05)
+                        self.feedback_display(T_SOA, Pr)
+                else:
+                    self.feedback_display(T_SOA, Pr)
+
+            self.display_text_on_screen(text_str='')
+            self.wait_code(0.8)
+
+        if self.redo_trial:
+            self.redo_trial = False
+            if Ref_tr == 0:
+                self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
+            self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 1
+            self.run_trial(T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Ref_tr, Curr_block, Curr_trial)
+        else:
+            if Ref_tr == 0:
+                self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
+                self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
+
+        # Inter-trial interval
+        self.display_text_on_screen(text_str='')
+        self.wait_code(ITI_gap)
+
+
+if __name__ == '__main__':
+
+
+
+    ''' EXPERIMENT START '''
+
+    Experiment = BisectionTask()
+    # Experiment.trigg_outlet = trigg_outlet
+    pygame.mouse.set_visible(False)
+    Experiment.opening_exp()
+
+
+    '''
+      ##### Trials pool creation #######
+    '''
+
+    pool_creation()
+
+    '''
+    ###############################
+     ##### PRACTICE #######
+    ###############################
+    '''
+    if Ref_mood is True:
+        Practice = 1
+        Ref_trials = 1
+        Experiment.practice_inst(practice_part=1)
+        Nr_curr_trial = 0
+        for Active_trial in range(len(intervals_pool_REF[0])):
+            # Nr_curr_trial = Nr_curr_trial + 1
+            trial_SOA = intervals_pool_REF[0][Active_trial]
+            Trial_PreStim = Pre_stim_ITI_REF[0][Active_trial]
+            Trial_gap = Gap_ITI_REF[0][Active_trial]
+            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
+                                 Nr_curr_trial)
+
+    if Practice_mood is True:
+        Experiment.practice_inst(practice_part=2)
+        Practice = 1
+        Ref_trials = 0
+        Nr_curr_trial = 0
+        for Active_trial in range(len(intervals_pool_PR[0])):
+            # Nr_curr_trial = Nr_curr_trial + 1
+            trial_SOA = intervals_pool_PR[0][Active_trial]
+            Trial_PreStim = Pre_stim_ITI_PR[0][Active_trial]
+            Trial_gap = Gap_ITI_PR[0][Active_trial]
+            Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
+                                 Nr_curr_trial)
+            # Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+            #                                index=False)
+        Experiment.practice_inst(practice_part=3)
+        # trigg_outlet.push_sample(['Pr_end'])
+
+    '''
+    ###############################
+     ##### MAIN EXPERIMENT #######
+    ###############################
+    '''
+    if Experiment_mood is True:
+        Practice = 0
+        # Ref_trials = 0
+        if Instructions is True:
+            Experiment.exp_instructions()
+        # trigg_outlet.push_sample(['Exp_start'])
+        Nr_curr_block = 0
+        Nr_curr_trial = 0
+
+        ''' RUNNING: BLOCK'''
+        for Active_Block in range(len(intervals_pool)):
+
+            ''' Shows 3 references'''
+            Experiment.display_text_on_screen(text_str='Now you will see again few references',
+                                              text_str_5='Press SPACE to start')
+            Experiment.wait_for_press()
+
+            Ref_trials = 1
+
+            for Active_trial in range(len(intervals_pool_REF[0])):
+                # Nr_curr_trial = Nr_curr_trial + 1
+                trial_SOA = intervals_pool_REF[0][Active_trial]
+                Trial_PreStim = Pre_stim_ITI_REF[0][Active_trial]
+                Trial_gap = Gap_ITI_REF[0][Active_trial]
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
+                                     Nr_curr_trial)
+
+            Experiment.display_text_on_screen(text_str='Ready to start the new block',
+                                              text_str_5='Press SPACE to start')
+            Experiment.wait_for_press()
+
+            ''' Start the new block'''
+            # trigg_outlet.push_sample(['Block_start'])
+            Ref_trials = 0
+            # Nr_curr_trial = 0
+            for Active_trial in range(len(intervals_pool[0])):
+                trial_SOA = intervals_pool[Active_Block][Active_trial]
+                Trial_PreStim = Pre_stim_ITI[Active_Block][Active_trial]
+                Trial_gap = Gap_ITI[Active_Block][Active_trial]
+                Nr_curr_trial = Nr_curr_trial + 1
+                Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials,
+                                     Nr_curr_block + 1,
+                                     Nr_curr_trial)
+                # Save CSV
+                # Experiment.CSV_df_local.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                #                                index=False)
+
+            if Active_Block == len(intervals_pool) - 1:
+                # trigg_outlet.push_sample(['Exp_end'])
+                Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
+                                                  text_str_5='to continue, Press SPACE key')
+                Experiment.wait_for_press()
+            else:
+                # trigg_outlet.push_sample(['Block_end'])
+                Experiment.wait_code(0.001)
+                # trigg_outlet.push_sample(['Break_start'])
+                Nr_curr_block = Nr_curr_block + 1
+                Experiment.display_text_on_screen(text_str='Good! Take a break',
+                                                  text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
+                                                  text_str_4='Wait...')
+                #  mandatory pause during the break (increase during the experiment)
+                Experiment.wait_code(Wait_blocks)
+                Experiment.display_text_on_screen(
+                    text_str='If you fell that you need to relax more, take your time.',
+                    text_str_2='Check that the electrodes are not detached (stick them)',
+                    text_str_3='Lay down your left hand with the index finger on the button "A"',
+                    text_str_5='To continue, Press SPACE key')
+                Experiment.wait_for_press()
+                # trigg_outlet.push_sample(['Break_end'])
+                Experiment.wait_code(0.001)
+
+        Experiment.display_text_on_screen(text_str='Thanks for the participation :)',
+                                          text_str_2='Call the experimenter')
+        Experiment.wait_for_press()
+
+    # To be sure that the data are saved
+    time.sleep(3)
+    # End of the experiment
+    pygame.display.quit()
+    pygame.quit()
+    # # close the stream
+    if not Only_visual:
+        if not EEG_laptop:
+            # close the process
+            Ni_collect_process.terminate()
+    exit()
+    # quit()
