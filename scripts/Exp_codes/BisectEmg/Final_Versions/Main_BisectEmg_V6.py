@@ -112,7 +112,6 @@ interval_rep_REF = 3
 interval_rep_PR = 4
 interval_rep = 2
 
-# seconds to wait before restart each block (increase with the experiment) - Not need
 Wait_blocks = 15
 
 interval_array_REF = [0.9]
