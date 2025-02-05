@@ -87,8 +87,8 @@ jit_Ref = 0.4
 jit_low_PreStim = 0
 jit_high_PreStim = 0
 # for ITI gap
-jit_low_ITI = 0.65
-jit_high_ITI = 1.25
+jit_low_ITI = 0
+jit_high_ITI = 0
 
 # increase time (calibration)
 force_increase_time = 1
@@ -125,7 +125,6 @@ Wait_blocks = 15
 # Possibility 2
 interval_array_REF = [0.9]
 interval_array = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
-
 
 # Experimental arrays
 intervals_pool_REF = []
@@ -257,12 +256,7 @@ class BisectionTask(object):
         self.CSV_df_local = pd.DataFrame()
         self.MVC_CSV = pd.DataFrame()
         self.redo_trial = False
-        # MVC
-        self.subj_MVC = []  # updates later
-        self.force_level = []  # updates later
-        self.force_margin_f = []  # updates later
-        self.force_margin_nf = []  # updates later
-        # self.Subj_resp = []
+        self.isTrial = False
 
     """ BASE SCREENS """
 
@@ -303,7 +297,7 @@ class BisectionTask(object):
 
         pygame.display.flip()
 
-    def wait_for_press(self):
+    def wait_for_press(self, isTrial=False):
         """
         Wait until a key is pressed
         """
@@ -312,30 +306,36 @@ class BisectionTask(object):
         while continue_flag:
             for event in pygame.event.get():
                 if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_SPACE:
-                        continue_flag = False
-                        pygame.event.clear()
-                        break
-                    if event.key == pygame.K_ESCAPE:
-                        # create CSV
-                        if not Only_visual:
-                            Experiment.CSV_df_local.to_csv(
-                                csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
-                        # End of the experiment
-                        pygame.display.quit()
-                        pygame.quit()
-                        # close the stream
-                        if not Only_visual:
-                            if not EEG_laptop:
-                                # close the process
-                                Ni_collect_process.terminate()
-                            if app.LabRecorder_var != 0:
-                                s.sendall(b"stop\n")
-                                os.system("taskkill /f /im LabRecorder.exe")
-                            if app.Keyboard_var != 0:
-                                os.system("taskkill /f /im Keyboard.exe")
-                        exit()
-                        # quit()
+                    if isTrial is False:
+                        if event.key == pygame.K_SPACE:
+                            continue_flag = False
+                            pygame.event.clear()
+                            break
+                        elif event.key == pygame.K_ESCAPE:
+                            # create CSV
+                            if not Only_visual:
+                                Experiment.CSV_df_local.to_csv(
+                                    csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                            # End of the experiment
+                            pygame.display.quit()
+                            pygame.quit()
+                            # close the stream
+                            if not Only_visual:
+                                if not EEG_laptop:
+                                    # close the process
+                                    Ni_collect_process.terminate()
+                                if app.LabRecorder_var != 0:
+                                    s.sendall(b"stop\n")
+                                    os.system("taskkill /f /im LabRecorder.exe")
+                                if app.Keyboard_var != 0:
+                                    os.system("taskkill /f /im Keyboard.exe")
+                            exit()
+                            # quit()
+                    else:
+                        if event.key == pygame.K_s or event.key == pygame.K_l:
+                            continue_flag = False
+                            pygame.event.clear()
+                            break
 
     """ INSTRUCTIONS """
 
@@ -451,8 +451,10 @@ class BisectionTask(object):
             text_str='You can call the experimenter in every moment during the experiment.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
+        # self.display_text_on_screen(text_str='Ready?',
+        #                             text_str_5='To continue, press SPACE')
         self.display_text_on_screen(text_str='Ready?',
-                                    text_str_5='To continue, press SPACE')
+                                    text_str_5='Press both S and L to start')
         self.wait_for_press()
 
     def does_he_want_out(self, manual=False):
@@ -525,7 +527,7 @@ class BisectionTask(object):
 
     """ EXPERIMENT DEFINITIONS """
 
-    def stimuli_display(self, stim_side, Ref_tr, resp_period=False):
+    def stimuli_display(self, stim_side, Ref_tr, red_tr, resp_period=False):
 
         """
         Displays the stimuli on screen.
@@ -549,7 +551,7 @@ class BisectionTask(object):
                 if Ref_tr == 0:
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
             else:
-                if Ref_tr == 0:
+                if Ref_tr == 0 and red_tr is False:
                     pygame.draw.circle(self.screen, FERN_GREEN,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=8)
@@ -558,10 +560,10 @@ class BisectionTask(object):
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim_offs'])
                 self.new_clock = pylsl.local_clock()
-        else:
-            pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
-                               (self.screen.get_rect().centerx, self.screen.get_rect().centery), 15, width=2)
-            pygame.display.flip()
+        # else:
+            # pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
+            #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery), 15, width=2)
+            # pygame.display.flip()
 
     def feedback_display(self, T_SOA, Pr):
 
@@ -701,6 +703,8 @@ class BisectionTask(object):
     def run_trial(self, T_SOA, PreStim_gap, ITI_gap, Trial_nr, Pr, Ref_tr, Curr_block, Curr_trial):
 
         self.does_he_want_out()  # checks if ESCAPE was pressed
+        redo_trial = False
+        # self.isTrial = True
 
         if Pr == 1 or Ref_tr == 1:
             Trial_nr = 0
@@ -708,14 +712,12 @@ class BisectionTask(object):
             Trial_nr = Trial_nr + 1
 
         if Ref_tr == 0:
-
             # Define the cumulative trials
             if Pr == 1:
                 self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = 0
             else:
                 self.total_trial_num = self.total_trial_num + 1
                 self.CSV_df_local.loc[self.total_trial_num, 'Trial'] = self.total_trial_num
-
             if Pr == 1:
                 self.CSV_df_local.loc[self.total_trial_num, 'Practice'] = str(1)
             else:
@@ -728,41 +730,40 @@ class BisectionTask(object):
             self.CSV_df_local.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
             self.trigg_outlet.push_sample(['trial_start'])
 
-
         if Trial_nr == 1:
             self.wait_code(0.6)
         else:
             self.wait_code(0.2)
 
-        if Ref_tr == 0:
-            self.display_text_on_screen(text_str='PRESS')
-            self.wait_code(1.2, press_period=True)
+        # if Ref_tr == 0:
+        # self.display_text_on_screen(text_str='PRESS')
+        # self.wait_code(1.2, press_period=True)
+        self.wait_for_press(isTrial=True)  # self-initiated trial (Only L and S keys)
 
         if Ref_tr == 0:
             self.display_text_on_screen(text_str='')
-            # self.wait_code(0.7, press_period=True)
             self.wait_code(PreStim_gap, press_period=True)
         else:
             self.display_text_on_screen(text_str='')
-            # self.wait_code(0.7)
             self.wait_code(PreStim_gap)
 
         if not self.redo_trial:
-            self.stimuli_display("ons", Ref_tr)
+            self.stimuli_display("ons", Ref_tr, redo_trial)
             self.wait_code(T_SOA, press_period=True)
-            self.stimuli_display("offs", Ref_tr)
-            # response window
-            self.display_text_on_screen(text_str='')
-            if Ref_tr == 0:
-                self.wait_code(response_window, press_period=True, resp_period=True)
-                # press/release finger
-                if Pr == 0:
-                    if self.redo_trial is False:
-                        self.stimuli_display("resp", Ref_tr, resp_period=True)
-                        self.wait_code(0.05)
+            if self.redo_trial is False:
+                self.stimuli_display("offs", Ref_tr, redo_trial)
+                # response window
+                self.display_text_on_screen(text_str='')
+                if Ref_tr == 0:
+                    self.wait_code(response_window, press_period=True, resp_period=True)
+                    # press/release finger
+                    if Pr == 0:
+                        if self.redo_trial is False:
+                            self.stimuli_display("resp", Ref_tr, redo_trial, resp_period=True)
+                            self.wait_code(0.05)
+                            self.feedback_display(T_SOA, Pr)
+                    else:
                         self.feedback_display(T_SOA, Pr)
-                else:
-                    self.feedback_display(T_SOA, Pr)
 
             self.display_text_on_screen(text_str='')
             self.wait_code(0.8)
@@ -780,9 +781,10 @@ class BisectionTask(object):
                 self.CSV_df_local.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
                 self.CSV_df_local.loc[self.total_trial_num, 'bad_trial'] = 0
 
+        # self.isTrial = False
         # Inter-trial interval
-        self.display_text_on_screen(text_str='')
-        self.wait_code(ITI_gap)
+        # self.display_text_on_screen(text_str='')
+        # self.wait_code(ITI_gap)
 
 
 if __name__ == '__main__':
@@ -904,12 +906,16 @@ if __name__ == '__main__':
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
                                      Nr_curr_trial)
 
+            # Experiment.display_text_on_screen(text_str='Ready to start the new block',
+            #                                   text_str_2='Press SPACE to continue')
             Experiment.display_text_on_screen(text_str='Ready to start the new block',
-                                              text_str_2='Press SPACE to continue')
-            Experiment.wait_for_press()
+                                              text_str_2='Press both S and L to start')
+            Experiment.wait_for_press(isTrial=False)
+
 
             ''' Start the new block'''
             trigg_outlet.push_sample(['Block_start'])
+            Experiment.wait_code(0.5)
             Ref_trials = 0
             # Nr_curr_trial = 0
             for Active_trial in range(len(intervals_pool[0])):
@@ -928,7 +934,7 @@ if __name__ == '__main__':
                 trigg_outlet.push_sample(['Exp_end'])
                 Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
                                                   text_str_5='to continue, Press SPACE key')
-                Experiment.wait_for_press()
+                Experiment.wait_for_press(isTrial=False)
             else:
                 trigg_outlet.push_sample(['Block_end'])
                 Experiment.wait_code(0.001)
@@ -944,13 +950,13 @@ if __name__ == '__main__':
                     text_str_2='Check that the electrodes are not detached (stick them)',
                     text_str_3='Lay down your left hand with the index finger on the button "A"',
                     text_str_5='To continue, Press SPACE key')
-                Experiment.wait_for_press()
+                Experiment.wait_for_press(isTrial=False)
                 trigg_outlet.push_sample(['Break_end'])
                 Experiment.wait_code(0.001)
 
         Experiment.display_text_on_screen(text_str='Thanks for the participation :)',
                                           text_str_2='Call the experimenter')
-        Experiment.wait_for_press()
+        Experiment.wait_for_press(isTrial=False)
 
     # To be sure that the data are saved
     time.sleep(3)
