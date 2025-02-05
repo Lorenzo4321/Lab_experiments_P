@@ -63,6 +63,7 @@ RED = (255, 0, 0)
 LIME_GREEN = (50, 205, 50)
 CELADON_GREEN = (175, 225, 175)
 FERN_GREEN = (79, 121, 66)
+HUNTER_GREEN = (53, 94, 59)
 GREY = (167, 167, 167)
 LIGHT_GREY = (120, 120, 120)
 LIGHT_LIGHT_GREY = (160, 160, 160)
@@ -119,12 +120,12 @@ interval_rep = 2
 Wait_blocks = 15
 
 # Possibility 1
-# interval_array_REF = [0.9]
-# interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
+interval_array_REF = [0.9]
+interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
 
 # Possibility 2
-interval_array_REF = [0.9]
-interval_array = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
+# interval_array_REF = [0.9]
+# interval_array = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
 
 # Experimental arrays
 intervals_pool_REF = []
@@ -300,6 +301,7 @@ class BisectionTask(object):
     def wait_for_press(self, isTrial=False):
         """
         Wait until a key is pressed
+
         """
         pygame.event.clear()
         continue_flag = True
@@ -552,11 +554,11 @@ class BisectionTask(object):
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
             else:
                 if Ref_tr == 0 and red_tr is False:
-                    pygame.draw.circle(self.screen, FERN_GREEN,
+                    pygame.draw.circle(self.screen, HUNTER_GREEN,
                                        (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                        stim_circle_size, width=8)
                     pygame.display.flip()
-                    self.wait_code(0.1)
+                    self.wait_code(0.05)
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim_offs'])
                 self.new_clock = pylsl.local_clock()
@@ -733,7 +735,12 @@ class BisectionTask(object):
         if Trial_nr == 1:
             self.wait_code(0.6)
         else:
-            self.wait_code(0.2)
+            self.wait_code(1)
+
+        if Ref_tr == 0:
+            self.display_text_on_screen(text_str='+')
+            self.wait_code(1)
+            self.display_text_on_screen(text_str='')
 
         # if Ref_tr == 0:
         # self.display_text_on_screen(text_str='PRESS')
