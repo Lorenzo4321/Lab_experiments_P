@@ -40,9 +40,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = True
-Ref_mood = True
-Practice_mood = True
+MVC_mood = False
+Ref_mood = False
+Practice_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -61,6 +61,8 @@ WHITE = (200, 200, 200)
 WHITE_2 = (170, 170, 170)
 RED = (255, 0, 0)
 LIME_GREEN = (50, 205, 50)
+CELADON_GREEN = (175, 225, 175)
+FERN_GREEN = (79, 121, 66)
 GREY = (167, 167, 167)
 LIGHT_GREY = (120, 120, 120)
 LIGHT_LIGHT_GREY = (160, 160, 160)
@@ -82,8 +84,8 @@ after_response_time = 0.4
 # for references
 jit_Ref = 0.4
 # for prestim gap
-jit_low_PreStim = 0.05
-jit_high_PreStim = 0.05
+jit_low_PreStim = 0
+jit_high_PreStim = 0
 # for ITI gap
 jit_low_ITI = 0.65
 jit_high_ITI = 1.25
@@ -106,10 +108,10 @@ response_window = 5
 
 #######################
 # Experiment parameters
-N_blocks = 20
-# N_blocks = 2
+# N_blocks = 20
+N_blocks = 2
 
-interval_rep_REF = 3
+interval_rep_REF = 1
 interval_rep_PR = 4
 interval_rep = 2
 
@@ -183,10 +185,10 @@ def pool_creation():
 
         elif n == 1:
             ''' PRACTICE '''
-            intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
-            intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
-            intervals_pool_PR = np.hstack((intervals_pool_1,
-                                           intervals_pool_8))
+            intervals_pool_short = np.full((1, nr_intervals_block), intervals[0])
+            intervals_pool_long = np.full((1, nr_intervals_block), intervals[6])
+            intervals_pool_PR = np.hstack((intervals_pool_short,
+                                           intervals_pool_long))
             intervals_pool_PR = np.repeat(intervals_pool_PR, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool_PR = rng.permuted(intervals_pool_PR, axis=1)
@@ -205,16 +207,23 @@ def pool_creation():
             intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
             intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
             intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
-            intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
+            # intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
 
+            # intervals_pool = np.hstack((intervals_pool_1,
+            #                             intervals_pool_2,
+            #                             intervals_pool_3,
+            #                             intervals_pool_4,
+            #                             intervals_pool_5,
+            #                             intervals_pool_6,
+            #                             intervals_pool_7,
+            #                             intervals_pool_8))
             intervals_pool = np.hstack((intervals_pool_1,
                                         intervals_pool_2,
                                         intervals_pool_3,
                                         intervals_pool_4,
                                         intervals_pool_5,
                                         intervals_pool_6,
-                                        intervals_pool_7,
-                                        intervals_pool_8))
+                                        intervals_pool_7))
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool = rng.permuted(intervals_pool, axis=1)
@@ -532,18 +541,20 @@ class BisectionTask(object):
         if resp_period is False:
             # show the stimulus
             if stim_side == "ons":
-                pygame.draw.circle(self.screen, LIGHT_GREY,
+                pygame.draw.circle(self.screen, DARK_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=8)
+                pygame.display.flip()
                 self.trigg_outlet.push_sample(['stim_ons'])
                 if Ref_tr == 0:
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
-                pygame.display.flip()
             else:
-                pygame.draw.circle(self.screen, LIME_GREEN,
-                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                   stim_circle_size, width=8)
                 if Ref_tr == 0:
+                    pygame.draw.circle(self.screen, FERN_GREEN,
+                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                       stim_circle_size, width=8)
+                    pygame.display.flip()
+                    self.wait_code(0.1)
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim_offs'])
                 self.new_clock = pylsl.local_clock()
