@@ -100,6 +100,7 @@ Wait_blocks = 15
 interval_array_REF = [0.9]
 interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
 
+
 # Experimental arrays
 intervals_pool_REF = []
 intervals_pool = []

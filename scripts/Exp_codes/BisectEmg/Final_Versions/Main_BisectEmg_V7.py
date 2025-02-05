@@ -60,6 +60,7 @@ BLACK = (0, 0, 0)
 WHITE = (200, 200, 200)
 WHITE_2 = (170, 170, 170)
 RED = (255, 0, 0)
+LIME_GREEN = (50, 205, 50)
 GREY = (167, 167, 167)
 LIGHT_GREY = (120, 120, 120)
 LIGHT_LIGHT_GREY = (160, 160, 160)
@@ -81,8 +82,8 @@ after_response_time = 0.4
 # for references
 jit_Ref = 0.4
 # for prestim gap
-jit_low_PreStim = 0.65
-jit_high_PreStim = 1.35
+jit_low_PreStim = 0.05
+jit_high_PreStim = 0.05
 # for ITI gap
 jit_low_ITI = 0.65
 jit_high_ITI = 1.25
@@ -115,8 +116,14 @@ interval_rep = 2
 # seconds to wait before restart each block (increase with the experiment) - Not need
 Wait_blocks = 15
 
+# Possibility 1
+# interval_array_REF = [0.9]
+# interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
+
+# Possibility 2
 interval_array_REF = [0.9]
-interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
+interval_array = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
+
 
 # Experimental arrays
 intervals_pool_REF = []
@@ -525,7 +532,7 @@ class BisectionTask(object):
         if resp_period is False:
             # show the stimulus
             if stim_side == "ons":
-                pygame.draw.circle(self.screen, BLACK,
+                pygame.draw.circle(self.screen, LIGHT_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=8)
                 self.trigg_outlet.push_sample(['stim_ons'])
@@ -533,6 +540,9 @@ class BisectionTask(object):
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
                 pygame.display.flip()
             else:
+                pygame.draw.circle(self.screen, LIME_GREEN,
+                                   (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                                   stim_circle_size, width=8)
                 if Ref_tr == 0:
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim_offs'])
