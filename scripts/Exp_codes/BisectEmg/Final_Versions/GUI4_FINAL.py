@@ -66,15 +66,15 @@ class App:
         par_num.place(x=120, y=80, width=70, height=25)
         self.num = par_num
 
-        LabRecorder_button = tk.Button(root)
-        LabRecorder_button["bg"] = "#efefef"
-        ft = tkFont.Font(family='Times', size=12)
-        LabRecorder_button["font"] = ft
-        LabRecorder_button["fg"] = "#000000"
-        LabRecorder_button["justify"] = "center"
-        LabRecorder_button["text"] = "Lab Recorder"
-        LabRecorder_button.place(x=90,y=130,width=95,height=35)
-        LabRecorder_button["command"] = self.LabRecorder_button
+        # LabRecorder_button = tk.Button(root)
+        # LabRecorder_button["bg"] = "#efefef"
+        # ft = tkFont.Font(family='Times', size=12)
+        # LabRecorder_button["font"] = ft
+        # LabRecorder_button["fg"] = "#000000"
+        # LabRecorder_button["justify"] = "center"
+        # LabRecorder_button["text"] = "Lab Recorder"
+        # LabRecorder_button.place(x=90,y=130,width=95,height=35)
+        # LabRecorder_button["command"] = self.LabRecorder_button
 
         ok_button=tk.Button(root)
         ok_button["bg"] = "#efefef"
@@ -96,9 +96,9 @@ class App:
         cancel_button.place(x=180,y=200,width=70,height=25)
         cancel_button["command"] = self.cancel
 
-    def LabRecorder_button(self):
-        self.LabRecorder_var = 1
-        os.startfile(self.LabRecorder_path)
+    # def LabRecorder_button(self):
+    #     self.LabRecorder_var = 1
+    #     os.startfile(self.LabRecorder_path)
 
     def ok_command(self):
         self.num = self.num.get()
@@ -117,9 +117,6 @@ class App:
 
     def num(self):
         return self.num()
-
-
-
 
         app.root.mainloop()
 
