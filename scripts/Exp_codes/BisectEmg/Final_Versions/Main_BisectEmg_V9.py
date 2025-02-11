@@ -19,6 +19,9 @@ at_lab = True
 Display2_pc = True
 EEG_laptop = True
 
+# Visualize only visual task and collect the markers
+Only_visual = False
+
 # Paths programs needed
 LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts" \
                    r"\LabRec\LabRecorder_Disp2_BisectEmg.lnk"
@@ -26,9 +29,6 @@ Keyboard_path = r"c:\Users\owner\Documents\Experiments\labstreaminglayer_FINAL\A
 csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                    r"\BisectEmg\CSV\\"
 csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\BisectEmg\Main\CSV\\"
-
-# Visualize only visual task and collect the markers
-Only_visual = False
 
 if Only_visual is True:
     Ni_card = False
