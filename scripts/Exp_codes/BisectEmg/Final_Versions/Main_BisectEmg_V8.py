@@ -207,23 +207,23 @@ def pool_creation():
             intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
             intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
             intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
-            # intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
+            intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
 
-            # intervals_pool = np.hstack((intervals_pool_1,
-            #                             intervals_pool_2,
-            #                             intervals_pool_3,
-            #                             intervals_pool_4,
-            #                             intervals_pool_5,
-            #                             intervals_pool_6,
-            #                             intervals_pool_7,
-            #                             intervals_pool_8))
             intervals_pool = np.hstack((intervals_pool_1,
                                         intervals_pool_2,
                                         intervals_pool_3,
                                         intervals_pool_4,
                                         intervals_pool_5,
                                         intervals_pool_6,
-                                        intervals_pool_7))
+                                        intervals_pool_7,
+                                        intervals_pool_8))
+            # intervals_pool = np.hstack((intervals_pool_1,
+            #                             intervals_pool_2,
+            #                             intervals_pool_3,
+            #                             intervals_pool_4,
+            #                             intervals_pool_5,
+            #                             intervals_pool_6,
+            #                             intervals_pool_7))
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool = rng.permuted(intervals_pool, axis=1)
@@ -382,21 +382,26 @@ class BisectionTask(object):
                                         text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='At the start of every trial you will see a word "PRESS on the screen".',
-                text_str_2='When you see this word, you have to press the buttons A and L with you index fingers.',
-                text_str_3='IMPORTANT: Press both the buttons before the word "PRESS" disappear from the screen!',
+                text_str='Lay down your index fingers on the buttons "S" and "L".',
+                text_str_2='At the start of every trial you will see a fixation cross for a brief amount of time.',
+                text_str_3='After the fixation cross, press both the buttons down.',
+                text_str_4='IMPORTANT: The trial will start in the moment you press the buttons.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='After the word "PRESS", you will see respectively a gap period and a THICK BLACK CIRCLE.',
-                text_str_2='Remember, DO NOT release the buttons now.',
+                text_str='When you start pressing, you will see a BLACK CIRCLE appearing on the screen.',
+                text_str_2='IMPORTANT: DO NOT release the buttons now (continuos pressing).',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
-                text_str='When the THICK BLACK CIRCLE disappear from the screen, you have to give a response, releasing ONLY ONE of the buttons.',
-                text_str_2='Release the button "S" if the circle on the screen was SHORTER than the references circles.',
-                text_str_3='Release the button "L" if the circle on the screen was LONGER than the references circles.',
-                text_str_4='After the first finger release (the response), you will release also the other one.',
+                text_str='At a certain moment, the THICK BLACK CIRCLE will switch color in GREEN, and disappear.',
+                text_str_2='At this point you must give a response, releasing ONLY ONE of the buttons.',
+                text_str_5='press SPACE to continue')
+            self.wait_for_press()
+            self.display_text_on_screen(
+                text_str='Release the button "S" if the circle on the screen was SHORTER than the references circles.',
+                text_str_2='Release the button "L" if the circle on the screen was LONGER than the references circles.',
+                text_str_3='After the first finger release (the response), you will release also the other one.',
                 text_str_5='press SPACE to continue')
             self.wait_for_press()
             self.display_text_on_screen(
@@ -453,10 +458,8 @@ class BisectionTask(object):
             text_str='You can call the experimenter in every moment during the experiment.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
-        # self.display_text_on_screen(text_str='Ready?',
-        #                             text_str_5='To continue, press SPACE')
         self.display_text_on_screen(text_str='Ready?',
-                                    text_str_5='Press both S and L to start')
+                                    text_str_5='To continue, press SPACE')
         self.wait_for_press()
 
     def does_he_want_out(self, manual=False):
@@ -554,11 +557,11 @@ class BisectionTask(object):
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
             else:
                 if Ref_tr == 0 and red_tr is False:
-                    pygame.draw.circle(self.screen, HUNTER_GREEN,
-                                       (self.screen.get_rect().centerx, self.screen.get_rect().centery),
-                                       stim_circle_size, width=8)
-                    pygame.display.flip()
-                    self.wait_code(0.05)
+                    # pygame.draw.circle(self.screen, HUNTER_GREEN,
+                    #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                    #                    stim_circle_size, width=8)
+                    # pygame.display.flip()
+                    # self.wait_code(0.03)
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim_offs'])
                 self.new_clock = pylsl.local_clock()
@@ -737,10 +740,11 @@ class BisectionTask(object):
         else:
             self.wait_code(1)
 
-        if Ref_tr == 0:
+        if Ref_tr == 0: # center the cross
             self.display_text_on_screen(text_str='+')
             self.wait_code(1)
             self.display_text_on_screen(text_str='')
+            # self.stimuli_display("ons", Ref_tr, redo_trial)
 
         # if Ref_tr == 0:
         # self.display_text_on_screen(text_str='PRESS')
@@ -904,6 +908,11 @@ if __name__ == '__main__':
 
             ''' Shows 3 references'''
             Ref_trials = 1
+            Experiment.display_text_on_screen(
+                text_str='Before the new block, you will see again the new references',
+                text_str_5='To continue, Press SPACE')
+            Experiment.wait_for_press(False)
+            Experiment.wait_code(0.001)
 
             for Active_trial in range(len(intervals_pool_REF[0])):
                 # Nr_curr_trial = Nr_curr_trial + 1
@@ -913,12 +922,12 @@ if __name__ == '__main__':
                 Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
                                      Nr_curr_trial)
 
-            # Experiment.display_text_on_screen(text_str='Ready to start the new block',
-            #                                   text_str_2='Press SPACE to continue')
             Experiment.display_text_on_screen(text_str='Ready to start the new block',
-                                              text_str_2='Press both S and L to start')
-            Experiment.wait_for_press(isTrial=False)
-
+                                              text_str_5='To continue, Press SPACE')
+            # Experiment.display_text_on_screen(text_str='Ready to start the new block',
+            #                                   text_str_2='Press both S and L to start')
+            Experiment.wait_for_press(False)
+            Experiment.wait_code(0.001)
 
             ''' Start the new block'''
             trigg_outlet.push_sample(['Block_start'])
@@ -940,7 +949,7 @@ if __name__ == '__main__':
             if Active_Block == len(intervals_pool) - 1:
                 trigg_outlet.push_sample(['Exp_end'])
                 Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
-                                                  text_str_5='to continue, Press SPACE key')
+                                                  text_str_5='to continue, Press SPACE')
                 Experiment.wait_for_press(isTrial=False)
             else:
                 trigg_outlet.push_sample(['Block_end'])
@@ -954,8 +963,7 @@ if __name__ == '__main__':
                 Experiment.wait_code(Wait_blocks)
                 Experiment.display_text_on_screen(
                     text_str='If you fell that you need to relax more, take your time.',
-                    text_str_2='Check that the electrodes are not detached (stick them)',
-                    text_str_3='Lay down your left hand with the index finger on the button "A"',
+                    text_str_2='Lay down your left hand with the index finger on the buttons "S" and "L"',
                     text_str_5='To continue, Press SPACE key')
                 Experiment.wait_for_press(isTrial=False)
                 trigg_outlet.push_sample(['Break_end'])
