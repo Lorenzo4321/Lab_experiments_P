@@ -8,12 +8,13 @@ import tkinter as tk
 from sys import exit
 from tkinter import messagebox
 import nidaqmx
+from nidaqmx.constants import TerminalConfiguration, AcquisitionType
 import numpy
 import numpy as np
 import pandas as pd
 import pygame
 import pylsl
-from nidaqmx.constants import TerminalConfiguration, AcquisitionType
+
 
 at_lab = True
 Display2_pc = True
@@ -28,7 +29,7 @@ csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_expe
 csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\BisectEmg\Main\CSV\\"
 
 # Visualize only visual task and collect the markers
-Only_visual = False
+Only_visual = True
 
 if Only_visual is True:
     Ni_card = False
@@ -789,8 +790,11 @@ if __name__ == '__main__':
 
     ''' CREATION TRIGGER STREAM'''
 
-    trigg_info = pylsl.stream_info('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
-    trigg_outlet = pylsl.stream_outlet(trigg_info)
+    trigg_info = pylsl.StreamInfo('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
+    trigg_outlet = pylsl.StreamOutlet(trigg_info)
+
+    # trigg_info = pylsl.stream_info('My_Markers', 'Markers', 1, 0, 'string', '1367D1')
+#   trigg_outlet = pylsl.stream_outlet(trigg_info)
 
     if not Only_visual:
         app = App(LabRecorder_path, Keyboard_path)
