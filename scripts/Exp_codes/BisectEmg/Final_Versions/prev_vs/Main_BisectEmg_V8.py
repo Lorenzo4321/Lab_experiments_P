@@ -531,8 +531,12 @@ class BisectionTask(object):
         self.wait_code(5)
 
     """ EXPERIMENT DEFINITIONS """
+    def draw_fixation_cross(x, y, length=20, width=5, color=pygame.Color('black')):
+        pygame.draw.line(screen, color, (x, y - length), (x, y + length), width)
 
-    def stimuli_display(self, stim_side, Ref_tr, red_tr, resp_period=False):
+        pygame.draw.line(screen, color, (x - length, y), (x + length, y), width)
+
+    def stimuli_display(self, stim, Ref_tr, red_tr, resp_period=False):
 
         """
         Displays the stimuli on screen.
@@ -547,7 +551,7 @@ class BisectionTask(object):
         pygame.event.clear()
         if resp_period is False:
             # show the stimulus
-            if stim_side == "ons":
+            if stim == "ons":
                 pygame.draw.circle(self.screen, DARK_GREY,
                                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                    stim_circle_size, width=8)
@@ -555,7 +559,7 @@ class BisectionTask(object):
                 self.trigg_outlet.push_sample(['stim_ons'])
                 if Ref_tr == 0:
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_ons'] = pylsl.local_clock()
-            else:
+            elif stim == "offs":
                 if Ref_tr == 0 and red_tr is False:
                     # pygame.draw.circle(self.screen, HUNTER_GREEN,
                     #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -565,6 +569,22 @@ class BisectionTask(object):
                     self.CSV_df_local.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
                 self.trigg_outlet.push_sample(['stim_offs'])
                 self.new_clock = pylsl.local_clock()
+            elif stim == "fix":
+                # self.draw_fixation_cross()
+                length = 10
+                width = 4
+                pygame.draw.line(self.screen, BLACK, (self.screen.get_rect().centerx, self.screen.get_rect().centery - length),
+                                 (self.screen.get_rect().centerx, self.screen.get_rect().centery + length), width)
+                pygame.draw.line(self.screen, BLACK, (self.screen.get_rect().centerx - length, self.screen.get_rect().centery),
+                                 (self.screen.get_rect().centerx + length, self.screen.get_rect().centery), width)
+                pygame.display.flip()
+                self.wait_code(0.8)
+                self.screen.fill(Screen_Col)
+                pygame.display.flip()
+                # pygame.draw.circle(self.screen, BLACK,
+                #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery),
+                #                    stim_circle_size, width=8)
+                # pygame.draw.
         # else:
             # pygame.draw.circle(self.screen, LIGHT_LIGHT_GREY,
             #                    (self.screen.get_rect().centerx, self.screen.get_rect().centery), 15, width=2)
@@ -740,10 +760,12 @@ class BisectionTask(object):
         else:
             self.wait_code(1)
 
-        if Ref_tr == 0: # center the cross
-            self.display_text_on_screen(text_str='+')
-            self.wait_code(1)
-            self.display_text_on_screen(text_str='')
+        if Ref_tr == 0:
+            self.stimuli_display("fix", Ref_tr, redo_trial)
+
+            # self.display_text_on_screen(text_str='+')
+            # self.wait_code(1)
+            # self.display_text_on_screen(text_str='')
             # self.stimuli_display("ons", Ref_tr, redo_trial)
 
         # if Ref_tr == 0:
@@ -910,8 +932,8 @@ if __name__ == '__main__':
             Ref_trials = 1
             Experiment.display_text_on_screen(
                 text_str='Before the new block, you will see again the new references',
-                text_str_5='To continue, Press SPACE')
-            Experiment.wait_for_press(False)
+                text_str_5='To continue, press SPACE')
+            Experiment.wait_for_press()
             Experiment.wait_code(0.001)
 
             for Active_trial in range(len(intervals_pool_REF[0])):
@@ -923,15 +945,15 @@ if __name__ == '__main__':
                                      Nr_curr_trial)
 
             Experiment.display_text_on_screen(text_str='Ready to start the new block',
-                                              text_str_5='To continue, Press SPACE')
+                                              text_str_5='To continue, press SPACE')
             # Experiment.display_text_on_screen(text_str='Ready to start the new block',
             #                                   text_str_2='Press both S and L to start')
-            Experiment.wait_for_press(False)
-            Experiment.wait_code(0.001)
+            Experiment.wait_for_press()
+            # Experiment.wait_code(0.001)
 
             ''' Start the new block'''
             trigg_outlet.push_sample(['Block_start'])
-            Experiment.wait_code(0.5)
+            Experiment.wait_code(0.01)
             Ref_trials = 0
             # Nr_curr_trial = 0
             for Active_trial in range(len(intervals_pool[0])):
