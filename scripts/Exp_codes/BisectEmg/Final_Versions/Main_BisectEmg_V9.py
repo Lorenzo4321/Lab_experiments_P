@@ -40,9 +40,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = False
-Ref_mood = False
-Practice_mood = False
+MVC_mood = True
+Ref_mood = True
+Practice_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -92,8 +92,6 @@ jit_high_PreStim = 0
 jit_low_ITI = 0
 jit_high_ITI = 0
 
-# increase time (calibration)
-force_increase_time = 1
 
 '''
 #####################################
@@ -110,11 +108,11 @@ response_window = 5
 
 #######################
 # Experiment parameters
-# N_blocks = 20
-N_blocks = 2
+N_blocks = 20
+# N_blocks = 2
 
-interval_rep_REF = 1
-interval_rep_PR = 4
+interval_rep_REF = 3
+interval_rep_PR = 6
 interval_rep = 2
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
@@ -123,10 +121,6 @@ Wait_blocks = 15
 # Possibility 1
 interval_array_REF = [0.9]
 interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
-
-# Possibility 2
-# interval_array_REF = [0.9]
-# interval_array = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
 
 # Experimental arrays
 intervals_pool_REF = []
@@ -218,13 +212,6 @@ def pool_creation():
                                         intervals_pool_6,
                                         intervals_pool_7,
                                         intervals_pool_8))
-            # intervals_pool = np.hstack((intervals_pool_1,
-            #                             intervals_pool_2,
-            #                             intervals_pool_3,
-            #                             intervals_pool_4,
-            #                             intervals_pool_5,
-            #                             intervals_pool_6,
-            #                             intervals_pool_7))
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool = rng.permuted(intervals_pool, axis=1)
@@ -798,22 +785,6 @@ if __name__ == '__main__':
     if not Only_visual:
         app = App(LabRecorder_path, Keyboard_path)
         app.root.mainloop()
-
-        # if app.Quit_var == 0:
-        #
-        #     # message if LabRecorder not activated
-        #     if app.LabRecorder_var == 0:
-        #         root2 = tk.Tk()
-        #         root2.withdraw()
-        #         result = tk.messagebox.askokcancel(title=None,
-        #                                            message='LabRecorder not active. \n Do you wish to proceed?', )
-        #         if result is False:
-        #             quit()
-        #     else:
-        #         s = socket.create_connection(("", 22345))
-
-        # else:
-        #     quit()
 
     ''' EXPERIMENT START '''
 
