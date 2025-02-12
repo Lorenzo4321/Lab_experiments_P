@@ -40,9 +40,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = False
-Ref_mood = False
-Practice_mood = False
+MVC_mood = True
+Ref_mood = True
+Practice_mood = True
 Experiment_mood = True
 
 if Only_visual is True:
@@ -417,6 +417,11 @@ class BisectionTask(object):
         self.display_text_on_screen(
             text_str='WONDERFUL!',
             text_str_2='You are ready for the main part!',
+            text_str_5='To continue, press SPACE')
+        self.wait_for_press()
+        self.display_text_on_screen(
+            text_str='Now you will perform the same trials you did before.',
+            text_str_2='However, now you will not have feedbacks at the end of each trial (CORRECT/WRONG).',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
