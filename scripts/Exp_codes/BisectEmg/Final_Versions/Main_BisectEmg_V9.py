@@ -40,9 +40,9 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = True
-Ref_mood = True
-Practice_mood = True
+MVC_mood = False
+Ref_mood = False
+Practice_mood = False
 Experiment_mood = True
 
 if Only_visual is True:
@@ -120,7 +120,8 @@ Wait_blocks = 15
 
 # Possibility 1
 interval_array_REF = [0.9]
-interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
+interval_array = [0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25]
+# interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
 
 # Experimental arrays
 intervals_pool_REF = []
@@ -725,9 +726,9 @@ class BisectionTask(object):
         self.screen.fill(Screen_Col)
         pygame.display.flip()
         if Trial_nr == 1:
-            self.wait_code(0.5)
+            self.wait_code(0.6)
         else:
-            self.wait_code(0.8)
+            self.wait_code(0.4)
 
         if Ref_tr == 0:
             # Fixation cross
