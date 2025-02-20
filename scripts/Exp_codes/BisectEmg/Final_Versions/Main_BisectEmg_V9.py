@@ -40,7 +40,7 @@ if Only_visual is False and Ni_card is True:
 
 # Choose the modality
 Instructions = True
-MVC_mood = True
+MVC_mood = False
 Ref_mood = True
 Practice_mood = True
 Experiment_mood = True
@@ -112,7 +112,7 @@ N_blocks = 20
 # N_blocks = 2
 
 interval_rep_REF = 3
-interval_rep_PR = 6
+interval_rep_PR = 10
 interval_rep = 2
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
