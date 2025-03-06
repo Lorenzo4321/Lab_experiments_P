@@ -773,8 +773,6 @@ class BisectionTask(object):
                     self.redo_trial = True
                     break
 
-    # def run_trial(self, T_SOA, PreStim_gap=False, ITI_gap=False, Trial_nr=False, Pr=False, Ref_tr=False,
-    #               Curr_block=False, Curr_trial=False):
     def run_trial(self, T_SOA, PreStim_gap=0, ITI_gap=0, Trial_nr=0, Pr=0, Ref_tr=0,
                   Curr_block=0, Curr_trial=0):
 
@@ -823,6 +821,8 @@ class BisectionTask(object):
             if Ref_tr == 0:
                 # Fixation cross
                 self.stimuli_display("fix", Ref_tr, redo_trial)
+                self.trigg_outlet.push_sample(['stim_fix'])
+                self.CSV_df_local_BIS.loc[self.total_trial_num, 'stim_fix'] = pylsl.local_clock()
                 # self-initiated trial (Only L and S keys)
                 self.wait_for_press()
 
