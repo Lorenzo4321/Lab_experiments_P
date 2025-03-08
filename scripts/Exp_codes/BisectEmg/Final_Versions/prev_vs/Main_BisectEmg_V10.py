@@ -20,7 +20,7 @@ Display2_pc = True
 EEG_laptop = True
 
 # Visualize only visual task and collect the markers
-Only_visual = True
+Only_visual = False
 
 # Paths programs needed
 LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts" \
@@ -39,10 +39,10 @@ if Only_visual is False and Ni_card is True:
     from GUI4_FINAL import App, name, number
 
 # Choose the modality
-Exp_LP_mood = True
-Instructions = True
-MVC_mood = True
-Ref_BIS_mood = True
+Exp_LP_mood = False
+Instructions = False
+MVC_mood = False
+Ref_BIS_mood = False
 Prac_BIS_mood = True
 Exp_BIS_mood = True
 
@@ -508,6 +508,13 @@ class BisectionTask(object):
         self.display_text_on_screen(text_str='Ready?',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
+
+    def opening_exp(self):
+        self.display_text_on_screen(text_str='مرحبًا بكم في تجربتنا!!!',
+                                    text_str_3='انتظر المُجرِّب!')
+        self.wait_for_press()
+
+
 
     def does_he_want_out(self, manual=False):
         """

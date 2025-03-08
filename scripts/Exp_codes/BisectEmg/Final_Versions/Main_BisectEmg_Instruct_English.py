@@ -7,10 +7,10 @@ def opening_exp(self):
     self.wait_for_press()
 
 def MVC_instructions(self):
-    self.display_text_on_screen(text_str='In this part, I will calculate your maximum voluntary contraction (MVC).',
+    self.display_text_on_screen(text_str='In this part, we will calculate your maximum voluntary contraction (MVC).',
                                 text_str_5='To continue, press SPACE')
     self.wait_for_press()
-    self.display_text_on_screen(text_str='You will a screen with the word "READY?" followed by a word "PRESS!".',
+    self.display_text_on_screen(text_str='You will see a screen with the word "READY?" followed by a word "PRESS!".',
                                 text_str_2='When you see the word "PRESS!", you must grip AS HARD AS you can the small plastic cube.',
                                 text_str_3='Grip until you see the word "PRESS!" disappearing from the screen.',
                                 text_str_5='To continue, press SPACE')
@@ -42,7 +42,7 @@ def practice_inst(self, practice_part):
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='Lay down your index fingers on the buttons "A" and "K".',
+            text_str='Lay down your index fingers on the buttons "D" and "K".',
             text_str_2='At the start of every trial you will see a fixation cross for a brief amount of time.',
             text_str_3='After the fixation cross, press both the buttons down.',
             text_str_4='IMPORTANT: The trial will start in the moment you press the buttons.',
@@ -54,19 +54,19 @@ def practice_inst(self, practice_part):
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='At a certain moment, the THICK BLACK CIRCLE will switch color in GREEN, and disappear.',
+            text_str='At a certain moment, the THICK BLACK CIRCLE will disappear.',
             text_str_2='At this point you must give a response, releasing ONLY ONE of the buttons.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
-            text_str='Release the button "A" if the circle on the screen was SHORTER than the references circles.',
+            text_str='Release the button "D" if the circle on the screen was SHORTER than the references circles.',
             text_str_2='Release the button "K" if the circle on the screen was LONGER than the references circles.',
             text_str_3='After the first finger release (the response), you will release also the other one.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='After your response, you will see a word on the screen, representing your feedback',
-            text_str_2='In case of a mistake, you will see the word "WRONG", followed by the right answer',
+            text_str_2='In case of a mistake, you will see the word "WRONG", followed by actual the right answer',
             text_str_3='Otherwise, you will see the word "CORRECT".',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
