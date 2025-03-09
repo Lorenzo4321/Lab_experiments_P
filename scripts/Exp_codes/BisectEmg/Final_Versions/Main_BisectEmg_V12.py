@@ -38,8 +38,6 @@ if Only_visual is True:
 else:
     Ni_card = True
 
-# global lang_inst_var
-
 if Only_visual is False and Ni_card is True:
     from GUI6_FINAL import App, name, number, lang
 
@@ -392,17 +390,17 @@ class BisectionTask(object):
     # elif lang[0] == 'A':
     def time_estimate_display(self):
 
+        # if lang[0] == 'E':
         self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
                                     text_str_5='Wait for the experimenter!')
         self.wait_for_press()
+    # elif lang[0] == 'H':
+    # elif lang[0] == 'A':
 
     def end_instructions_1(self):
         self.display_text_on_screen(
-            text_str='Good! You finished the experiment',
+            text_str='Good! You finished the first experiment',
             text_str_5='To continue, press SPACE')
-        self.wait_for_press()
-        self.display_text_on_screen(
-            text_str='Thanks for the participation :)')
         self.wait_for_press()
 
     """ 
@@ -884,7 +882,7 @@ class BisectionTask(object):
             # Display the stimuli for period of time
             # pygame.event.clear()
             # show the stimulus
-            pygame.draw.circle(self.screen, BLACK,
+            pygame.draw.circle(self.screen, RED,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
                                stim_circle_size, width=7)
             if stim == "stim_start":
@@ -1196,14 +1194,14 @@ if __name__ == '__main__':
         Exp_now = "LP"
         if Instructions is True:
             Experiment.exp_instructions_1()
-        trigg_outlet.push_sample(['Exp_start'])
+        trigg_outlet.push_sample(['Exp_start_LP'])
         Experiment.run_trial(trial_SOA_LP)
         # Save CSV
-        if Only_visual is False:
-            Experiment.CSV_df_local_LP.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                              index=False)
+        # if Only_visual is False:
+            # Experiment.CSV_df_local_LP.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+            #                                   index=False)
 
-        trigg_outlet.push_sample(['Exp_end'])
+        trigg_outlet.push_sample(['Exp_end_LP'])
         Experiment.end_instructions_1()
 
     # To be sure that the data are saved
@@ -1276,7 +1274,7 @@ if __name__ == '__main__':
         # Ref_trials = 0
         if Instructions is True:
             Experiment.exp_instructions_2()
-        trigg_outlet.push_sample(['Exp_start'])
+        trigg_outlet.push_sample(['Exp_start_BIS'])
         Nr_curr_block = 0
         Nr_curr_trial = 0
 
@@ -1322,7 +1320,7 @@ if __name__ == '__main__':
                                                        index=False)
 
             if Active_Block == len(intervals_pool) - 1:
-                trigg_outlet.push_sample(['Exp_end'])
+                trigg_outlet.push_sample(['Exp_end_BIS'])
                 Experiment.display_text_on_screen(text_str='Good! You finished the experiment',
                                                   text_str_5='to continue, Press SPACE')
                 Experiment.wait_for_press()
@@ -1361,8 +1359,8 @@ if __name__ == '__main__':
         if app.LabRecorder_var != 0:
             # s.sendall(b"stop\n")
             os.system("taskkill /f /im LabRecorder.exe")
-        if app.Keyboard_var != 0:
-            os.system("taskkill /f /im Keyboard.exe")
+        # if app.Keyboard_var != 0:
+        #     os.system("taskkill /f /im Keyboard.exe")
     #
     exit()
     # quit()
