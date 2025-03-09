@@ -409,19 +409,9 @@ class BisectionTask(object):
 
     def opening_exp_2(self):
 
-        # if lang[0] == 'E':
         self.display_text_on_screen(text_str='Now we will start with the second experiment.',
                                     text_str_5='To continue, press SPACE')
         self.wait_for_press()
-
-    # elif lang[0] == 'H':
-    #     self.display_text_on_screen(text_str='שלום וברוכים הבאים לניסוי שלנו!!!',
-    #                                 text_str_3='חכה לנסיין!')
-    #     self.wait_for_press()
-    # elif lang[0] == 'A':
-    #     self.display_text_on_screen(text_str='مرحبًا بكم في تجربتنا!!!',
-    #                                 text_str_3='انتظر المُجرِّب!')
-    #     self.wait_for_press()
 
     def MVC_instructions(self):
         if lang[0] == 'E':
@@ -759,10 +749,10 @@ class BisectionTask(object):
                                         text_str_5='للمتابعة، اضغط على مفتاح المسافة SPACE')
             self.wait_for_press()
 
-    def opening_exp(self):
-        self.display_text_on_screen(text_str='مرحبًا بكم في تجربتنا!!!',
-                                    text_str_3='انتظر المُجرِّب!')
-        self.wait_for_press()
+    # def opening_exp(self):
+    #     self.display_text_on_screen(text_str='مرحبًا بكم في تجربتنا!!!',
+    #                                 text_str_3='انتظر المُجرِّب!')
+    #     self.wait_for_press()
 
     def does_he_want_out(self, manual=False):
         """
