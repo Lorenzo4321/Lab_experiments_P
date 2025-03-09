@@ -1,22 +1,23 @@
 # External packages
 import multiprocessing
-import os, sys
+import os
 import random
 import socket
+import sys
 import time
 import tkinter as tk
 from sys import exit
 from tkinter import messagebox
+import arabic_reshaper
 import nidaqmx
 import numpy
 import numpy as np
 import pandas as pd
 import pygame
-from pygame.freetype import Font
 import pylsl
-import arabic_reshaper
 from bidi.algorithm import get_display
 from nidaqmx.constants import TerminalConfiguration, AcquisitionType
+from pygame.freetype import Font
 
 at_lab = True
 Display2_pc = True
@@ -101,8 +102,8 @@ jit_high_ITI = 0
 #######################
 ##### IMPORTANT  ######
 # La Presse Interval (in seconds)
-# trial_SOA_LP = 120
-trial_SOA_LP = 2
+trial_SOA_LP = 120
+# trial_SOA_LP = 2
 
 '''
 #####################################
@@ -110,7 +111,7 @@ trial_SOA_LP = 2
 ###########################
 '''
 # MVC parameters
-nr_MVC = 1
+nr_MVC = 3
 MVC_window = 3
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
@@ -119,11 +120,11 @@ response_window = 5
 
 #######################
 # Experiment parameters
-# N_blocks = 20
-N_blocks = 2
+N_blocks = 20
+# N_blocks = 2
 
-interval_rep_REF = 1
-interval_rep_PR = 2
+interval_rep_REF = 3
+interval_rep_PR = 5
 interval_rep = 2
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
@@ -132,7 +133,6 @@ Wait_blocks = 15
 # Possibility 1
 interval_array_REF = [0.9]
 interval_array = [0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25]
-# interval_array = [0.5, 0.6, 0.7, 0.8, 1, 1.1, 1.2, 1.3]
 
 # Experimental arrays
 intervals_pool_REF = []
@@ -367,7 +367,7 @@ class BisectionTask(object):
             self.wait_for_press()
 
     def exp_instructions_1(self):
-        # if lang[0] == 'E':                                
+        # if lang[0] == 'E':
         self.display_text_on_screen(
             text_str='This is a simple and relaxing experiment.',
             text_str_2='The instructions are in the next page.',
@@ -833,7 +833,7 @@ class BisectionTask(object):
         pygame.display.flip()
         self.wait_code(2)
 
-    def stimuli_display(self, stim, Ref_tr=False, red_tr=False, resp_period=False):
+    def stimuli_display(self, stim, Ref_tr=0, red_tr=False, resp_period=False):
 
         """
         Displays the stimuli on screen.
@@ -1082,7 +1082,7 @@ class BisectionTask(object):
                 self.stimuli_display("fix", Ref_tr, redo_trial)
                 self.trigg_outlet.push_sample(['stim_fix'])
                 self.CSV_df_local_BIS.loc[self.total_trial_num, 'stim_fix'] = pylsl.local_clock()
-                # self-initiated trial (Only L and S keys)
+                # self-initiated trial (both keys press)
                 self.wait_for_press()
 
             if Ref_tr == 0:
@@ -1338,7 +1338,7 @@ if __name__ == '__main__':
                 Experiment.wait_code(Wait_blocks)
                 Experiment.display_text_on_screen(
                     text_str='If you fell that you need to relax more, take your time.',
-                    text_str_2='Lay down your left hand with the index finger on the buttons "S" and "L"',
+                    text_str_2='Lay down your left hand with the index finger on the buttons "D" and "K"',
                     text_str_5='To continue, Press SPACE key')
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
