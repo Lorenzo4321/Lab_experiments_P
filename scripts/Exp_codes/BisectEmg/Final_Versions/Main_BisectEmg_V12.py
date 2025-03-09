@@ -367,7 +367,7 @@ class BisectionTask(object):
             self.wait_for_press()
 
     def exp_instructions_1(self):
-        # if lang[0] == 'E':
+        # if lang[0] == 'E':                                
         self.display_text_on_screen(
             text_str='This is a simple and relaxing experiment.',
             text_str_2='The instructions are in the next page.',
@@ -375,7 +375,7 @@ class BisectionTask(object):
         self.wait_for_press()
         self.display_text_on_screen(
             text_str='1) Maintain the fixation on the screen during all the period of the experiment.',
-            text_str_2='2) What you can do is to press with your RIGHT index finger on the mouse.',
+            text_str_2='2) What you can do is to grip with your RIGHT index finger and thumb a specific object.',
             text_str_3='3) Feel free to press whenever you want and with the intensity that you like.',
             text_str_5='To continue, press SPACE')
         self.wait_for_press()
