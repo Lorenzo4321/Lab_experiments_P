@@ -268,7 +268,7 @@ class BisectionTask(object):
 
         reshaped_text = arabic_reshaper.reshape(text_str)  # Reshape text for proper display
         bidi_text = get_display(reshaped_text)  # Apply BiDi for correct order
-        print(reshaped_text)
+        # print(reshaped_text)
 
         text = self.font.render(bidi_text, True, text_color)
         textrect = text.get_rect()
@@ -276,25 +276,37 @@ class BisectionTask(object):
         textrect.centery = self.screen.get_rect().centery - 70
         self.screen.blit(text, textrect)
 
-        text = self.font.render(text_str_2, True, text_color)
+        reshaped_text = arabic_reshaper.reshape(text_str_2)  # Reshape text for proper display
+        bidi_text_2 = get_display(reshaped_text)  # Apply BiDi for correct order
+
+        text = self.font.render(bidi_text_2, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery
         self.screen.blit(text, textrect)
 
-        text = self.font.render(text_str_3, True, text_color)
+        reshaped_text = arabic_reshaper.reshape(text_str_3)  # Reshape text for proper display
+        bidi_text_3 = get_display(reshaped_text)  # Apply BiDi for correct order
+
+        text = self.font.render(bidi_text_3, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery + 70
         self.screen.blit(text, textrect)
 
-        text = self.font.render(text_str_4, True, text_color)
+        reshaped_text = arabic_reshaper.reshape(text_str_4)  # Reshape text for proper display
+        bidi_text_4 = get_display(reshaped_text)  # Apply BiDi for correct order
+
+        text = self.font.render(bidi_text_4, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery + 140
         self.screen.blit(text, textrect)
 
-        text = self.font.render(text_str_5, True, text_color)
+        reshaped_text = arabic_reshaper.reshape(text_str_5)  # Reshape text for proper display
+        bidi_text_5 = get_display(reshaped_text)  # Apply BiDi for correct order
+
+        text = self.font.render(bidi_text_5, True, text_color)
         textrect = text.get_rect()
         textrect.centerx = self.screen.get_rect().centerx
         textrect.centery = self.screen.get_rect().centery + 250
@@ -488,7 +500,7 @@ class BisectionTask(object):
                                             text_str_5='To continue, press SPACE')
                 self.wait_for_press()
                 self.display_text_on_screen(
-                    text_str='Lay down your index fingers on the buttons "A" and "K".',
+                    text_str='Lay down your index fingers on the buttons D and K.',
                     text_str_2='At the start of every trial you will see a fixation cross for a brief amount of time.',
                     text_str_3='After the fixation cross, press both the buttons down.',
                     text_str_4='IMPORTANT: The trial will start in the moment you press the buttons.',
@@ -559,8 +571,8 @@ class BisectionTask(object):
                     text_str_5='להמשך, לחץ על מקש הרווח SPACE.')
                 self.wait_for_press()
                 self.display_text_on_screen(
-                    text_str='שחרר את הכפתור "D" אם העיגול על המסך היה קצר יותר מעיגולי הייחוס.',
-                    text_str_2='שחרר את הכפתור "K" אם העיגול על המסך היה ארוך יותר מעיגולי הייחוס.',
+                    text_str='שחרר את הכפתור D אם העיגול על המסך היה קצר יותר מעיגולי הייחוס.',
+                    text_str_2='שחרר את הכפתור K אם העיגול על המסך היה ארוך יותר מעיגולי הייחוס.',
                     text_str_3='לאחר שחרור האצבע הראשון (התשובה), עליך לשחרר גם את האצבע השנייה.',
                     text_str_5='להמשך, לחץ על מקש הרווח SPACE.')
                 self.wait_for_press()
@@ -749,10 +761,6 @@ class BisectionTask(object):
                                         text_str_5='للمتابعة، اضغط على مفتاح المسافة SPACE')
             self.wait_for_press()
 
-    # def opening_exp(self):
-    #     self.display_text_on_screen(text_str='مرحبًا بكم في تجربتنا!!!',
-    #                                 text_str_3='انتظر المُجرِّب!')
-    #     self.wait_for_press()
 
     def does_he_want_out(self, manual=False):
         """
@@ -825,11 +833,10 @@ class BisectionTask(object):
 
         """
         Displays the stimuli on screen.
+        :param red_tr:
+        :param stim:
         :param Ref_tr:
         :param resp_period:
-        :param stim_side:
-        :param mark:
-        :param stim_nr:
         :return:
         """
         if Exp_now == "BIS":
@@ -886,9 +893,9 @@ class BisectionTask(object):
 
     def feedback_display(self, T_SOA, Pr):
 
-        '''
+        """
         This function helps both for
-        '''
+        """
 
         if T_SOA in interval_array[0:4] and Subj_resp == 'long':
             if Pr == 1:
@@ -1326,7 +1333,7 @@ if __name__ == '__main__':
                 Experiment.wait_code(Wait_blocks)
                 Experiment.display_text_on_screen(
                     text_str='If you fell that you need to relax more, take your time.',
-                    text_str_2='Lay down your left hand with the index finger on the buttons "D" and "K"',
+                    text_str_2='Lay down your left hand with the index finger on the buttons D and K',
                     text_str_5='To continue, Press SPACE key')
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])
