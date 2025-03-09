@@ -43,10 +43,10 @@ if Only_visual is False and Ni_card is True:
     from GUI6_FINAL import App, name, number, lang
 
 # Choose the modality
-Exp_LP_mood = True
+Exp_LP_mood = False
 Instructions = True
-MVC_mood = True
-Ref_BIS_mood = True
+MVC_mood = False
+Ref_BIS_mood = False
 Prac_BIS_mood = True
 Exp_BIS_mood = True
 
