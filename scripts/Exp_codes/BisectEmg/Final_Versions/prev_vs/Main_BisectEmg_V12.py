@@ -25,6 +25,7 @@ EEG_laptop = True
 
 # Visualize only visual task and collect the markers
 Only_visual = False
+Save_files = False
 
 # Paths programs needed
 LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts" \
@@ -34,12 +35,7 @@ csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_expe
                    r"\BisectEmg\CSV\\"
 csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\BisectEmg\Main\CSV\\"
 
-if Only_visual is True:
-    Ni_card = False
-else:
-    Ni_card = True
-
-if Only_visual is False and Ni_card is True:
+if Only_visual is False:
     from GUI6_FINAL import App, name, number, lang
 
 # Choose the modality
@@ -122,7 +118,7 @@ N_blocks = 20
 # N_blocks = 2
 
 interval_rep_REF = 3
-interval_rep_PR = 5
+interval_rep_PR = 2
 interval_rep = 2
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
@@ -143,6 +139,7 @@ Gap_ITI_REF = []
 Gap_ITI_PR = []
 Gap_ITI = []
 nr_blocks = []
+Subj_resp = []
 
 
 def pool_creation():
@@ -243,7 +240,7 @@ class BisectionTask(object):
             self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
         # self.font = pygame.font.SysFont("Georgia", 34)
-        self.font = pygame.font.Font("arial.ttf", 35)  # Font style from your system
+        self.font = pygame.font.Font("../arial.ttf", 35)  # Font style from your system
         self.total_trial_num = 0
         self.trigg_outlet = trigg_outlet
         # experiments parameters
@@ -352,6 +349,7 @@ class BisectionTask(object):
                         continue_flag = False
                         pygame.event.clear()
                         break
+
     """ 
     %%%%%%%%%%%%%%%%%%%%%%%
     INSTRUCTIONS 
@@ -406,6 +404,7 @@ class BisectionTask(object):
         self.display_text_on_screen(text_str='How long was the time period between the two red circles?',
                                     text_str_5='Wait for the experimenter!')
         self.wait_for_press()
+
     # elif lang[0] == 'H':
     # elif lang[0] == 'A':
 
@@ -761,7 +760,6 @@ class BisectionTask(object):
                                         text_str_5='للمتابعة، اضغط على مفتاح المسافة SPACE')
             self.wait_for_press()
 
-
     def does_he_want_out(self, manual=False):
         """
         Checks last pygame events to see if ESCAPE button was presses.
@@ -876,8 +874,6 @@ class BisectionTask(object):
                     self.screen.fill(Screen_Col)
                     pygame.display.flip()
         else:
-            # Display the stimuli for period of time
-            # pygame.event.clear()
             # show the stimulus
             pygame.draw.circle(self.screen, RED,
                                (self.screen.get_rect().centerx, self.screen.get_rect().centery),
@@ -901,6 +897,7 @@ class BisectionTask(object):
             if Pr == 1:
                 self.display_text_on_screen(text_str='WRONG',
                                             text_str_2='The interval was SHORTER than the reference')
+                self.redo_trial = True
             else:
                 self.CSV_df_local_BIS.loc[self.total_trial_num, 'response_value'] = 0
 
@@ -908,19 +905,21 @@ class BisectionTask(object):
             if Pr == 1:
                 self.display_text_on_screen(text_str='WRONG',
                                             text_str_2='The interval was LONGER than the reference')
+                self.redo_trial = True
             else:
                 self.CSV_df_local_BIS.loc[self.total_trial_num, 'response_value'] = 0
 
         elif T_SOA in interval_array[0:4] and Subj_resp == 'short':
             if Pr == 1:
                 self.display_text_on_screen(text_str='CORRECT!!!')
+                self.redo_trial = False
             else:
                 self.CSV_df_local_BIS.loc[self.total_trial_num, 'response_value'] = 1
 
         elif T_SOA in interval_array[4:8] and Subj_resp == 'long':
-
             if Pr == 1:
                 self.display_text_on_screen(text_str='CORRECT!!!')
+                self.redo_trial = False
             else:
                 self.CSV_df_local_BIS.loc[self.total_trial_num, 'response_value'] = 1
 
@@ -928,50 +927,50 @@ class BisectionTask(object):
             self.wait_code(1.2)
 
     # def confidence_display(self):
-    def effort_display(self):
-
-        fat_screen = True
-        self.display_text_on_screen(text_str='How effort did you feel in this trial?',
-                                    text_str_2='(write from 1 to 9)')
-
-        pygame.display.flip()
-        conf_value = []
-
-        while fat_screen:
-            event = pygame.event.wait()
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_1:
-                    conf_value.append(1)
-                elif event.key == pygame.K_2:
-                    conf_value.append(2)
-                elif event.key == pygame.K_3:
-                    conf_value.append(3)
-                elif event.key == pygame.K_4:
-                    conf_value.append(4)
-                elif event.key == pygame.K_5:
-                    conf_value.append(5)
-                elif event.key == pygame.K_6:
-                    conf_value.append(6)
-                elif event.key == pygame.K_7:
-                    conf_value.append(7)
-                elif event.key == pygame.K_8:
-                    conf_value.append(8)
-                elif event.key == pygame.K_9:
-                    conf_value.append(9)
-                elif event.key == pygame.K_0:
-                    conf_value.append(0)
-                elif event.key == pygame.K_SPACE:
-                    # stimulus offset
-                    self.screen.fill(Screen_Col)
-                    pygame.display.flip()
-                    fat_screen = False
-
-                self.display_text_on_screen(text_str='How effortful was the block?',
-                                            text_str_2='(write from 1 and 9)',
-                                            text_str_4='Effort: ' + ''.join(map(str, conf_value)))
-                pygame.display.flip()
-
-        self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = ''.join(map(str, conf_value))
+    # def effort_display(self):
+    #
+    #     fat_screen = True
+    #     self.display_text_on_screen(text_str='How effort did you feel in this trial?',
+    #                                 text_str_2='(write from 1 to 9)')
+    #
+    #     pygame.display.flip()
+    #     conf_value = []
+    #
+    #     while fat_screen:
+    #         event = pygame.event.wait()
+    #         if event.type == pygame.KEYDOWN:
+    #             if event.key == pygame.K_1:
+    #                 conf_value.append(1)
+    #             elif event.key == pygame.K_2:
+    #                 conf_value.append(2)
+    #             elif event.key == pygame.K_3:
+    #                 conf_value.append(3)
+    #             elif event.key == pygame.K_4:
+    #                 conf_value.append(4)
+    #             elif event.key == pygame.K_5:
+    #                 conf_value.append(5)
+    #             elif event.key == pygame.K_6:
+    #                 conf_value.append(6)
+    #             elif event.key == pygame.K_7:
+    #                 conf_value.append(7)
+    #             elif event.key == pygame.K_8:
+    #                 conf_value.append(8)
+    #             elif event.key == pygame.K_9:
+    #                 conf_value.append(9)
+    #             elif event.key == pygame.K_0:
+    #                 conf_value.append(0)
+    #             elif event.key == pygame.K_SPACE:
+    #                 # stimulus offset
+    #                 self.screen.fill(Screen_Col)
+    #                 pygame.display.flip()
+    #                 fat_screen = False
+    #
+    #             self.display_text_on_screen(text_str='How effortful was the block?',
+    #                                         text_str_2='(write from 1 and 9)',
+    #                                         text_str_4='Effort: ' + ''.join(map(str, conf_value)))
+    #             pygame.display.flip()
+    #
+    #     self.CSV_df_local.loc[self.total_trial_num, 'fatigue_level'] = ''.join(map(str, conf_value))
 
     def wait_code(self, wait_period, press_period=False, resp_period=False, K_release=False):
         global Subj_resp
@@ -1194,9 +1193,9 @@ if __name__ == '__main__':
         trigg_outlet.push_sample(['Exp_start_LP'])
         Experiment.run_trial(trial_SOA_LP)
         # Save CSV
-        # if Only_visual is False:
-            # Experiment.CSV_df_local_LP.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
-            #                                   index=False)
+        if Save_files is True:
+            Experiment.CSV_df_local_LP.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                              index=False)
 
         trigg_outlet.push_sample(['Exp_end_LP'])
         Experiment.end_instructions_1()
@@ -1258,7 +1257,7 @@ if __name__ == '__main__':
             Trial_gap = Gap_ITI_PR[0][Active_trial]
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
                                  Nr_curr_trial)
-            if Only_visual is False:
+            if Save_files is True:
                 Experiment.CSV_df_local_BIS.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
         trigg_outlet.push_sample(['Pr_end'])
@@ -1312,7 +1311,7 @@ if __name__ == '__main__':
                                      Nr_curr_block + 1,
                                      Nr_curr_trial)
                 # Save CSV
-                if Only_visual is False:
+                if Save_files is True:
                     Experiment.CSV_df_local_BIS.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                        index=False)
 
@@ -1333,7 +1332,7 @@ if __name__ == '__main__':
                 Experiment.wait_code(Wait_blocks)
                 Experiment.display_text_on_screen(
                     text_str='If you fell that you need to relax more, take your time.',
-                    text_str_2='Lay down your left hand with the index finger on the buttons D and K',
+                    text_str_2='Lay down your index fingers on the buttons RED and GREEN',
                     text_str_5='To continue, Press SPACE key')
                 Experiment.wait_for_press()
                 trigg_outlet.push_sample(['Break_end'])

@@ -39,7 +39,6 @@ def opening_exp_2(self):
                                 text_str_5='To continue, press SPACE')
     self.wait_for_press()
 
-
 # SCREENS OUTSIDE THE INSTRUCTIONS
 
 self.display_text_on_screen(text_str='WRONG',
@@ -59,10 +58,35 @@ Experiment.display_text_on_screen(
     text_str='Before the new block, you will see again the new references',
     text_str_5='To continue, press SPACE')
 
+Experiment.display_text_on_screen(text_str='Good! Take a break',
+                                  text_str_2='Block ' + str(Nr_curr_block) + '/' + str(nr_blocks),
+                                  text_str_4='Wait...')
+
 Experiment.display_text_on_screen(text_str='Ready to start the new block',
                                   text_str_5='To continue, press SPACE')
 
 Experiment.display_text_on_screen(
     text_str='If you fell that you need to relax more, take your time.',
-    text_str_2='Lay down your left hand with the index finger on the buttons "D" and "K"',
+    text_str_2='Lay down your index fingers on the buttons RED and GREEN',
+    text_str_5='To continue, Press SPACE key')
+
+if practice_part == 3:
+    self.display_text_on_screen(
+        text_str='Nice, you are in the middle of the experiment!',
+        text_str_2='Now we will repeat a short practice, before proceeding with the next half of the experiment.',
+        text_str_3='This means that now you will see again the feedbacks of your responses',
+        text_str_5='To continue, press SPACE')
+    self.wait_for_press()
+    self.display_text_on_screen(
+        text_str='After your response, you will see a word on the screen, representing your feedback',
+        text_str_2='In case of a mistake, you will see the word WRONG, followed by the right answer',
+        text_str_3='Otherwise, you will see the word CORRECT.',
+        text_str_5='To continue, press SPACE')
+    self.wait_for_press()
+    self.display_text_on_screen(text_str='Ready?',
+                                text_str_5='To continue, press SPACE')
+    self.wait_for_press()
+
+Experiment.display_text_on_screen(
+    text_str='Good! Now you can continuo with the main experiment.',
     text_str_5='To continue, Press SPACE key')
