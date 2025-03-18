@@ -25,7 +25,7 @@ EEG_laptop = True
 
 # Visualize only visual task and collect the markers
 Only_visual = False
-Save_files = False
+Save_files = True
 
 # Paths programs needed
 LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts" \
@@ -39,11 +39,11 @@ if Only_visual is False:
     from GUI6_FINAL import App, name, number, lang
 
 # Choose the modality
-Exp_LP_mood = False
+Exp_LP_mood = True
 Instructions = True
 MVC_mood = True
-Ref_BIS_mood = False
-Prac_BIS_mood = False
+Ref_BIS_mood = True
+Prac_BIS_mood = True
 Exp_BIS_mood = True
 
 if Only_visual is True:
@@ -96,8 +96,8 @@ jit_high_ITI = 0
 #######################
 ##### IMPORTANT  ######
 # La Presse Interval (in seconds)
-trial_SOA_LP = 120
-# trial_SOA_LP = 2
+# trial_SOA_LP = 120 # EXP
+trial_SOA_LP = 2
 
 '''
 #####################################
@@ -105,8 +105,10 @@ trial_SOA_LP = 120
 ###########################
 '''
 # MVC parameters
-nr_MVC = 3
-MVC_window = 3
+# nr_MVC = 3 # EXP
+nr_MVC = 1
+# MVC_window = 3 # EXP
+MVC_window = 0.5
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
 # the time window in which a response is possible
@@ -114,20 +116,23 @@ response_window = 5
 
 #######################
 # Experiment parameters (always an even number)
-# N_blocks = 20
-N_blocks = 4
+# N_blocks = 20 # EXP
+N_blocks = 2
 
+# interval_rep_REF = 5 # EXP
 interval_rep_REF = 1
+# interval_rep_PR = 4 # EXP
 interval_rep_PR = 2
+# interval_rep = 2 # EXP
 interval_rep = 2
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
 # Wait_blocks = 15
 Wait_blocks = 0.5
 
-# Possibility 1
+# Array for the bisection task
 interval_array_REF = [0.9]
-# interval_array = [0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25]
+# interval_array = [0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25] # EXP
 interval_array = [0.85, 0.95]
 
 # Experimental arrays
