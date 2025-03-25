@@ -255,7 +255,7 @@ class BisectionTask(object):
             self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
         # self.font = pygame.font.SysFont("Georgia", 34)
-        self.font = pygame.font.Font("arial.ttf", 35)  # Font style from your system
+        self.font = pygame.font.Font("../arial.ttf", 35)  # Font style from your system
         self.total_trial_num = 0
         self.trigg_outlet = trigg_outlet
         # experiments parameters

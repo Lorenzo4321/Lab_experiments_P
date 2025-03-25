@@ -96,8 +96,8 @@ jit_high_ITI = 0
 #######################
 ##### IMPORTANT  ######
 # La Presse Interval (in seconds)
-# trial_SOA_LP = 120 # EXP
-trial_SOA_LP = 2
+trial_SOA_LP = 120 # EXP
+# trial_SOA_LP = 2
 
 '''
 #####################################
@@ -105,10 +105,10 @@ trial_SOA_LP = 2
 ###########################
 '''
 # MVC parameters
-# nr_MVC = 3 # EXP
-nr_MVC = 1
-# MVC_window = 3 # EXP
-MVC_window = 0.5
+nr_MVC = 3 # EXP
+# nr_MVC = 1
+MVC_window = 3 # EXP
+# MVC_window = 0.5
 # Number of trials in the second last part of the practice
 trial_pr_comp = 4
 # the time window in which a response is possible
@@ -116,24 +116,24 @@ response_window = 5
 
 #######################
 # Experiment parameters (always an even number)
-# N_blocks = 20 # EXP
-N_blocks = 2
+N_blocks = 20 # EXP
+# N_blocks = 2
 
-# interval_rep_REF = 3 # EXP
-interval_rep_REF = 1
-# interval_rep_PR = 4 # EXP
-interval_rep_PR = 2
-# interval_rep = 2 # EXP
-interval_rep = 2
+interval_rep_REF = 3 # EXP
+# interval_rep_REF = 1
+interval_rep_PR = 3 # EXP
+# interval_rep_PR = 2
+interval_rep = 2 # EXP
+# interval_rep = 2
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
-# Wait_blocks = 15 # EXP
-Wait_blocks = 0.5
+Wait_blocks = 10 # EXP
+# Wait_blocks = 0.5
 
 # Array for the bisection task
 interval_array_REF = [0.9]
-# interval_array = [0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25] # EXP
-interval_array = [0.85, 0.95]
+interval_array = [0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25] # EXP
+# interval_array = [0.85, 0.95]
 
 # Experimental arrays
 intervals_pool_REF = []
@@ -195,8 +195,8 @@ def pool_creation():
         elif n == 1:
             ''' PRACTICE '''
             intervals_pool_short = np.full((1, nr_intervals_block), intervals[0])
-            intervals_pool_long = np.full((1, nr_intervals_block), intervals[1])
-            # intervals_pool_long = np.full((1, nr_intervals_block), intervals[7])
+            # intervals_pool_long = np.full((1, nr_intervals_block), intervals[1])
+            intervals_pool_long = np.full((1, nr_intervals_block), intervals[7])
             intervals_pool_PR = np.hstack((intervals_pool_short,
                                            intervals_pool_long))
             intervals_pool_PR = np.repeat(intervals_pool_PR, nr_blocks, axis=0)
@@ -210,35 +210,29 @@ def pool_creation():
 
         else:
             ''' REAL EXPERIMENT '''
-            # intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
-            # intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
-            # intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
-            # intervals_pool_4 = np.full((1, nr_intervals_block), intervals[3])
-            # intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
-            # intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
-            # intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
-            # intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
-            #
-            # intervals_pool = np.hstack((intervals_pool_1,
-            #                             intervals_pool_2,
-            #                             intervals_pool_3,
-            #                             intervals_pool_4,
-            #                             intervals_pool_5,
-            #                             intervals_pool_6,
-            #                             intervals_pool_7,
-            #                             intervals_pool_8))
-
             intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
             intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
-            # intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
-            # intervals_pool_4 = np.full((1, nr_intervals_block), intervals[3])
-            # intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
-            # intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
-            # intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
-            # intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
+            intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
+            intervals_pool_4 = np.full((1, nr_intervals_block), intervals[3])
+            intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
+            intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
+            intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
+            intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
 
+            # EXP version
             intervals_pool = np.hstack((intervals_pool_1,
-                                        intervals_pool_2))
+                                        intervals_pool_2,
+                                        intervals_pool_3,
+                                        intervals_pool_4,
+                                        intervals_pool_5,
+                                        intervals_pool_6,
+                                        intervals_pool_7,
+                                        intervals_pool_8))
+
+            # Short version
+            # intervals_pool = np.hstack((intervals_pool_1,
+            #                             intervals_pool_2))
+
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool = rng.permuted(intervals_pool, axis=1)
@@ -365,7 +359,7 @@ class BisectionTask(object):
                             if app.Keyboard_var != 0:
                                 os.system("taskkill /f /im Keyboard.exe")
                         exit()
-                    elif event.key == pygame.K_d or event.key == pygame.K_l:
+                    elif event.key == pygame.K_s or event.key == pygame.K_l:
                         continue_flag = False
                         pygame.event.clear()
                         break
@@ -1097,14 +1091,14 @@ class BisectionTask(object):
             '''
             for event in pygame.event.get():
                 if event.type == pygame.KEYUP:
-                    if event.key == pygame.K_d:
+                    if event.key == pygame.K_s:
                         K_release = True
                         if resp_period is True:
                             self.trigg_outlet.push_sample(['key_press'])
                             Subj_resp = 'short'
                             self.CSV_df_local_BIS.loc[self.total_trial_num, 'response_type'] = Subj_resp
                             self.CSV_df_local_BIS.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
-                    elif event.key == pygame.K_k:
+                    elif event.key == pygame.K_l:
                         K_release = True
                         if resp_period is True:
                             self.trigg_outlet.push_sample(['key_press'])
@@ -1261,7 +1255,7 @@ class BisectionTask(object):
             self.wait_code(3)
             # Show the start stimulus
             self.stimuli_display("stim_start")
-            self.wait_code(0.7)
+            self.wait_code(1.2) # length of the red stimulus 1
             # permanent display
             self.screen.fill(Screen_Col)
             pygame.display.flip()
@@ -1269,7 +1263,7 @@ class BisectionTask(object):
             self.wait_code(T_SOA)
             # Show the end stimulus
             self.stimuli_display("stim_end")
-            self.wait_code(0.7)
+            self.wait_code(1.2) # length of the red stimulus 2
             # permanent display
             self.screen.fill(Screen_Col)
             pygame.display.flip()
