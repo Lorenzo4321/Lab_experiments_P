@@ -210,35 +210,30 @@ def pool_creation():
 
         else:
             ''' REAL EXPERIMENT '''
-            # intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
-            # intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
-            # intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
-            # intervals_pool_4 = np.full((1, nr_intervals_block), intervals[3])
-            # intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
-            # intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
-            # intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
-            # intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
-            #
-            # intervals_pool = np.hstack((intervals_pool_1,
-            #                             intervals_pool_2,
-            #                             intervals_pool_3,
-            #                             intervals_pool_4,
-            #                             intervals_pool_5,
-            #                             intervals_pool_6,
-            #                             intervals_pool_7,
-            #                             intervals_pool_8))
 
             intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
             intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
-            # intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
-            # intervals_pool_4 = np.full((1, nr_intervals_block), intervals[3])
-            # intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
-            # intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
-            # intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
-            # intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
+            intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
+            intervals_pool_4 = np.full((1, nr_intervals_block), intervals[3])
+            intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
+            intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
+            intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
+            intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
 
+            # EXP version
             intervals_pool = np.hstack((intervals_pool_1,
-                                        intervals_pool_2))
+                                        intervals_pool_2,
+                                        intervals_pool_3,
+                                        intervals_pool_4,
+                                        intervals_pool_5,
+                                        intervals_pool_6,
+                                        intervals_pool_7,
+                                        intervals_pool_8))
+
+            # Short version
+            # intervals_pool = np.hstack((intervals_pool_1,
+            #                             intervals_pool_2))
+
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool = rng.permuted(intervals_pool, axis=1)
