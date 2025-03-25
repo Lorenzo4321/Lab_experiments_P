@@ -1246,8 +1246,8 @@ class BisectionTask(object):
             self.CSV_df_local_LP.loc[self.total_trial_num, 'Foreperiod'] = str(T_SOA)
 
             # ------- TRIAL STARTS --------- #
-            self.CSV_df_local_LP.loc[self.total_trial_num, 'trial_start'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['trial_start'])
+            self.CSV_df_local_LP.loc[self.total_trial_num, 'LP_trial_start'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['LP_trial_start'])
             self.wait_code(0.2)
             self.display_text_on_screen(text_str='Start')
             self.wait_code(1.5)
@@ -1272,8 +1272,8 @@ class BisectionTask(object):
             self.wait_code(1)
             self.time_estimate_display()
             self.wait_code(1)
-            self.CSV_df_local_LP.loc[self.total_trial_num, 'trial_end'] = pylsl.local_clock()
-            self.trigg_outlet.push_sample(['trial_end'])
+            self.CSV_df_local_LP.loc[self.total_trial_num, 'LP_trial_end'] = pylsl.local_clock()
+            self.trigg_outlet.push_sample(['LP_trial_end'])
             self.wait_code(0.2)
 
 
