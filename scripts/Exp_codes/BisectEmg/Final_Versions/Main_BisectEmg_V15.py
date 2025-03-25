@@ -39,9 +39,9 @@ if Only_visual is False:
     from GUI6_FINAL import App, name, number, lang
 
 # Choose the modality
-Exp_LP_mood = True
+Exp_LP_mood = False
 Instructions = True
-MVC_mood = True
+MVC_mood = False
 Ref_BIS_mood = True
 Prac_BIS_mood = True
 Exp_BIS_mood = True
@@ -121,7 +121,7 @@ N_blocks = 20 # EXP
 
 interval_rep_REF = 3 # EXP
 # interval_rep_REF = 1
-interval_rep_PR = 3 # EXP
+interval_rep_PR = 8 # EXP
 # interval_rep_PR = 2
 interval_rep = 2 # EXP
 # interval_rep = 2
@@ -195,8 +195,10 @@ def pool_creation():
         elif n == 1:
             ''' PRACTICE '''
             intervals_pool_short = np.full((1, nr_intervals_block), intervals[0])
-            # intervals_pool_long = np.full((1, nr_intervals_block), intervals[1])
-            intervals_pool_long = np.full((1, nr_intervals_block), intervals[7])
+            intervals_pool_long = np.full((1, nr_intervals_block), intervals[7]) # short verion
+
+            # intervals_pool_long = np.full((1, nr_intervals_block), intervals[1]) # Exp
+
             intervals_pool_PR = np.hstack((intervals_pool_short,
                                            intervals_pool_long))
             intervals_pool_PR = np.repeat(intervals_pool_PR, nr_blocks, axis=0)
