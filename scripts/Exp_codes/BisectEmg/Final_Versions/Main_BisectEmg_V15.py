@@ -39,9 +39,9 @@ if Only_visual is False:
     from GUI6_FINAL import App, name, number, lang
 
 # Choose the modality
-Exp_LP_mood = False
+Exp_LP_mood = True
 Instructions = True
-MVC_mood = False
+MVC_mood = True
 Ref_BIS_mood = True
 Prac_BIS_mood = True
 Exp_BIS_mood = True
