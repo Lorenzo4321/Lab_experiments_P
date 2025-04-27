@@ -98,8 +98,8 @@ jit_high_ITI = 0
 #######################
 ##### IMPORTANT  ######
 # La Presse Interval (in seconds)
-# trial_SOA_LP = 120 # EXP
-trial_SOA_LP = 2
+trial_SOA_LP = 120 # EXP
+# trial_SOA_LP = 2
 
 '''
 #####################################
@@ -107,36 +107,36 @@ trial_SOA_LP = 2
 ###########################
 '''
 # MVC parameters
-# nr_MVC = 3 # EXP
-nr_MVC = 1
-# MVC_window = 3 # EXP
-MVC_window = 0.5
+nr_MVC = 3 # EXP
+# nr_MVC = 1
+MVC_window = 3 # EXP
+# MVC_window = 0.5
 # Number of trials in the second last part of the practice
-# trial_pr_comp = 4 # EXP
-trial_pr_comp = 1
+trial_pr_comp = 4 # EXP
+# trial_pr_comp = 1
 # the time window in which a response is possible
 response_window = 5
 
 #######################
 # Experiment parameters (always an even number)
-# N_blocks = 20 # EXP
-N_blocks = 2
+N_blocks = 20 # EXP
+# N_blocks = 2
 
-# interval_rep_REF = 3 # EXP
-interval_rep_REF = 1
-# interval_rep_PR = 8 # EXP
-interval_rep_PR = 2
-# interval_rep = 2 # EXP
-interval_rep = 2
+interval_rep_REF = 3 # EXP
+# interval_rep_REF = 1
+interval_rep_PR = 7 # EXP
+# interval_rep_PR = 2
+interval_rep = 2 # EXP
+# interval_rep = 2
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
-# Wait_blocks = 10 # EXP
-Wait_blocks = 0.5
+Wait_blocks = 10 # EXP
+# Wait_blocks = 0.5
 
 # Array for the bisection task
 interval_array_REF = [0.9]
-# interval_array = [0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25] # EXP
-interval_array = [0.85, 0.95]
+interval_array = [0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25] # EXP
+# interval_array = [0.85, 0.95]
 
 # Experimental arrays
 intervals_pool_REF = []
@@ -197,10 +197,10 @@ def pool_creation():
 
         elif n == 1:
             ''' PRACTICE '''
-            # intervals_pool_short = np.full((1, nr_intervals_block), intervals[0]) # EXP
-            intervals_pool_short = np.full((1, nr_intervals_block), intervals[0])
-            # intervals_pool_long = np.full((1, nr_intervals_block), intervals[7]) # EXP
-            intervals_pool_long = np.full((1, nr_intervals_block), intervals[1])
+            intervals_pool_short = np.full((1, nr_intervals_block), intervals[0]) # EXP
+            # intervals_pool_short = np.full((1, nr_intervals_block), intervals[0])
+            intervals_pool_long = np.full((1, nr_intervals_block), intervals[7]) # EXP
+            # intervals_pool_long = np.full((1, nr_intervals_block), intervals[1])
 
             intervals_pool_PR = np.hstack((intervals_pool_short,
                                            intervals_pool_long))
@@ -218,26 +218,26 @@ def pool_creation():
             ''' REAL EXPERIMENT '''
             intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
             intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
-            # intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
-            # intervals_pool_4 = np.full((1, nr_intervals_block), intervals[3])
-            # intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
-            # intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
-            # intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
-            # intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
+            intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
+            intervals_pool_4 = np.full((1, nr_intervals_block), intervals[3])
+            intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
+            intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
+            intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
+            intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
 
             # EXP version
-            # intervals_pool = np.hstack((intervals_pool_1,
-            #                             intervals_pool_2,
-            #                             intervals_pool_3,
-            #                             intervals_pool_4,
-            #                             intervals_pool_5,
-            #                             intervals_pool_6,
-            #                             intervals_pool_7,
-            #                             intervals_pool_8))
+            intervals_pool = np.hstack((intervals_pool_1,
+                                        intervals_pool_2,
+                                        intervals_pool_3,
+                                        intervals_pool_4,
+                                        intervals_pool_5,
+                                        intervals_pool_6,
+                                        intervals_pool_7,
+                                        intervals_pool_8))
 
             # Short version
-            intervals_pool = np.hstack((intervals_pool_1,
-                                        intervals_pool_2))
+            # intervals_pool = np.hstack((intervals_pool_1,
+            #                             intervals_pool_2))
 
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
