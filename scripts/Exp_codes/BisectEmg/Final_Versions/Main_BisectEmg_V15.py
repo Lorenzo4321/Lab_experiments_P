@@ -31,17 +31,19 @@ Save_files = True
 LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\scripts" \
                    r"\LabRec\LabRecorder_Disp2_BisectEmg.lnk"
 Keyboard_path = r"c:\Users\owner\Documents\Experiments\labstreaminglayer_FINAL\Apps\Input-1.15.0-Win_amd64\Input\Keyboard.exe"
-csv_output_local = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
+csv_output_local_BIS = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
                    r"\BisectEmg\CSV\\"
+csv_output_local_LP = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
+                   r"\LP_Emg\CSV\\"
 csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\BisectEmg\Main\CSV\\"
 
 if Only_visual is False:
     from GUI6_FINAL import App, name, number, lang
 
 # Choose the modality
-Exp_LP_mood = True
-Instructions = True
-MVC_mood = True
+Exp_LP_mood = False
+Instructions = False
+MVC_mood = False
 Ref_BIS_mood = True
 Prac_BIS_mood = True
 Exp_BIS_mood = True
@@ -346,7 +348,7 @@ class BisectionTask(object):
                         # create CSV
                         if not Only_visual:
                             Experiment.CSV_df_local.to_csv(
-                                csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                                csv_output_local_BIS + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -904,7 +906,7 @@ class BisectionTask(object):
                         trigg_outlet.push_sample(['Exp_end'])
                         # create CSV
                         Experiment.CSV_df_local.to_csv(
-                            csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
+                            csv_output_local_BIS + str(name[0]) + '_' + str(number[0]) + '.csv', index=False)
                         # End of the experiment
                         pygame.display.quit()
                         pygame.quit()
@@ -992,7 +994,8 @@ class BisectionTask(object):
                         self.screen.fill(Screen_Col)
                         pygame.display.flip()
                         self.CSV_df_local_BIS.loc[self.total_trial_num, 'stim_offs'] = pylsl.local_clock()
-                    self.trigg_outlet.push_sample(['stim_offs'])
+                    if Ref_tr == 0:
+                        self.trigg_outlet.push_sample(['stim_offs'])
                     self.new_clock = pylsl.local_clock()
                 elif stim == "fix":
                     length = 10
@@ -1076,7 +1079,7 @@ class BisectionTask(object):
         if Pr == 1:
             self.wait_code(1.2)
 
-    def wait_code(self, wait_period, press_period=False, resp_period=False, K_release=False):
+    def wait_code(self, wait_period, Pr=0, press_period=False, resp_period=False, K_release=False):
         global Subj_resp
 
         pygame.event.clear()
@@ -1096,17 +1099,19 @@ class BisectionTask(object):
                     if event.key == pygame.K_s:
                         K_release = True
                         if resp_period is True:
-                            self.trigg_outlet.push_sample(['key_press'])
                             Subj_resp = 'short'
-                            self.CSV_df_local_BIS.loc[self.total_trial_num, 'response_type'] = Subj_resp
-                            self.CSV_df_local_BIS.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
+                            if Pr == 0:
+                                self.trigg_outlet.push_sample(['key_press'])
+                                self.CSV_df_local_BIS.loc[self.total_trial_num, 'response_type'] = Subj_resp
+                                self.CSV_df_local_BIS.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
                     elif event.key == pygame.K_l:
                         K_release = True
                         if resp_period is True:
-                            self.trigg_outlet.push_sample(['key_press'])
                             Subj_resp = 'long'
-                            self.CSV_df_local_BIS.loc[self.total_trial_num, 'response_type'] = Subj_resp
-                            self.CSV_df_local_BIS.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
+                            if Pr == 0:
+                                self.trigg_outlet.push_sample(['key_press'])
+                                self.CSV_df_local_BIS.loc[self.total_trial_num, 'response_type'] = Subj_resp
+                                self.CSV_df_local_BIS.loc[self.total_trial_num, 'key_press'] = pylsl.local_clock()
 
             if K_release is True:
                 if press_period is True and resp_period is True:
@@ -1199,24 +1204,24 @@ class BisectionTask(object):
                 self.wait_for_press()
 
             if Ref_tr == 0:
-                self.wait_code(PreStim_gap, press_period=True)
+                self.wait_code(PreStim_gap, Pr, press_period=True)
             else:
                 self.wait_code(PreStim_gap)
 
             if not self.redo_trial:
                 self.stimuli_display("ons", Ref_tr, redo_trial)
-                self.wait_code(T_SOA, press_period=True)
+                self.wait_code(T_SOA, Pr, press_period=True)
                 if self.redo_trial is False:
                     self.stimuli_display("offs", Ref_tr, redo_trial)
                     # response window
                     self.display_text_on_screen(text_str='')
                     if Ref_tr == 0:
-                        self.wait_code(response_window, press_period=True, resp_period=True)
+                        self.wait_code(response_window, Pr, press_period=True, resp_period=True)
                         # press/release finger
                         if Pr == 0:
                             if self.redo_trial is False:
                                 self.stimuli_display("resp", Ref_tr, redo_trial, resp_period=True)
-                                self.wait_code(0.05)
+                                self.wait_code(0.05, Pr)
                                 self.feedback_display(T_SOA, Pr)
                         else:
                             self.feedback_display(T_SOA, Pr)
@@ -1313,7 +1318,7 @@ if __name__ == '__main__':
         Experiment.run_trial(trial_SOA_LP)
         # Save CSV
         if Save_files is True:
-            Experiment.CSV_df_local_LP.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+            Experiment.CSV_df_local_LP.to_csv(csv_output_local_LP + str(name[0]) + '_' + str(number[0]) + '.csv',
                                               index=False)
 
         trigg_outlet.push_sample(['Exp_end_LP'])
@@ -1377,7 +1382,7 @@ if __name__ == '__main__':
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
                                  Nr_curr_trial)
             if Save_files is True:
-                Experiment.CSV_df_local_BIS.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                Experiment.CSV_df_local_BIS.to_csv(csv_output_local_BIS + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                    index=False)
         trigg_outlet.push_sample(['Pr_end'])
 
@@ -1448,7 +1453,7 @@ if __name__ == '__main__':
                                      Nr_curr_trial)
                 # Save CSV
                 if Save_files is True:
-                    Experiment.CSV_df_local_BIS.to_csv(csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                    Experiment.CSV_df_local_BIS.to_csv(csv_output_local_BIS + str(name[0]) + '_' + str(number[0]) + '.csv',
                                                        index=False)
 
             if Active_Block == len(intervals_pool) - 1:
@@ -1520,7 +1525,7 @@ if __name__ == '__main__':
                                              Nr_curr_trial)
                         if Save_files is True:
                             Experiment.CSV_df_local_BIS.to_csv(
-                                csv_output_local + str(name[0]) + '_' + str(number[0]) + '.csv',
+                                csv_output_local_BIS + str(name[0]) + '_' + str(number[0]) + '.csv',
                                 index=False)
                         # trigg_outlet.push_sample(['Pr_end'])
                     Practice = 0
