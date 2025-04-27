@@ -32,18 +32,18 @@ LabRecorder_path = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_expe
                    r"\LabRec\LabRecorder_Disp2_BisectEmg.lnk"
 Keyboard_path = r"c:\Users\owner\Documents\Experiments\labstreaminglayer_FINAL\Apps\Input-1.15.0-Win_amd64\Input\Keyboard.exe"
 csv_output_local_BIS = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
-                   r"\BisectEmg\CSV\\"
+                       r"\BisectEmg\CSV\\"
 csv_output_local_LP = r"c:\Users\owner\Documents\Experiments\Lorenzo_Exp\Force_experiments_P\data\Data_Display2" \
-                   r"\LP_Emg\CSV\\"
+                      r"\LP_Emg\CSV\\"
 csv_output_DataAyelet = r"r:\Experiments\TIMECODE_WP1p3\Datasets\BisectEmg\Main\CSV\\"
 
 if Only_visual is False:
     from GUI6_FINAL import App, name, number, lang
 
 # Choose the modality
-Exp_LP_mood = False
-Instructions = False
-MVC_mood = False
+Exp_LP_mood = True
+Instructions = True
+MVC_mood = True
 Ref_BIS_mood = True
 Prac_BIS_mood = True
 Exp_BIS_mood = True
@@ -95,47 +95,48 @@ jit_high_PreStim = 0
 jit_low_ITI = 0
 jit_high_ITI = 0
 
-#######################
-##### IMPORTANT  ######
-# La Presse Interval (in seconds)
-trial_SOA_LP = 120 # EXP
-# trial_SOA_LP = 2
+'''
+#### PARAMETERS  #####
+'''
 
-'''
-#####################################
-#### IMPORTANT PARAMETERS  #####
-###########################
-'''
-# MVC parameters
-nr_MVC = 3 # EXP
-# nr_MVC = 1
-MVC_window = 3 # EXP
-# MVC_window = 0.5
+#######################
+# La Presse ####
+# trial_SOA_LP = 120 # EXP
+trial_SOA_LP = 2
+
+###########
+# MVC ###
+# nr_MVC = 3 # EXP
+nr_MVC = 1
+# MVC_window = 3 # EXP
+MVC_window = 0.5
 # Number of trials in the second last part of the practice
-trial_pr_comp = 4
+# trial_pr_comp = 4 # EXP
+trial_pr_comp = 1
 # the time window in which a response is possible
 response_window = 5
 
 #######################
-# Experiment parameters (always an even number)
-N_blocks = 20 # EXP
-# N_blocks = 2
+# Under PRESSure (bisection) ####
 
-interval_rep_REF = 3 # EXP
-# interval_rep_REF = 1
-interval_rep_PR = 8 # EXP
-# interval_rep_PR = 2
-interval_rep = 2 # EXP
-# interval_rep = 2
+# N_blocks = 20 # EXP
+N_blocks = 2
+
+# interval_rep_REF = 3 # EXP
+interval_rep_REF = 1
+# interval_rep_PR = 8 # EXP
+interval_rep_PR = 2
+# interval_rep = 2 # EXP
+interval_rep = 2
 
 # seconds to wait before restart each block (increase with the experiment) - Not need
-Wait_blocks = 10 # EXP
-# Wait_blocks = 0.5
+# Wait_blocks = 10 # EXP
+Wait_blocks = 0.5
 
 # Array for the bisection task
 interval_array_REF = [0.9]
-interval_array = [0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25] # EXP
-# interval_array = [0.85, 0.95]
+# interval_array = [0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25] # EXP
+interval_array = [0.85, 0.95]
 
 # Experimental arrays
 intervals_pool_REF = []
@@ -196,13 +197,19 @@ def pool_creation():
 
         elif n == 1:
             ''' PRACTICE '''
-            intervals_pool_short = np.full((1, nr_intervals_block), intervals[0])
-            intervals_pool_long = np.full((1, nr_intervals_block), intervals[7]) # short verion
+            # intervals_pool_short = np.full((1, nr_intervals_block), intervals[0])
+            # intervals_pool_long = np.full((1, nr_intervals_block), intervals[7]) # short verion
+            #
+            # # intervals_pool_long = np.full((1, nr_intervals_block), intervals[1]) # Exp
 
-            # intervals_pool_long = np.full((1, nr_intervals_block), intervals[1]) # Exp
+            intervals_pool_short = np.full((1, nr_intervals_block), intervals[0])
+            intervals_pool_long = np.full((1, nr_intervals_block), intervals[1])  # EXP
+
+            # intervals_pool_long = np.full((1, nr_intervals_block), intervals[1]) # short verion
 
             intervals_pool_PR = np.hstack((intervals_pool_short,
                                            intervals_pool_long))
+
             intervals_pool_PR = np.repeat(intervals_pool_PR, nr_blocks, axis=0)
             rng = np.random.default_rng()
             intervals_pool_PR = rng.permuted(intervals_pool_PR, axis=1)
@@ -216,26 +223,26 @@ def pool_creation():
             ''' REAL EXPERIMENT '''
             intervals_pool_1 = np.full((1, nr_intervals_block), intervals[0])
             intervals_pool_2 = np.full((1, nr_intervals_block), intervals[1])
-            intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
-            intervals_pool_4 = np.full((1, nr_intervals_block), intervals[3])
-            intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
-            intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
-            intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
-            intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
+            # intervals_pool_3 = np.full((1, nr_intervals_block), intervals[2])
+            # intervals_pool_4 = np.full((1, nr_intervals_block), intervals[3])
+            # intervals_pool_5 = np.full((1, nr_intervals_block), intervals[4])
+            # intervals_pool_6 = np.full((1, nr_intervals_block), intervals[5])
+            # intervals_pool_7 = np.full((1, nr_intervals_block), intervals[6])
+            # intervals_pool_8 = np.full((1, nr_intervals_block), intervals[7])
 
             # EXP version
-            intervals_pool = np.hstack((intervals_pool_1,
-                                        intervals_pool_2,
-                                        intervals_pool_3,
-                                        intervals_pool_4,
-                                        intervals_pool_5,
-                                        intervals_pool_6,
-                                        intervals_pool_7,
-                                        intervals_pool_8))
+            # intervals_pool = np.hstack((intervals_pool_1,
+            #                             intervals_pool_2,
+            #                             intervals_pool_3,
+            #                             intervals_pool_4,
+            #                             intervals_pool_5,
+            #                             intervals_pool_6,
+            #                             intervals_pool_7,
+            #                             intervals_pool_8))
 
             # Short version
-            # intervals_pool = np.hstack((intervals_pool_1,
-            #                             intervals_pool_2))
+            intervals_pool = np.hstack((intervals_pool_1,
+                                        intervals_pool_2))
 
             intervals_pool = np.repeat(intervals_pool, nr_blocks, axis=0)
             rng = np.random.default_rng()
@@ -455,6 +462,7 @@ class BisectionTask(object):
             self.display_text_on_screen(text_str='جاهز\ة؟',
                                         text_str_5='للمتابعة، اضغط على مفتاح المسافة SPACE')
             self.wait_for_press()
+
     def time_estimate_display(self):
 
         if lang[0] == 'E':
@@ -506,6 +514,7 @@ class BisectionTask(object):
             self.display_text_on_screen(text_str='الآن سنبدأ بالتجربة الثانية.',
                                         text_str_5='للمتابعة، اضغط على مفتاح المسافة SPACE')
             self.wait_for_press()
+
     def MVC_instructions(self):
 
         if lang[0] == 'E':
@@ -1262,7 +1271,7 @@ class BisectionTask(object):
             self.wait_code(3)
             # Show the start stimulus
             self.stimuli_display("stim_start")
-            self.wait_code(1.2) # length of the red stimulus 1
+            self.wait_code(1.2)  # length of the red stimulus 1
             # permanent display
             self.screen.fill(Screen_Col)
             pygame.display.flip()
@@ -1270,7 +1279,7 @@ class BisectionTask(object):
             self.wait_code(T_SOA)
             # Show the end stimulus
             self.stimuli_display("stim_end")
-            self.wait_code(1.2) # length of the red stimulus 2
+            self.wait_code(1.2)  # length of the red stimulus 2
             # permanent display
             self.screen.fill(Screen_Col)
             pygame.display.flip()
@@ -1453,8 +1462,9 @@ if __name__ == '__main__':
                                      Nr_curr_trial)
                 # Save CSV
                 if Save_files is True:
-                    Experiment.CSV_df_local_BIS.to_csv(csv_output_local_BIS + str(name[0]) + '_' + str(number[0]) + '.csv',
-                                                       index=False)
+                    Experiment.CSV_df_local_BIS.to_csv(
+                        csv_output_local_BIS + str(name[0]) + '_' + str(number[0]) + '.csv',
+                        index=False)
 
             if Active_Block == len(intervals_pool) - 1:
                 trigg_outlet.push_sample(['Exp_end_BIS'])
@@ -1512,7 +1522,7 @@ if __name__ == '__main__':
                 # Additional practice in the middle of the experiment
                 print(Nr_curr_block)
                 print(nr_blocks)
-                if Nr_curr_block == nr_blocks/2:
+                if Nr_curr_block == nr_blocks / 2:
                     Experiment.practice_inst(practice_part=3)
                     Practice = 1
                     Ref_trials = 0
@@ -1534,13 +1544,13 @@ if __name__ == '__main__':
                 Experiment.wait_code(0.001)
 
         if lang[0] == 'E':
-              Experiment.display_text_on_screen(text_str='Thanks for the participation :)',
-                                                 text_str_2='Call the experimenter')
+            Experiment.display_text_on_screen(text_str='Thanks for the participation :)',
+                                              text_str_2='Call the experimenter')
         elif lang[0] == 'H':
-              Experiment.display_text_on_screen(text_str='תודה על ההשתתפות',
-                                                  text_str_2='תקרא לנסיין')
+            Experiment.display_text_on_screen(text_str='תודה על ההשתתפות',
+                                              text_str_2='תקרא לנסיין')
         elif lang[0] == 'A':
-              Experiment.display_text_on_screen(text_str='شكرا على المشاركة',
+            Experiment.display_text_on_screen(text_str='شكرا على المشاركة',
                                               text_str_2='يمكنك ان تنادي المجرب')
         Experiment.wait_for_press()
 
