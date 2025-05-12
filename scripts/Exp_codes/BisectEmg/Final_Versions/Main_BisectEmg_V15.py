@@ -1316,16 +1316,7 @@ if __name__ == '__main__':
         Exp_now = "LP"
         if Instructions is True:
             Experiment.exp_instructions_1()
-        trigg_outlet.push_sample(
-
-
-
-
-
-
-
-
-            ['Exp_start_LP'])
+        trigg_outlet.push_sample(['Exp_start_LP'])
         Experiment.run_trial(trial_SOA_LP)
         # Save CSV
         if Save_files is True:
