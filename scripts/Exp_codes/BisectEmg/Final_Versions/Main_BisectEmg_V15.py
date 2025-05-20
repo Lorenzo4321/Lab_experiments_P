@@ -405,7 +405,7 @@ class BisectionTask(object):
             self.wait_for_press()
             self.display_text_on_screen(
                 text_str='1) Maintain the fixation on the screen during all the period of the experiment.',
-                text_str_2='2) What you can do is to grip with your RIGHT index finger and thumb a specific object.',
+                text_str_2='2) What you can do is to grip with your LEFT index finger and thumb a specific object.',
                 text_str_3='3) Feel free to press whenever you want and with the intensity that you like.',
                 text_str_5='To continue, press SPACE')
             self.wait_for_press()
@@ -425,7 +425,7 @@ class BisectionTask(object):
             self.wait_for_press()
             self.display_text_on_screen(
                 text_str='1) שמור על ריכוז במסך לאורך כל תקופת הניסוי.',
-                text_str_2='2) מה שאתה יכול לעשות זה לאחוז בחפץ לידך עם האגודל והאצבע הימנית שלך.',
+                text_str_2='2) מה שאתה יכול לעשות זה לאחוז בחפץ לידך עם האגודל והאצבע השמאלית שלך.',
                 text_str_3='3)תוכל ללחוץ בכל רגע שתרצה ובעוצמה שמתאימה לך.',
                 text_str_5='להמשך, לחץ על מקש הרווח SPACE.')
             self.wait_for_press()
@@ -601,8 +601,8 @@ class BisectionTask(object):
                     text_str_5='To continue, press SPACE')
                 self.wait_for_press()
                 self.display_text_on_screen(
-                    text_str='Release the GREEN button if the circle on the screen was SHORTER than the references circles.',
-                    text_str_2='Release the RED button if the circle on the screen was LONGER than the references circles.',
+                    text_str='Release the RED button if the circle on the screen was SHORTER than the references circles.',
+                    text_str_2='Release the GREEN button if the circle on the screen was LONGER than the references circles.',
                     text_str_3='After the first finger release (the response), you will release also the other one.',
                     text_str_5='To continue, press SPACE')
                 self.wait_for_press()
@@ -671,8 +671,8 @@ class BisectionTask(object):
                     text_str_5='להמשך, לחץ על מקש הרווח SPACE.')
                 self.wait_for_press()
                 self.display_text_on_screen(
-                    text_str='שחרר את הכפתור הירוק אם העיגול על המסך היה קצר יותר מעיגולי הייחוס.',
-                    text_str_2='שחרר את הכפתור האדום אם העיגול על המסך היה ארוך יותר מעיגולי הייחוס.',
+                    text_str='שחרר את הכפתור האדום אם העיגול על המסך היה קצר יותר מעיגולי הייחוס.',
+                    text_str_2='שחרר את הכפתור הירוק אם העיגול על המסך היה ארוך יותר מעיגולי הייחוס.',
                     text_str_3='לאחר שחרור האצבע הראשון (התשובה), עליך לשחרר גם את האצבע השנייה.',
                     text_str_5='להמשך, לחץ על מקש הרווח SPACE.')
                 self.wait_for_press()
@@ -742,8 +742,8 @@ class BisectionTask(object):
                     text_str_5='لللمتابعة، اضغط على مفتاح المسافة SPACE')
                 self.wait_for_press()
                 self.display_text_on_screen(
-                    text_str='اترك الزر الاخضر إذا كانت الدائرة على الشاشة أقصر من الدوائر المرجعية.',
-                    text_str_2='اترك الزر الاحمر إذا كانت الدائرة على الشاشة أطول من الدوائر المرجعية.',
+                    text_str='اترك الزر الاحمر إذا كانت الدائرة على الشاشة أقصر من الدوائر المرجعية.',
+                    text_str_2='اترك الزر الاخضر إذا كانت الدائرة على الشاشة أطول من الدوائر المرجعية.',
                     text_str_3='بعد إطلاق الإصبع الأول (الاستجابة)، ستطلق أيضًا الإصبع الآخر.',
                     text_str_5='للمتابعة، اضغط على مفتاح المسافة SPACE')
                 self.wait_for_press()
