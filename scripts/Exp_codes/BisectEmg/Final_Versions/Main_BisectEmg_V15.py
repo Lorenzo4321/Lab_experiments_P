@@ -1370,7 +1370,7 @@ if __name__ == '__main__':
             Trial_gap = Gap_ITI_REF[0][Active_trial]
             Experiment.run_trial(trial_SOA, Trial_PreStim, Trial_gap, Active_trial, Practice, Ref_trials, 0,
                                  Nr_curr_trial)
-
+ 
     if Prac_BIS_mood is True:
         Experiment.practice_inst(practice_part=2)
         Practice = 1
