@@ -124,7 +124,7 @@ N_blocks = 20 # EXP
 
 interval_rep_REF = 3 # EXP
 # interval_rep_REF = 1
-interval_rep_PR = 7 # EXP
+interval_rep_PR = 4 # EXP
 # interval_rep_PR = 2
 interval_rep = 2 # EXP
 # interval_rep = 2
